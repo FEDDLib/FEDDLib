@@ -1,0 +1,13 @@
+<ParameterList name="solver">
+    <Parameter name="Zero Initial Guess" type="bool" value="true"/>
+    <ParameterList name="ThyraSolver">
+        <Parameter name="Linear Solver Type" type="string" value="Amesos2"/>
+        <ParameterList name="Linear Solver Types">
+                     
+            <ParameterList name="Amesos2"> <!-- direct solver for problem -->
+                <Parameter name="Solver Type" type="string"   value="MUMPS"/>             </ParameterList> 
+            
+        </ParameterList>
+    
+    </ParameterList>
+</ParameterList>
