@@ -2110,18 +2110,18 @@ void FE<SC,LO,GO,NO>::assemblyElasticityStressesAceFEM(int dim,
                     locStresses[i] += weights->at(p) * res[i];
                 }
 
+                delete [] res;
                 delete [] aceFEMFunc;
                 delete [] allDPhiBlas;
                 delete [] fArray;
             }
 
-            
-            
+            // Accumulate element contributions: shared nodes receive contributions from all adjacent elements
             for (int i=0; i<nmbScalarDPhi; i++) {
                 for (int d1=0; d1<dim; d1++) {
                     LO row = dim * elements->at(T).at(i) + d1;
                     SC v = absDetB * locStresses[ dim * i + d1 ];
-                    fValues[row] = v;
+                    fValues[row] += v;
                 }
             }
         }
