@@ -5,7 +5,7 @@ tribits_add_executable(
 
 tribits_add_test(
 	unsteadyLinElas
-	NAME unsteadyLinElas
+	NAME examples_unsteadyLinElas
 	ARGS
 #--precfile=parametersPrecMumps.xml
 	NUM_MPI_PROCS 2
@@ -26,3 +26,6 @@ tribits_copy_files_to_binary_dir(mesh_unsteadyLinElas
 	DEST_FILES dfg_fsi_solid_h002.mesh
 	EXEDEPS unsteadyLinElas
 )
+
+# Runtime tiers from the laptop baseline in doc/TestRuntimes.md.
+feddlib_set_test_runtimes(DEFAULT Low)

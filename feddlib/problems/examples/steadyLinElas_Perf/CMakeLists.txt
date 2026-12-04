@@ -9,7 +9,7 @@ tribits_add_executable(
 
 tribits_add_test(
 	steadyLinElas_Perf
-	NAME steadyLinElas_Perf
+	NAME examples_steadyLinElas_Perf
 	ARGS
 	NUM_MPI_PROCS 8
 )
@@ -21,3 +21,6 @@ tribits_copy_files_to_binary_dir(data_steadyLinElas_Perf
 	DEST_FILES parametersPrec.xml  parametersProblem.xml parametersSolver.xml
 	EXEDEPS steadyLinElas_Perf
 )
+
+# Runtime tiers from the laptop baseline in doc/TestRuntimes.md.
+feddlib_set_test_runtimes(DEFAULT Low)

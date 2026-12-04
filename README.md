@@ -51,6 +51,29 @@ The FEDDLib has an optional dependency on an interface to [AceGEN](https://www.w
 ```
 
 
+## Test runtime selection
+
+With tests enabled, add `-D FEDDLib_TEST_RUNTIME:STRING=Low` to your CMake
+configure command/script. `Low` runs tests expected to take less than 10 seconds;
+`Medium` also includes tests below 30 seconds; `High` includes all tests and is
+the default. These are fixed estimates from the laptop timing baseline, not
+execution timeouts. Tests above the selected tier are shown as disabled by CTest.
+
+Run the configured selection with `ctest --test-dir <build-directory> --output-on-failure`.
+The [runtime overview](doc/TestRuntimes.md) lists all measured tests, their tiers,
+runtime labels, and examples for changing the selection in an existing build.
+
+CTest case names identify their source folders:
+
+- `problems_examples_<case>` for cases in `feddlib/problems/examples`.
+- `problems_tests_<group>_<case>` for `assembleFETests`, `interfaceTests`,
+  `unitTests`, and `restartTests` in `feddlib/problems/tests`.
+- `problems_tests_Solver_<case>` for `feddlib/problems/Solver/tests`.
+
+For example, use `ctest --test-dir <build-directory> -R '^problems_tests_restartTests_'`
+to select restart cases. This can be combined with the runtime labels. Executable
+and build-target names keep their existing problem names.
+
 ## Simulation Setup from a User Perspective
 
 1. **Mesh**

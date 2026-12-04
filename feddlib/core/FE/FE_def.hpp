@@ -1345,23 +1345,23 @@ void FE<SC,LO,GO,NO>::assemblyElasticityJacobianAndStressAceFEM(int dim,
     
     double poissonRatio = pList->sublist("Parameter").get("Poisson Ratio",0.4);
     double mue = pList->sublist("Parameter").get("Mu",2.0e+6);
-    double mue1 = pList->sublist("Parameter").get("Mu1",2.0e+6);
-    double mue2 = pList->sublist("Parameter").get("Mu2",2.0e+6);
+    // double mue1 = pList->sublist("Parameter").get("Mu1",2.0e+6);
+    // double mue2 = pList->sublist("Parameter").get("Mu2",2.0e+6);
     // Berechne daraus nun E (Youngsches Modul) und die erste Lamé-Konstante \lambda
     double E = pList->sublist("Parameter").get("E",3.0e+6); // For StVK mue_*2.*(1. + poissonRatio_);
-    double E1 = pList->sublist("Parameter").get("E1",3.0e+6); // For StVK mue_*2.*(1. + poissonRatio_);
-    double E2 = pList->sublist("Parameter").get("E2",3.0e+6); // For StVK mue_*2.*(1. + poissonRatio_);
+    // double E1 = pList->sublist("Parameter").get("E1",3.0e+6); // For StVK mue_*2.*(1. + poissonRatio_);
+    // double E2 = pList->sublist("Parameter").get("E2",3.0e+6); // For StVK mue_*2.*(1. + poissonRatio_);
     
     if (material_model=="Saint Venant-Kirchhoff") {
         E = mue*2.*(1. + poissonRatio);
-        E1 = mue1*2.*(1. + poissonRatio);
-        E2 = mue2*2.*(1. + poissonRatio);
+        // E1 = mue1*2.*(1. + poissonRatio);
+        // E2 = mue2*2.*(1. + poissonRatio);
     }
     
     // For StVK (poissonRatio*E)/((1 + poissonRatio)*(1 - 2*poissonRatio));
     double lambda = (poissonRatio*E)/((1 + poissonRatio)*(1 - 2*poissonRatio));
-    double lambda1 = (poissonRatio*E1)/((1 + poissonRatio)*(1 - 2*poissonRatio));
-    double lambda2 = (poissonRatio*E2)/((1 + poissonRatio)*(1 - 2*poissonRatio));
+    // double lambda1 = (poissonRatio*E1)/((1 + poissonRatio)*(1 - 2*poissonRatio));
+    // double lambda2 = (poissonRatio*E2)/((1 + poissonRatio)*(1 - 2*poissonRatio));
     
     if (dim == 2){
         double* v;
@@ -1433,17 +1433,17 @@ void FE<SC,LO,GO,NO>::assemblyElasticityJacobianAndStressAceFEM(int dim,
                     }
                 }
                                 
-                elementFlag = elements->getElement(T).getFlag();
-                if (elementFlag == 1){
-                    lambda = lambda1;
-                    mue = mue1;
-                    E = E1;
-                }
-                else if (elementFlag == 2){
-                    lambda = lambda2;
-                    mue = mue2;
-                    E = E2;
-                }
+                // elementFlag = elements->getElement(T).getFlag();
+                // if (elementFlag == 1){
+                //     lambda = lambda1;
+                //     mue = mue1;
+                //     E = E1;
+                // }
+                // else if (elementFlag == 2){
+                //     lambda = lambda2;
+                //     mue = mue2;
+                //     E = E2;
+                // }
                 
                 if ( !material_model.compare("Saint Venant-Kirchhoff") )
                     stvk2d(v, &lambda, &mue, F, Pmat, Amat);
@@ -1629,17 +1629,17 @@ void FE<SC,LO,GO,NO>::assemblyElasticityJacobianAndStressAceFEM(int dim,
                     }
                 }
                 
-                elementFlag = elements->getElement(T).getFlag();
-                if (elementFlag == 1){
-                    lambda = lambda1;
-                    mue = mue1;
-                    E = E1;
-                }
-                else if (elementFlag == 2){
-                    lambda = lambda2;
-                    mue = mue2;
-                    E = E2;
-                }
+                // elementFlag = elements->getElement(T).getFlag();
+                // if (elementFlag == 1){
+                //     lambda = lambda1;
+                //     mue = mue1;
+                //     E = E1;
+                // }
+                // else if (elementFlag == 2){
+                //     lambda = lambda2;
+                //     mue = mue2;
+                //     E = E2;
+                // }
                 
                 if ( !material_model.compare("Neo-Hooke") )
                     nh3d(v, &E, &poissonRatio, F, Pmat, Amat);
@@ -2110,18 +2110,18 @@ void FE<SC,LO,GO,NO>::assemblyElasticityStressesAceFEM(int dim,
                     locStresses[i] += weights->at(p) * res[i];
                 }
 
+                delete [] res;
                 delete [] aceFEMFunc;
                 delete [] allDPhiBlas;
                 delete [] fArray;
             }
 
-            
-            
+            // Accumulate element contributions: shared nodes receive contributions from all adjacent elements
             for (int i=0; i<nmbScalarDPhi; i++) {
                 for (int d1=0; d1<dim; d1++) {
                     LO row = dim * elements->at(T).at(i) + d1;
                     SC v = absDetB * locStresses[ dim * i + d1 ];
-                    fValues[row] = v;
+                    fValues[row] += v;
                 }
             }
         }
@@ -3249,8 +3249,7 @@ double FE<SC,LO,GO,NO>::assemblyAbsorbingBoundaryPaper(int dim,
                                               MultiVectorPtr_Type f,
                                               MultiVectorPtr_Type u_rep,
                                               vec_dbl_Type flowRate_vec,
-                                              std::vector<SC>& funcParameter, 
-                                              RhsFunc_Type func, 
+                                              double time,
                                               double areaOutlet_init,
                                               double areaOutlet_T,
                                               ParameterListPtr_Type params,
@@ -3285,12 +3284,8 @@ double FE<SC,LO,GO,NO>::assemblyAbsorbingBoundaryPaper(int dim,
     double density = params->sublist("Parameter Fluid").get("Density",1000.0); 
     double p_ref_input = params->sublist("Parameter Fluid").get("Reference fluid pressure",10666.); 
 
-    double rampTime = params->sublist("Parameter Fluid").get("Max Ramp Time",0.1); 
     double unsteadyStart = params->sublist("Parameter Fluid").get("Unsteady Start",0.2); 
     double flowRateInput = params->sublist("Parameter Fluid").get("Flowrate",3.0); 
-
-    double bcRamp =  params->sublist("Parameter Fluid").get("BC Ramp",0.1);
-
 
     SC elScaling;
     SmallMatrix<SC> B(dim);
@@ -3319,22 +3314,14 @@ double FE<SC,LO,GO,NO>::assemblyAbsorbingBoundaryPaper(int dim,
     this->assemblyArea(dim, areaInlet, flagInlet);
 
     double beta=0.;
-    if(funcParameter[0] < unsteadyStart)
+    if(time < unsteadyStart)
         beta = ((wallThickness* E)/(1.-pow(poissonRatio,2))) * (M_PI/areaOutlet_init ) ;
     else
         beta = ((wallThickness* E)/(1.-pow(poissonRatio,2))) * (M_PI/areaOutlet_T ) ;
 
-    // We determine p_ref via a ramp
-    funcParameter.push_back(p_ref_input);
-    funcParameter.push_back(bcRamp); 
-    funcParameter.push_back(flagOutlet); 
-    SC* paramsFunc = &(funcParameter[0]);
-    vec_dbl_Type x_tmp(dim,0.); //dummy
-    paramsFunc[ funcParameter.size() - 1 ] =flagOutlet;          
-    paramsFunc[ 1 ]  = p_ref_input;
-    func( &x_tmp[0], &valueFunc[0], paramsFunc);
-    double p_ref = valueFunc[0];
-    if(funcParameter[0]+1e-12 >= unsteadyStart){
+    
+    double p_ref = p_ref_input;
+    if(time+1e-12 >= unsteadyStart){
         p_ref = p_ref - std::pow( (std::sqrt(density)/(2*std::sqrt(2)) * flowRateInput/areaOutlet_T + std::sqrt(beta*std::sqrt(areaOutlet_T))),2) + beta*std::sqrt(areaOutlet_T);
 
         if(this->domainVec_.at(0)->getComm()->getRank()==0){
@@ -3349,13 +3336,16 @@ double FE<SC,LO,GO,NO>::assemblyAbsorbingBoundaryPaper(int dim,
     if(params->sublist("Parameter Fluid").get("Average Flowrate",false) )
         flowRateUse = flowRateOutletAveraged;
 
-    if(isNeg==1)
-        flowRateUse = 0.;
+    // During the paper model's steady phase, optionally use the current inlet
+    // flow instead of the instantaneous or averaged outlet flow.
+    if(params->sublist("Parameter Fluid").get("Use Inflow",false) && time < unsteadyStart)
+        flowRateUse = flowRateInlet;
+
 
     double A_bar = 1./((std::sqrt(beta*std::sqrt(areaOutlet_init)+p_ref_input)-std::sqrt(beta*std::sqrt(areaOutlet_init)))*2.*std::sqrt(2.)*(1./std::sqrt(density))*(1./flowRateInput));
     double h_x = 0.;
 
-    if(funcParameter[0] < unsteadyStart)
+    if(time < unsteadyStart)
         h_x=  std::pow( (std::sqrt(density)/(2*std::sqrt(2)) * flowRateUse/A_bar + std::sqrt(beta*std::sqrt(areaOutlet_init))),2) - beta*std::sqrt(areaOutlet_init);
     else
         h_x=  std::pow( (std::sqrt(density)/(2*std::sqrt(2)) * flowRateUse/areaOutlet + std::sqrt(beta*std::sqrt(areaOutlet_T))),2) - beta*std::sqrt(areaOutlet_T) + p_ref;
@@ -3367,7 +3357,6 @@ double FE<SC,LO,GO,NO>::assemblyAbsorbingBoundaryPaper(int dim,
         std::cout << " ---------------------------------------------------------- " <<std::endl;
         std::cout << " Absorbing Boundary Condition " <<std::endl;
         std::cout << " Input p_ref: " << p_ref_input <<std::endl;
-        std::cout << " Adjusted p_ref: " << p_ref <<std::endl;
         std::cout << " Unsteady start time_ " << unsteadyStart <<std::endl;
         std::cout << " Volmetric flow Inlet: " << flowRateInlet <<std::endl;
         std::cout << " Volmetric flow Outlet: " << flowRateOutlet <<std::endl;
@@ -3467,10 +3456,7 @@ double FE<SC,LO,GO,NO>::assemblyAbsorbingBoundary(int dim,
                                               MultiVectorPtr_Type f,
                                               MultiVectorPtr_Type u_rep,
                                               vec_dbl_Type flowRate_vec,
-                                              std::vector<SC>& funcParameter, 
-                                              RhsFunc_Type func, 
                                               double areaOutlet_init,
-                                              double areaOutlet_T,
                                               ParameterListPtr_Type params,
                                               int FEloc) {
 
@@ -3501,13 +3487,6 @@ double FE<SC,LO,GO,NO>::assemblyAbsorbingBoundary(int dim,
      
     double density = params->sublist("Parameter Fluid").get("Density",1.0); 
     double p_ref_input = params->sublist("Parameter Fluid").get("Reference fluid pressure",10666.); 
-
-    double rampTime = params->sublist("Parameter Fluid").get("Max Ramp Time",0.1); 
-    double unsteadyStart = params->sublist("Parameter Fluid").get("Heart Beat Start",0.2); 
-    double flowRateInput = params->sublist("Parameter Fluid").get("Flowrate",3.0e-06); 
-
-    double bcRamp =  params->sublist("Parameter Fluid").get("BC Ramp",0.1);
-
 
     SC elScaling;
     SmallMatrix<SC> B(dim);
@@ -3541,30 +3520,12 @@ double FE<SC,LO,GO,NO>::assemblyAbsorbingBoundary(int dim,
     
     beta = ((wallThickness* E)/(1.-pow(poissonRatio,2))) * (M_PI/areaOutlet_init ) ;
     
-
-    funcParameter.push_back(p_ref_input);
-    funcParameter.push_back(bcRamp); 
-    funcParameter.push_back(flagOutlet); 
-    // We determine p_ref via a ramp
-    SC* paramsFunc = &(funcParameter[0]);
-    vec_dbl_Type x_tmp(dim,0.); //dummy
-      // Adding parameters
-
-    // paramsFunc[ funcParameter.size() - 1 ] =flagOutlet;          
-    // paramsFunc[ 1 ]  = p_ref_input;
-    func( &x_tmp[0], &valueFunc[0], paramsFunc);
-    double p_ref = valueFunc[0];
-    //if(funcParameter[0]+1e-12 >= unsteadyStart){
-   
-
-    //}
+    double p_ref = p_ref_input;
+  
     // Value of h_x for this timestep
     double flowRateUse = flowRateOutlet;
     if(params->sublist("Parameter Fluid").get("Average Flowrate",false) )
         flowRateUse = flowRateOutletAveraged;
-
-    if(isNeg==1)
-        flowRateUse = 0.;
 
     if(this->domainVec_.at(0)->getComm()->getRank()==0){
         std::cout << " ---------------------------------------------------------- " <<std::endl;
@@ -3575,14 +3536,12 @@ double FE<SC,LO,GO,NO>::assemblyAbsorbingBoundary(int dim,
     
     double h_x = pow( (sqrt(density)/(2*sqrt(2)) * flowRateUse/areaOutlet + sqrt(beta*sqrt(areaOutlet_init))),2) - beta*sqrt(areaOutlet_init)+p_ref;
 
-    //         h_x=  pow( (sqrt(density)/(2*sqrt(2)) * flowRateUse/areaOutlet + sqrt(beta*sqrt(areaOutlet_init))),2) - beta*sqrt(areaOutlet_init) + p_ref;
 
     if(this->domainVec_.at(0)->getComm()->getRank()==0){
         std::cout << " ---------------------------------------------------------- " <<std::endl;
         std::cout << " ---------------------------------------------------------- " <<std::endl;
         std::cout << " Absorbing Boundary Condition " <<std::endl;
         std::cout << " Input p_ref: " << p_ref_input <<std::endl;
-        std::cout << " Adjusted p_ref: " << p_ref <<std::endl;
         std::cout << " Volmetric flow Inlet: " << flowRateInlet <<std::endl;
         std::cout << " Volmetric flow Outlet: " << flowRateOutlet <<std::endl;
         std::cout << " Averaged volmetric flow Outlet: " << flowRateOutletAveraged <<std::endl;
@@ -3674,8 +3633,6 @@ double FE<SC,LO,GO,NO>::assemblyAbsorbingResistanceBoundary(int dim,
                                               MultiVectorPtr_Type f,
                                               MultiVectorPtr_Type u_rep,
                                               vec_dbl_Type flowRate_vec,
-                                              std::vector<SC>& funcParameter, 
-                                              RhsFunc_Type func, 
                                               double areaOutlet_init,
                                               ParameterListPtr_Type params,
                                               int FEloc) {
@@ -3709,7 +3666,6 @@ double FE<SC,LO,GO,NO>::assemblyAbsorbingResistanceBoundary(int dim,
     double wallThickness = params->sublist("Parameter Fluid").get("Wall thickness",0.001); 
     double density = params->sublist("Parameter Fluid").get("Density",1000.0); 
     double p_ref_input = params->sublist("Parameter Fluid").get("Reference fluid pressure",8000.); 
-    double resistanceRamp = params->sublist("Parameter Fluid").get("Resistance Ramp",2.); // Ramp time of fluid
     double resistance = params->sublist("Parameter Fluid").get("Resistance",1.0); 
 
     SC elScaling;
@@ -3738,33 +3694,15 @@ double FE<SC,LO,GO,NO>::assemblyAbsorbingResistanceBoundary(int dim,
     this->assemblyArea(dim, areaInlet, flagInlet);
 
     double beta = (((wallThickness* E)/(1-pow(poissonRatio,2))) * M_PI/areaOutlet_init ) *sqrt(areaOutlet_init);
-    // We determine p_ref via a ramp
-    SC* paramsFunc = &(funcParameter[0]);
-    vec_dbl_Type x_tmp(dim,0.); //dummy
-    paramsFunc[ funcParameter.size() - 1 ] =flagOutlet;          
-    //paramsFunc[ 1 ]  = p_ref;
-    //p_ref = valueFunc[0];
+   
     // Value of h_x for this timestep
     double flowRateUse = flowRateOutlet;
     if(params->sublist("Parameter Fluid").get("Average Flowrate",false) )
         flowRateUse = flowRateOutletAveraged;
 
-    double p_ref = 0.;
-    if(paramsFunc[0] < resistanceRamp){
-        //func( &x_tmp[0], &valueFunc[0], paramsFunc);
-        p_ref = flowRateUse*resistance;
-
-    }
-    else{         
-        paramsFunc[ 1 ]  = p_ref_input;
-        func( &x_tmp[0], &valueFunc[0], paramsFunc);
-        //p_ref = valueFunc[0];
-        p_ref = valueFunc[0];
-
-    }
+    double p_ref = flowRateUse*resistance;
 
     double h_x =  pow( (sqrt(density)/(2*sqrt(2)) * flowRateUse/areaOutlet + sqrt(beta)),2) - beta + p_ref;
-
     
     if(this->domainVec_.at(0)->getComm()->getRank()==0){
         std::cout << " ---------------------------------------------------------- " <<std::endl;
@@ -3867,43 +3805,38 @@ double FE<SC,LO,GO,NO>::assemblyResistanceBoundary(int dim,
                                               MultiVectorPtr_Type f,
                                               MultiVectorPtr_Type u_rep,
                                               vec_dbl_Type flowRate_vec, 
-                                              std::vector<SC>& funcParameter,
-                                              RhsFunc_Type func,
                                               ParameterListPtr_Type params,
                                               int FEloc) {
 
     ElementsPtr_Type elements = this->domainVec_.at(FEloc)->getElementsC();
 
-    ElementsPtr_Type elementsPressure = this->domainVec_.at(FEloc+1)->getElementsC();
 
     vec2D_dbl_ptr_Type pointsRep = this->domainVec_.at(FEloc)->getPointsRepeated();
     
     vec2D_dbl_ptr_Type phi;
-    vec2D_dbl_ptr_Type phi1;
 
-    vec3D_dbl_ptr_Type 	dPhi;
 
     vec_dbl_ptr_Type weights = Teuchos::rcp(new vec_dbl_Type(0));
-    vec_dbl_ptr_Type weights1 = Teuchos::rcp(new vec_dbl_Type(0));
 
-    UN deg = Helper::determineDegree( dim-1, FEType, Helper::Deriv0);// + 1.0;
-    Helper::getDPhi(dPhi, weights, dim, FEType, deg);
+    // phi_i * grad(u) has degree 2*k-1 on a flat boundary.
+    const UN deg = FEType == "P2" ? 3 : 1;
     Helper::getPhi(phi, weights, dim-1, FEType, deg);
-    Helper::getPhi(phi1, weights1, dim-1, FEType, 2);
 
     vec2D_dbl_ptr_Type quadPoints;
     vec_dbl_ptr_Type w = Teuchos::rcp(new vec_dbl_Type(0));
     Helper::getQuadratureValues(dim-1, deg, quadPoints, w, FEType);
     w.reset();
 
-    double viscosity=params->sublist("Parameter").get("Viscosity",0.49); 
+    // The fluid input is kinematic viscosity; traction uses dynamic viscosity,
+    // consistently with the density-scaled Navier-Stokes volume operator.
+    const double viscosity = params->sublist("Parameter Fluid").get("Viscosity",
+        params->sublist("Parameter").get("Viscosity", 0.49)) *
+        params->sublist("Parameter Fluid").get("Density", 1.);
     int flagInlet = params->sublist("General").get("Flag Inlet Fluid", 4);
     int flagOutlet = params->sublist("General").get("Flag Outlet Fluid", 5);
 
     double normalScale = params->sublist("Parameter Fluid").get("Normal Scale",1.0); 
     double resistance = params->sublist("Parameter Fluid").get("Resistance",1.0); 
-    double bcRamp =  params->sublist("Parameter Fluid").get("BC Ramp",0.1);
-
     double referencePressure =  params->sublist("Parameter Fluid").get("Reference fluid pressure",11.99e1);
 
 
@@ -3916,14 +3849,6 @@ double FE<SC,LO,GO,NO>::assemblyResistanceBoundary(int dim,
     f->putScalar(0.);
     Teuchos::ArrayRCP< SC > valuesF = f->getDataNonConst(0);
        
-    std::vector<double> valueFunc(dim);
-    
-    // Adding parameters
-    funcParameter.push_back(resistance);
-    funcParameter.push_back(bcRamp); 
-    funcParameter.push_back(flagOutlet); 
-
-    SC* paramsFunc = &(funcParameter[0]);
     double flowRateInlet=0.;
     double flowRateOutlet=0.;
     this->assemblyFlowRate(dim, flowRateInlet, FEType , dim, flagInlet , u_rep);
@@ -3933,11 +3858,6 @@ double FE<SC,LO,GO,NO>::assemblyResistanceBoundary(int dim,
 
     double flowRateOutletAveraged = (flowRate_vec[0] + flowRate_vec[1]) / 2.;
 
-    vec_dbl_Type x_tmp(dim,0.); //dummy
-    // paramsFunc[ funcParameter.size() - 1 ] =flagOutlet;          
-
-    func( &x_tmp[0], &valueFunc[0], paramsFunc);
-
     if(this->domainVec_.at(0)->getComm()->getRank()==0){
         std::cout << " ---------------------------------------------------------- " << std::endl;
         std::cout << " ---------------------------------------------------------- " << std::endl;
@@ -3945,9 +3865,9 @@ double FE<SC,LO,GO,NO>::assemblyResistanceBoundary(int dim,
         std::cout << " Volmetric flow Inlet: " << flowRateInlet << std::endl;
         std::cout << " Volmetric flow Outlet: " << flowRateOutlet << std::endl;
         std::cout << " Averaged volmetric flow Outlet: " << flowRateOutletAveraged << std::endl;
-        std::cout << " Resistance per Input: " << valueFunc[0] << std::endl;
+        std::cout << " Resistance per Input: " << resistance << std::endl;
         std::cout << " Assumed reference pressure at outlet " << referencePressure<< std::endl;
-        std::cout << " Implicit pressure at outlet with p=R*Q: " << flowRateOutlet*valueFunc[0] << std::endl;
+        std::cout << " Implicit pressure at outlet with p=R*Q: " << flowRateOutlet*resistance << std::endl;
         std::cout << " Resistance based on (referencePressure)/flowRateInlet at this point would be: " << resistanceRef << std::endl;
         std::cout << " --------------------------------------------------------- " << std::endl;
         std::cout << " --------------------------------------------------------- " << std::endl;
@@ -3961,7 +3881,7 @@ double FE<SC,LO,GO,NO>::assemblyResistanceBoundary(int dim,
     if(isNeg==1)
         flowRateUse = 0.;
     
-    double p_out = flowRateUse*valueFunc[0];
+    double p_out = flowRateUse*resistance;
 
     // Second step: use flow rate to determine pressure with resistance
     for (UN T=0; T<elements->numberElements(); T++) {
@@ -3974,11 +3894,6 @@ double FE<SC,LO,GO,NO>::assemblyResistanceBoundary(int dim,
                // We only need to compute it on the outlet of the geometry
                 if(feSub.getFlag() == flagOutlet){
                     vec_int_Type nodeList = feSub.getVectorNodeListNonConst ();
-                    vec_int_Type nodeListP = elementsPressure->getElement(T).getSubElements()->getElement(surface).getVectorNodeListNonConst();
-                    int numNodes_T = nodeList.size();
-                    vec_dbl_Type solution_u = this->getSolution(nodeList, u_rep,dim);
-                    vec2D_dbl_Type nodes;
-                    nodes = this->getCoordinates(nodeList, pointsRep);
 
                     vec_dbl_Type p1(dim),p2(dim),v_E(dim,1.);
 
@@ -4006,97 +3921,45 @@ double FE<SC,LO,GO,NO>::assemblyResistanceBoundary(int dim,
                         norm_v_E = sqrt(pow(v_E[0],2)+pow(v_E[1],2)+pow(v_E[2],2));
                     }
                     
-                    // vec_dbl_Type x(dim,0.); //dummy
-                    // paramsFunc[ funcParameter.size() - 1 ] = feSub.getFlag();          
-
-                    // func( &x[0], &valueFunc[0], paramsFunc);
-                    // Calculating R * Q = R * v * A , A = norm_v_E * 0.5
-                    // Step 1: Quadrature Points on physical surface:
-                    vec_dbl_Type quadWeights(dim);
-                    quadWeights[0] = 1/6.;
-                    quadWeights[1] = 1/6.;
-                    quadWeights[2] = 1/6.;
-                    vec2D_dbl_Type quadPoints(quadWeights.size(), vec_dbl_Type(dim));
-
-                    vec_int_Type kn1= elements->getElement(T).getVectorNodeListNonConst();
-
-                    vec2D_dbl_Type quadPointsT1(quadWeights.size(),vec_dbl_Type(dim));
-                    quadPointsT1.push_back({0.5,0.5,0.0});
-                    quadPointsT1.push_back({0.0,0.5,0.0});
-                    quadPointsT1.push_back({0.5,0.0,0.0});
-
-                    SC detB1;
-                    SC absDetB1;
-                    SmallMatrix<SC> B1(dim);
-                    SmallMatrix<SC> Binv1(dim);  
-                    int index0,index;
-
-                    index0 = kn1[0];
-                    for (int s=0; s<dim; s++) {
-                        index = kn1[s+1];
-                        for (int t=0; t<dim; t++) {
-                            B1[t][s] = pointsRep->at(index).at(t) -pointsRep->at(index0).at(t);
+                    // Integrate p*n - mu*(grad u)*n with the actual surface
+                    // quadrature and physical parent-element gradients.
+                    TEUCHOS_TEST_FOR_EXCEPTION(FEType != "P1" && FEType != "P2", std::logic_error,
+                        "Resistance boundaries require P1 or P2 elements.");
+                    Helper::buildTransformationSurface(nodeList, pointsRep, B, b, FEType);
+                    elScaling = B.computeScaling();
+                    const auto parentNodes = fe.getVectorNodeListNonConst();
+                    const auto parentVelocity = this->getSolution(parentNodes, u_rep, dim);
+                    SmallMatrix<SC> volumeB(dim), volumeInverse(dim);
+                    for (int row = 0; row < dim; ++row)
+                        for (int col = 0; col < dim; ++col)
+                            volumeB[row][col] = pointsRep->at(parentNodes[col + 1]).at(row)
+                                             - pointsRep->at(parentNodes[0]).at(row);
+                    volumeB.computeInverse(volumeInverse);
+                    for (UN w = 0; w < weights->size(); ++w) {
+                        vec_dbl_Type referencePoint(dim, 0.), normalDerivative(dim, 0.);
+                        for (int row = 0; row < dim; ++row)
+                            for (int physical = 0; physical < dim; ++physical) {
+                                double point = b[physical] - pointsRep->at(parentNodes[0]).at(physical);
+                                for (int surfaceAxis = 0; surfaceAxis < dim - 1; ++surfaceAxis)
+                                    point += B[physical][surfaceAxis] * quadPoints->at(w).at(surfaceAxis);
+                                referencePoint[row] += volumeInverse[row][physical] * point;
+                            }
+                        for (UN node = 0; node < parentNodes.size(); ++node) {
+                            vec_dbl_ptr_Type gradient(new vec_dbl_Type(dim, 0.));
+                            Helper::gradPhi(dim, FEType == "P2" ? 2 : 1, node, referencePoint, gradient);
+                            double gradientNormal = 0.;
+                            for (int physical = 0; physical < dim; ++physical)
+                                for (int reference = 0; reference < dim; ++reference)
+                                    gradientNormal += gradient->at(reference) * volumeInverse[reference][physical]
+                                                    * v_E[physical] / norm_v_E;
+                            for (int component = 0; component < dim; ++component)
+                                normalDerivative[component] += parentVelocity[dim * node + component] * gradientNormal;
                         }
-                    }
-
-                    detB1 = B1.computeInverse(Binv1);
-                    detB1 = std::fabs(detB1);
-
-                    // Resulting Quad Points allways (0.5,0,0) (0.5,0.5,0) (0,0.5,0)
-                    Helper::buildTransformationSurface( nodeList, pointsRep, B, b, FEType);
-                    elScaling = B.computeScaling( );
-                   
-                    //cout <<std::endl;
-
-                    for (UN i=0; i < numNodes_T; i++) {
-       
-                        // 2.   
-                        Teuchos::Array<SC> value(0);                    
-                        value.resize(  dim, 0. );
-                        // loop over basis functions quadrature points
-                        for (UN w=0; w<phi->size(); w++) {       
-                            for (int d=0; d<dim; d++){
-                                value[d] += weights->at(w) *normalScale*v_E[d]/norm_v_E *flowRateUse*valueFunc[0]*(*phi)[w][i];//valueFunc[0]
-                            }
-                        }             
-
-                        //cout << " Value First component " << value[0] << " " << value[1] << " " << value[2] <<std::endl;
-                        for (int d=0; d<dim; d++)
-                            valuesF[ dim * nodeList[ i ] + d ] += value[d] * elScaling;
-                    }
-                   
-                    // We make the distinction between a gradient jump calculation or a simple jump calculation 
-                    vec_dbl_Type valueSecondComp(dim,0.);
-				   
-                    for (UN t=0; t < numNodes_T; t++) {
-                        Teuchos::Array<SC> value( dim, 0. ); //These are value (W_ix,W_iy,W_iz)
-                        for(int l=0; l< quadWeights.size(); l++){
-                            vec_dbl_Type deriPhi1( dim,0.0)  ;
-                            vec_dbl_ptr_Type valuePhi(new vec_dbl_Type(dim,0.0));
-
-                            auto it1 = find( kn1.begin(), kn1.end() ,nodeList[t] );
-                            int id_in_element = distance( kn1.begin() , it1 );
-
-                            Helper::gradPhi(dim,2,id_in_element,quadPointsT1[l],valuePhi);
-                            for (int j=0; j<3; j++) {
-                                deriPhi1[j] = valuePhi->at(j);
-                            }
-
-                            vec_dbl_Type deriPhiT1(dim,0.);
-                            for(int q=0; q<dim; q++){
-                                for(int s=0; s< dim ; s++)
-                                    deriPhiT1[q] += (deriPhi1[s]*Binv1[s][q]);
-                                
-                            }
-                            // Phi might have other quad points
-                            for (UN d=0; d<dim; d++) {
-                                value[d] += quadWeights[l] *solution_u[t*dim+d] * deriPhi1[d]* v_E[d]/norm_v_E * (*phi)[l][t];
-                            }
-                        }   
-                       // cout << " Value Second component " << value[0] << " " << value[1] << " " << value[2]  <<std::endl;
-                        for (int j=0; j<value.size(); j++)
-                            valuesF[ dim * nodeList[ t ] + j ] -= normalScale*value[j] *elScaling*viscosity;
-                                 
+                        for (UN node = 0; node < nodeList.size(); ++node)
+                            for (int component = 0; component < dim; ++component)
+                                valuesF[dim * nodeList[node] + component] += normalScale * elScaling * weights->at(w)
+                                    * phi->at(w).at(node) * (p_out * v_E[component] / norm_v_E
+                                                           - viscosity * normalDerivative[component]);
                     }
 
 
@@ -6036,16 +5899,16 @@ void FE<SC,LO,GO,NO>::assemblyShapeDerivativeVelocity(int dim,
                                     ( u23[0][k] * dPhiTransU[k][j][2] + u33[0][k] * dPhiTransU[k][j][1] ) * dPhiTransU[k][i][2] );
                         valDK1_31 = valDK1_31 +  weights->at(k) *
                                     ( ( u31[0][k] * dPhiTransU[k][j][0] + u11[0][k] * dPhiTransU[k][j][2] ) * dPhiTransU[k][i][0] +
-                                    ( u31[0][k] * dPhiTransU[k][j][1] + u21[0][k] * dPhiTransU[k][j][2] ) * dPhiTransU[k][i][1] ) +
-                                    2 * u31[0][k] * dPhiTransU[k][j][2] * dPhiTransU[k][i][2];
+                                    ( u31[0][k] * dPhiTransU[k][j][1] + u21[0][k] * dPhiTransU[k][j][2] ) * dPhiTransU[k][i][1]  +
+                                    2 * u31[0][k] * dPhiTransU[k][j][2] * dPhiTransU[k][i][2]);
                         valDK1_32 = valDK1_32 +  weights->at(k) *
                                     ( ( u32[0][k] * dPhiTransU[k][j][0] + u12[0][k] * dPhiTransU[k][j][2] ) * dPhiTransU[k][i][0] +
-                                    ( u32[0][k] * dPhiTransU[k][j][1] + u22[0][k] * dPhiTransU[k][j][2] ) * dPhiTransU[k][i][1] ) +
-                                    2 * u32[0][k] * dPhiTransU[k][j][2] * dPhiTransU[k][i][2];
+                                    ( u32[0][k] * dPhiTransU[k][j][1] + u22[0][k] * dPhiTransU[k][j][2] ) * dPhiTransU[k][i][1]  +
+                                    2 * u32[0][k] * dPhiTransU[k][j][2] * dPhiTransU[k][i][2]);
                         valDK1_33 = valDK1_33 +  weights->at(k) *
                                     ( ( u33[0][k] * dPhiTransU[k][j][0] + u13[0][k] * dPhiTransU[k][j][2] ) * dPhiTransU[k][i][0] +
-                                    ( u33[0][k] * dPhiTransU[k][j][1] + u23[0][k] * dPhiTransU[k][j][2] ) * dPhiTransU[k][i][1] ) +
-                                    2 * u33[0][k] * dPhiTransU[k][j][2] * dPhiTransU[k][i][2];
+                                    ( u33[0][k] * dPhiTransU[k][j][1] + u23[0][k] * dPhiTransU[k][j][2] ) * dPhiTransU[k][i][1]  +
+                                    2 * u33[0][k] * dPhiTransU[k][j][2] * dPhiTransU[k][i][2]);
 
                         // DK2
                         valDK2_11 = valDK2_11 +  weights->at(k) *

@@ -4,7 +4,7 @@
 <!-- Problem specific parameters like e.g. dimension, FE type -->
 <ParameterList name="Problem">
     <ParameterList name="Parameter">
-        <Parameter name="Dimension" type="int" value="2"/> 			<!-- {2, 3}   					-  2 for two-dimensional grids, 3 for three-dimensional grids, (1D in almost all cases not defined) --> 				 <!-- Read in main of specific problem e.g. feddlib/problem/tests/steadyNavierStokesAssFE/main.cpp-->
+        <Parameter name="Dimension" type="int" value="2"/> 			<!-- {2, 3}   					-  2 for two-dimensional grids, 3 for three-dimensional grids, (1D in almost all cases not defined) --> 				 <!-- Read in main of specific problem e.g. feddlib/problems/tests/assembleFETests/steadyNavierStokesAssFE/main.cpp-->
         <Parameter name="Discretization Velocity" type="string" value="P2"/> <!-- {P1, P2} 					- P1, P2; velocity (Type of Finite Element)-->																	 <!-- Read in main of specific problem-->
         <Parameter name="Discretization Pressure" type="string" value="P1"/> <!-- {P1, P2} 					- P1, P2; pressure (Type of Finite Element)-->    <!-- CAUTION: P1-P1 stabilization for Generalized-Newtonian Fluids not implemented -->							 <!-- Read in main of specific problem-->
         <Parameter name="Mesh Type" type="string" value="unstructured"/>     <!-- {structured, unstructured} 		- depending on grid discretization -->																		 <!-- Read in main of specific problem-->
@@ -103,12 +103,9 @@
         <Parameter name="Mpi Ranks Coarse" type="int" value="0"/>
         <Parameter name="Linearization" type="string" value="Newton"/> <!-- {FixedPoint, Newton, NOX} - Choose linearization approach if one chooses NOX one can set additional options e.g. for globalization strategy inside parametersSolver.xml -->
         <Parameter name="ParaViewExport" type="bool" value="true"/>
-        <Parameter name="ParaViewCoarse" type="bool" value="false"/>
-        <Parameter name="ParaViewCoarseSum" type="bool" value="false"/>
         <Parameter name="ParaView export subdomains" type="bool" value="false"/>
         <Parameter name="Preconditioner Method" type="string" value="Monolithic"/><!-- {Monolithic, Teko} -->
         <Parameter name="Assemble Velocity Mass" type="bool" value="false"/>
-        <Parameter name="Delete P1 Data" type="bool" value="false"/><!-- only for Monolithic and Newton -->
 
     
 

@@ -5,7 +5,7 @@ tribits_add_executable(
 
 tribits_add_test(
 	unsteadyNonLinElasticity
-	NAME unsteadyNonLinElasticity
+	NAME examples_unsteadyNonLinElasticity
 	ARGS
 #--precfile=parametersPrecMumps.xml
 	NUM_MPI_PROCS 4
@@ -26,3 +26,6 @@ tribits_copy_files_to_binary_dir(mesh_unsteadyNonLinElasticity
     DEST_FILES square_solid.mesh
     EXEDEPS unsteadyNonLinElasticity
 )
+
+# Runtime tiers from the laptop baseline in doc/TestRuntimes.md.
+feddlib_set_test_runtimes(DEFAULT Low)

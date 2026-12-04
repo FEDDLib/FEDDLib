@@ -1,6 +1,7 @@
 #ifndef FSI_def_hpp
 #define FSI_def_hpp
 
+#include "feddlib/core/Checkpointing/CheckpointMetadata.hpp"
 #include "feddlib/problems/abstract/TimeProblem.hpp"
 #include "feddlib/problems/specific/NavierStokes.hpp"
 #include "feddlib/problems/specific/LinElas.hpp"
@@ -52,24 +53,6 @@ void lift3D(double* x, double* res, double t, const double* parameters)
     
     return;
 }
-void pressureRamp(double* x, double* res, double* parameters){
-
-    double pressureValue = parameters[1];
-    double flag = parameters[3];
-    double ramp = parameters[2];
-  	res[0] =0.;
-    
-    if(parameters[0]+1.e-12 < ramp)
-        pressureValue = parameters[0]*pressureValue/ramp;
-    else
-        pressureValue = parameters[1];
-
-    res[0] = pressureValue;  // Usually we check here for the correct flag. But as the boundary condition is limited to the outlet anyway, we have no issues
-    
-
-    return;
-}
-
 namespace FEDD {
 // Funktionen fuer die rechte Seite der Struktur/ Fluid/ Geometrie sind im jeweiligen Problem
 
@@ -120,18 +103,37 @@ exporterGeo_()
     this->addVariable( domainInterface, FETypeInterface, "lambda", domainInterface->getDimension() ); // Interface
     this->addVariable( domainGeometry, FETypeGeometry, "d_f", domainGeometry->getDimension() ); // Geometrie
     this->dim_ = this->getDomain(0)->getDimension();
-    
+    checkpoint::outletConfiguration(*this->parameterList_);
+    // All components use the coupled clock and checkpoint configuration. In
+    // particular, Newmark and moving-mesh mass history must use the same dt,
+    // checkpoint schedule, input/output directories and restart/recovery mode.
+    // Example drivers may construct component lists from preconditioner/material
+    // settings only, so propagation belongs here rather than in each driver.
+    const auto& timeParameters = this->parameterList_->sublist("Timestepping Parameter");
+    parameterListFluid->sublist("Timestepping Parameter") = timeParameters;
+    parameterListStructure->sublist("Timestepping Parameter") = timeParameters;
+    // Saving the coupled state requires the fluid and Newmark history as well.
+    if (this->parameterList_->sublist("General").get("Safe all solution", false)) {
+        parameterListFluid->sublist("General").set("Safe all solution", true);
+        parameterListStructure->sublist("General").set("Safe all solution", true);
+    }
+    // Validate the complete coupled checkpoint before any subproblem or ALE read.
+    this->prepareCheckpointMetadata();
+
     problemFluid_ = Teuchos::rcp( new FluidProblem_Type( domainVelocity, FETypeVelocity, domainPressure, FETypePressure, parameterListFluid ) );
+    problemFluid_->prepareCheckpointMetadata("FSI fluid");
     problemFluid_->initializeProblem();
     problemFluid_->infoParameter(false,"Fluid");
     
     if (materialModel_=="linear"){
         problemStructure_ = Teuchos::rcp( new StructureProblem_Type( domainStructure, FETypeStructure, parameterListStructure ) );
+        problemStructure_->prepareCheckpointMetadata("FSI structure");
         problemStructure_->initializeProblem();
         problemStructure_->infoParameter(false,"Solid");
     }
     else{
         problemStructureNonLin_ = Teuchos::rcp( new StructureNonLinProblem_Type( domainStructure, FETypeStructure, parameterListStructure) );
+        problemStructureNonLin_->prepareCheckpointMetadata("FSI structure");
         problemStructureNonLin_->initializeProblem();
         problemStructureNonLin_->infoParameter(false, "Solid");
     }
@@ -143,6 +145,14 @@ exporterGeo_()
     
     meshDisplacementNew_rep_ = Teuchos::rcp( new MultiVector_Type( this->getDomain(4)->getMapVecFieldRepeated() ) );
     meshDisplacementOld_rep_ = Teuchos::rcp( new MultiVector_Type( this->getDomain(4)->getMapVecFieldRepeated() ) );
+    // If we restart we need to initialize the old/previous geometry solution in meshDisplacementOld to correctly
+    // compute the mesh velocity
+    if(this->parameterList_->sublist("Timestepping Parameter").get("Restart", false))
+    {
+        restoreGeometryFromCheckpoint(this->parameterList_->sublist("Timestepping Parameter").get("Time step", 0.0));
+        restoreOutletStateFromCheckpoint(this->parameterList_->sublist("Timestepping Parameter").get("Time step", 0.0));
+    }
+
     u_rep_ = Teuchos::rcp( new MultiVector_Type( this->getDomain(0)->getMapVecFieldRepeated() ) );
     w_rep_ = Teuchos::rcp( new MultiVector_Type( this->getDomain(0)->getMapVecFieldRepeated() ) );
     u_minus_w_rep_ = Teuchos::rcp( new MultiVector_Type( this->getDomain(0)->getMapVecFieldRepeated() ) );
@@ -156,16 +166,12 @@ exporterGeo_()
     }
     if ( parameterListFSI->sublist("General").get("Export drag and lift",false) ){
         exporterTxtDrag_ = Teuchos::rcp(new ExporterTxt () );
-        exporterTxtDrag_->setup( "drag_force", this->comm_ );
+        exporterTxtDrag_->setup("drag_force", this->comm_, 0, this->parameterList_);
         exporterTxtLift_ = Teuchos::rcp(new ExporterTxt () );
-        exporterTxtLift_->setup( "lift_force", this->comm_ );
+        exporterTxtLift_->setup("lift_force", this->comm_, 0, this->parameterList_);
     }
     p_rep_ = Teuchos::rcp( new MultiVector_Type( this->getDomain(1)->getMapRepeated() ) );
     
-    // if ( this->parameterList_->sublist("Timestepping Parameter").get("Checkpointing", false)){
-    //     exporterBoundaryCondition_ = Teuchos::rcp(new ExporterTxt () );
-    //     exporterBoundaryCondition_->setup( "boundaryConditionFluid", this->comm_ );
-    // }
 }
 
 template<class SC,class LO,class GO,class NO>
@@ -304,6 +310,7 @@ void FSI<SC,LO,GO,NO>::assemble( std::string type ) const
         C3_T->resumeFill();
 
         C2->scale( -(1.0/dt) ); // this will be used in a first order approximation of the solid velocity
+        interfaceDt_ = dt;
         C3_T->scale( -1.0 );
         
         // ACHTUNG: Die Interface-Variable \lambda wird eindeutig von der Fluid-Seite gehalten.
@@ -365,8 +372,8 @@ void FSI<SC,LO,GO,NO>::assemble( std::string type ) const
         // Sollte (bzw. muss) erst aufgerufen werden, wenn alle Bloecke aus assemble()
         // in das ganze System hineingeschrieben worden ist. Ansonsten findet
         // blockExists() keinen Block
-    //    this->initializeVectors();
-    //    this->initializeVectorsNonLinear();
+        // this->initializeVectors();
+        // this->initializeVectorsNonLinear();
         //NOX
 
         // We set the vector from the partial problems
@@ -396,7 +403,7 @@ template<class SC,class LO,class GO,class NO>
 void FSI<SC,LO,GO,NO>::reAssemble(std::string type) const
 {
 
-    double dt = this->parameterList_->sublist("Timestepping Parameter").get("dt",0.02);
+    double dt = geometryExplicit_ ? timeSteppingTool_->get_dt_prev() : timeSteppingTool_->get_dt();
 
     // Fluid-Dichte
     double density = this->problemFluid_->getParameterList()->sublist("Parameter").get("Density",1.);
@@ -607,7 +614,7 @@ void FSI<SC,LO,GO,NO>::reAssemble(std::string type) const
             // TODO: Shape
             // domain(0) = domain(4)
             MatrixPtr_Type shapeVelocity = Teuchos::rcp(new Matrix_Type( this->getDomain(0)->getMapVecFieldUnique(), this->getDomain(0)->getDimension() * this->getDomain(0)->getApproxEntriesPerRow() ) );
-            MatrixPtr_Type shapeDiv = Teuchos::rcp(new Matrix_Type( this->getDomain(1)->getMapUnique(), this->getDomain(1)->getDimension() * this->getDomain(1)->getApproxEntriesPerRow() ) ); // shape fuer div-Nebenbedingung
+            MatrixPtr_Type shapeDiv = Teuchos::rcp(new Matrix_Type( this->getDomain(1)->getMapUnique(), this->getDomain(4)->getDimension() * this->getDomain(4)->getApproxEntriesPerRow() ) ); // shape fuer div-Nebenbedingung
 
             this->feFactory_->assemblyShapeDerivativeVelocity(this->dim_, this->domain_FEType_vec_.at(4), this->domain_FEType_vec_.at(1),
                             shapeVelocity, 4, u_rep_, w_rep_, p_rep_, dt, density, viscosity, true);
@@ -757,7 +764,7 @@ void FSI<SC,LO,GO,NO>::calculateNonLinResidualVec(std::string type, double time)
     
     *w_rep_ = *meshDisplacementNew_rep_;
     w_rep_->update(-1.0, *meshDisplacementOld_rep_, 1.0);
-    double dt = this->parameterList_->sublist("Timestepping Parameter").get("dt",0.02);
+    double dt = geometryExplicit_ ? timeSteppingTool_->get_dt_prev() : timeSteppingTool_->get_dt();
     w_rep_->scale(1.0/dt);
     
     u_minus_w_rep_->update(-1.0, *w_rep_, 1.0);
@@ -877,7 +884,7 @@ void FSI<SC,LO,GO,NO>::setFromPartialVectorsInit() const
     //Fluid velocity
     this->solution_->addBlock( this->problemFluid_->getSolution()->getBlockNonConst(0), 0 );
     this->residualVec_->addBlock( this->problemFluid_->getResidualVector()->getBlockNonConst(0), 0 );
-    this->residualVec_->addBlock( this->problemFluid_->getResidualVector()->getBlockNonConst(0), 0 );
+    this->previousSolution_->addBlock( this->problemFluid_->getPreviousSolution()->getBlockNonConst(0), 0 );
     this->rhs_->addBlock( this->problemFluid_->getRhs()->getBlockNonConst(0), 0 );
     this->sourceTerm_->addBlock( this->problemFluid_->getSourceTerm()->getBlockNonConst(0), 0 );
     
@@ -1165,208 +1172,82 @@ void FSI<SC,LO,GO,NO>::setFluidMassmatrix( MatrixPtr_Type& massmatrix ) const
 }
 
 
-// Function to compute the pressure boundary conditions for the fluid component
-// Note it already contains some code connected to restarts
+/** @brief Evaluate the pressure boundary using the retained outlet history.
+ * Initial areas are computed only for a fresh run. The previous flow rate and
+ * captured transition area are restored verbatim for a resumed run, then advanced
+ * exactly once here. Checkpoints are written before this start-of-step operation.
+ */
 template<class SC,class LO,class GO,class NO>
-void FSI<SC,LO,GO,NO>::computePressureRHSInTime() const{
+void FSI<SC,LO,GO,NO>::computePressureRHSInTime() const
+{
+    auto& fluid = this->parameterList_->sublist("Parameter Fluid");
+    const std::string model = fluid.get("Pressure Boundary Condition", "None");
+    if (model == "None") return;
 
-    // Type of pressure boundary condition
-    std::string pressureRB = this->parameterList_->sublist("Parameter Fluid").get("Pressure Boundary Condition","None");
+    const double time = timeSteppingTool_->currentTime();
+    const int flagInlet = this->parameterList_->sublist("General").get("Flag Inlet Fluid", 4);
+    const int flagOutlet = this->parameterList_->sublist("General").get("Flag Outlet Fluid", 5);
 
-    // bool restart = this->parameterList_->sublist("Timestepping Parameter").get("Restart", false);
-    // double timeStepRestart = this->parameterList_->sublist("Timestepping Parameter").get("Time step", 0.0); 
+    MultiVectorPtr_Type rhs = Teuchos::rcp(new MultiVector_Type(this->getDomain(0)->getMapVecFieldRepeated()));
+
+    // Import before every flow-rate evaluation, including the resistance model.
+    u_rep_->importFromVector(this->solution_->getBlock(0), true);
+
+    // Compute flowrate
+    // The computed flowrate is stored in the outletState_ struct, which is used to store information
+    // on the outflow pressure boundary conditions
+    this->feFactory_->assemblyFlowRate(this->dim_, outletState_.currentFlowRate, this->getDomain(0)->getFEType(), this->dim_, flagOutlet, u_rep_);
     
-    // Resistance boundary condition based on 'A parallel two-level method for simulating blood ﬂows in branching arteries
-    // with the resistive boundary condition -- Wu, Cai 2011'
-    // We assemble
-    // \int_{\Gamma_O} R flowrateOutlet \phi_f n ds + nu_f \int_{\Omega_O} \phi_f \cdot (\nabla u_f) \cdot n ds
-    if (pressureRB == "Resistance")
-    {
-        if(this->verbose_)
-            std::cout << " --- Computing resistance boundary condition .. " << std::endl;
-
-        // Value added to the RHS of the fluid component
-        MultiVectorPtr_Type FERhs = Teuchos::rcp(new MultiVector_Type( this->getDomain(0)->getMapVecFieldRepeated() ));
-
-        // Parameters for pressure ramp
-        vec_dbl_Type funcParameter(1,0.);
-        funcParameter[0] = timeSteppingTool_->t_;            
-       
-        // We need the outlet are thus we need to know the flags, as they are not always the same
-        int flagInlet =this->parameterList_->sublist("General").get("Flag Inlet Fluid", 4);
-        int flagOutlet = this->parameterList_->sublist("General").get("Flag Outlet Fluid", 5);
-
-        // We compute the initial flow rate in the first timestep
-        if (timeSteppingTool_->currentTime()==0.) { 
-            double flowRateInlet_n_1 = 0.;
-            this->feFactory_->assemblyFlowRate(this->dim_, flowRateInlet_n_1, this->getDomain(0)->getFEType() , this->dim_, flagOutlet , u_rep_);  
-            flowRateOutlet_n_1_ = flowRateInlet_n_1; 
-        }  
-        // else if(restart && timeStepRestart +1e-8 > timeSteppingTool_->currentTime() )
-        // {
-        //     if(this->verbose_)
-        //         cout << " WARNING: Absorbing boundary condition is computed but the initial values usally corresponding to T=0 now correspond to the restart time " << endl;
-            
-        //     double flowRateInlet_n_1 = 0.;
-        //     this->feFactory_->assemblyFlowRate(this->dim_, flowRateInlet_n_1, this->getDomain(0)->getFEType() , this->dim_, flagOutlet , u_rep_);  
-        //     flowRateOutlet_n_1_ = flowRateInlet_n_1; 
-
-        // }
-
-        // Then we compute the flowrate in the current time step
-        double flowRateInlet_n = 0.;
-        this->feFactory_->assemblyFlowRate(this->dim_, flowRateInlet_n, this->getDomain(0)->getFEType() , this->dim_, flagOutlet , u_rep_);  
-        flowRateOutlet_n_ = flowRateInlet_n; 
-
-        vec_dbl_Type flowRateOutlet_timesteps(2);
-        flowRateOutlet_timesteps[0] = flowRateOutlet_n_1_;
-        flowRateOutlet_timesteps[1] = flowRateOutlet_n_;        
-
-        MultiVectorConstPtr_Type u = this->solution_->getBlock(0);
-        u_rep_->importFromVector(u, true); 
-         
-        // We compute the pressure value set on the outlet of the domain based on the resitive boundary
-        pressureOutlet_ = this->feFactory_->assemblyResistanceBoundary(this->dim_, this->getDomain(0)->getFEType(),FERhs, u_rep_,flowRateOutlet_timesteps, funcParameter, pressureRamp,this->parameterList_,0);
-                  
-        flowRateOutlet_n_1_ = flowRateOutlet_n_;
-
-        this->sourceTerm_->getBlockNonConst(0)->exportFromVector( FERhs, false, "Add" );
-
-        //double density = this->parameterList_->sublist("Parameter").get("Density",1.);
-        //this->problemTimeFluid_->getSourceTerm()->scale(density);
-        // Fuege die rechte Seite der DGL (f bzw. f_{n+1}) der rechten Seite hinzu (skaliert mit coeffSourceTerm)
-        // Die Skalierung mit der Dichte erfolgt schon in der Assemblierungsfunktion!
-        
-        // addSourceTermToRHS() aus DAESolverInTime
-        double coeffSourceTermStructure = 1.0;
-       // BlockMultiVectorPtr_Type tmpSourceterm = Teuchos::rcp(new BlockMultiVector_Type(1)) ;
-       // tmpSourceterm->addBlock(this->sourceTerm_->getBlockNonConst(1),0);
-
-            
-        this->problemTimeFluid_->getRhs()->getBlockNonConst(0)->update(coeffSourceTermStructure, *this->sourceTerm_->getBlockNonConst(0), 1.);
-        this->rhs_->addBlock( this->problemTimeFluid_->getRhs()->getBlockNonConst(0), 0 );
-
-        if(this->verbose_)
-            std::cout << "  .. done " << std::endl;
-
-    
+    // initialize the outletState_ struct if this is the first time step, and validate the state if resuming from a checkpoint
+    if (!outletState_.initialized) {
+        TEUCHOS_TEST_FOR_EXCEPTION(time != 0., std::runtime_error,
+            "FSI outlet history must be restored before resuming a pressure boundary model.");
+        outletState_.previousFlowRate = outletState_.currentFlowRate;
+        if (model != "Resistance") {
+            this->feFactory_->assemblyArea(this->dim_, outletState_.initialInletArea, flagInlet);
+            this->feFactory_->assemblyArea(this->dim_, outletState_.initialOutletArea, flagOutlet);
+        }
+        outletState_.initialized = true;
     }
-    // Absorbing boundary condition implemented as introduced in 
-    // 'AN EFFECTIVE FLUID-STRUCTURE INTERACTION FORMULATION FOR VASCULAR DYNAMICS BY GENERALIZED
-    // ROBIN CONDITIONS, Nobile, Vergara, 2008'
-    if (pressureRB == "Absorbing" || pressureRB == "Absorbing Paper")
-    {
-        if(this->verbose_)
-            std::cout << " Computing absorbing boundary condition .. " << std::endl;
+    // validate the outletState_ struct if resuming from a checkpoint
+    checkpoint::validateOutletState(outletState_, model, time);
 
-        MultiVectorPtr_Type FERhs = Teuchos::rcp(new MultiVector_Type( this->getDomain(0)->getMapVecFieldRepeated() ));
-
-        // Parameters for pressure ramp
-        vec_dbl_Type funcParameter(1,0.);
-        funcParameter[0] = timeSteppingTool_->t_;            
-        
-        MultiVectorConstPtr_Type u = this->solution_->getBlock(0);
-        u_rep_->importFromVector(u, true); 
-         
-        int flagInlet =this->parameterList_->sublist("General").get("Flag Inlet Fluid", 4);
-        int flagOutlet = this->parameterList_->sublist("General").get("Flag Outlet Fluid", 5);
-
-        if (timeSteppingTool_->currentTime()==0.) { 
-            double areaInlet_init = 0.;
-            double areaOutlet_init = 0.;
-
-            this->feFactory_->assemblyArea(this->dim_,areaInlet_init, flagInlet);
-            this->feFactory_->assemblyArea(this->dim_, areaOutlet_init, flagOutlet);
-
-            areaInlet_init_ = areaInlet_init;
-            areaOutlet_init_ = areaOutlet_init;
-
-            double flowRateInlet_n_1 = 0.;
-            this->feFactory_->assemblyFlowRate(this->dim_, flowRateInlet_n_1, this->getDomain(0)->getFEType() , this->dim_, flagOutlet , u_rep_);  
-            flowRateOutlet_n_1_ = flowRateInlet_n_1; 
-
-            if ( this->parameterList_->sublist("Timestepping Parameter").get("Checkpointing", false)){
-                exporterBoundaryCondition_->exportData( "Area_Inlet ", areaInlet_init );
-                exporterBoundaryCondition_->exportData( "Area_Outlet ", areaInlet_init );
-            }
-        } 
-        // else if(restart && timeStepRestart +1e-8 > timeSteppingTool_->currentTime() )
-        // {
-        //     if(this->verbose_)
-        //         cout << " WARNING: Absorbing boundary condition is computed but the initial values usally corresponding to T=0 now correspond to the restart time " << endl;
-        //     double areaInlet_init = 0.;
-        //     double areaOutlet_init = 0.;
-
-        //     this->feFactory_->assemblyArea(this->dim_,areaInlet_init, flagInlet);
-        //     this->feFactory_->assemblyArea(this->dim_, areaOutlet_init, flagOutlet);
-
-        //     areaInlet_init_ = 0.0253605;//areaInlet_init;
-        //     areaOutlet_init_ = 0.025605; //areaOutlet_init;
-
-        //     double flowRateInlet_n_1 = 0.;
-        //     this->feFactory_->assemblyFlowRate(this->dim_, flowRateInlet_n_1, this->getDomain(0)->getFEType() , this->dim_, flagOutlet , u_rep_);  
-        //     flowRateOutlet_n_1_ = flowRateInlet_n_1;  
-        // }
-        double flowRateInlet_n = 0.;
-        this->feFactory_->assemblyFlowRate(this->dim_, flowRateInlet_n, this->getDomain(0)->getFEType() , this->dim_, flagOutlet , u_rep_);  
-        flowRateOutlet_n_ = flowRateInlet_n; 
-
-        vec_dbl_Type flowRateOutlet_timesteps(2);
-        flowRateOutlet_timesteps[0] = flowRateOutlet_n_1_;
-        flowRateOutlet_timesteps[1] = flowRateOutlet_n_;
-
-        // The traditional approach differs slightly from the approach used in Comparison of arterial wall models in fluid–structure interaction
-        // simulations D. Balzani, A. Heinlein, A. Klawonn, O. Rheinbach, J. Schröder, 2023, and its predecessor. Thus, absorbing paper refers to 
-        // the aforementioned paper.
-        if(pressureRB == "Absorbing Paper"){
-
-            double unsteadyStart = this->parameterList_->sublist("Parameter Fluid").get("Unsteady Start",0.1); 
-            if( unsteadyStart +1e-10 > timeSteppingTool_->currentTime() &&  unsteadyStart -1e-10 < timeSteppingTool_->currentTime() )
-            {
-                double areaOutlet_T = 0.;
-                this->feFactory_->assemblyArea(this->dim_, areaOutlet_T, flagOutlet);
-                areaOutlet_T_ = areaOutlet_T;
-                if(this->verbose_)
-                    std::cout << " ---- Absorbing boundary condition: Start of unsteady Phase with areaOutlet_T=" << areaOutlet_T_<< " ---- " << std::endl;
-            }
-
-            pressureOutlet_ = this->feFactory_->assemblyAbsorbingBoundaryPaper(this->dim_, this->getDomain(0)->getFEType(),FERhs, u_rep_,flowRateOutlet_timesteps, funcParameter, pressureRamp,areaOutlet_init_, areaOutlet_T_,this->parameterList_,0);
-
+    // Extract both current and previous flow rates for the pressure boundary evaluation. 
+    vec_dbl_Type flowRates = {outletState_.previousFlowRate, outletState_.currentFlowRate};
+    if (model == "Resistance") {
+        outletState_.pressure = this->feFactory_->assemblyResistanceBoundary(this->dim_,
+            this->getDomain(0)->getFEType(), rhs, u_rep_, flowRates, this->parameterList_, 0);
+    }
+    else if (model == "Absorbing Paper") {
+        // Capture once on the first evaluation reaching the transition. This
+        // also handles a transition time that is not exactly on the dt grid.
+        const double transition = fluid.get("Unsteady Start", 0.2);
+        if (!outletState_.transitionCaptured && time + 1.e-12 >= transition) {
+            this->feFactory_->assemblyArea(this->dim_, outletState_.transitionOutletArea, flagOutlet);
+            outletState_.transitionCaptured = true;
+            checkpoint::validateOutletState(outletState_, model, time);
         }
-        else{
-            double rampTime = this->parameterList_->sublist("Parameter").get("Max Ramp Time",0.1); 
-            if( rampTime < timeSteppingTool_->currentTime() &&  rampTime + 0.05 > timeSteppingTool_->currentTime() )
-            {
-                double areaOutlet_T = 0.;
-                this->feFactory_->assemblyArea(this->dim_, areaOutlet_T, flagOutlet);
-                areaOutlet_T_ = areaOutlet_T;
-                if(this->verbose_)
-                    std::cout << " ---- Absorbing boundary condition: Start of unsteady Phase with areaOutlet_T=" << areaOutlet_T_<< " ---- " << std::endl;
-            }
-            pressureOutlet_ = this->feFactory_->assemblyAbsorbingBoundary(this->dim_, this->getDomain(0)->getFEType(),FERhs, u_rep_,flowRateOutlet_timesteps, funcParameter, pressureRamp,areaOutlet_init_,areaOutlet_T_,this->parameterList_,0);
-       
-        }
-
-        // Adding the assembled RHS on the Fluid component to the fluid RHS
-        this->sourceTerm_->getBlockNonConst(0)->exportFromVector( FERhs, false, "Add" );
-        
-        flowRateOutlet_n_1_ = flowRateOutlet_n_;
-        if ( this->parameterList_->sublist("Timestepping Parameter").get("Checkpointing", false)){
-            exporterBoundaryCondition_->exportData( "FlowrateOutlet_Previous_Timestep", flowRateOutlet_n_1_ );
-        }
-        // addSourceTermToRHS() aus DAESolverInTime
-        double coeffSourceTermStructure = 1.0;
-       
-            
-        this->problemTimeFluid_->getRhs()->getBlockNonConst(0)->update(coeffSourceTermStructure, *this->sourceTerm_->getBlockNonConst(0), 1.);
-        this->rhs_->addBlock( this->problemTimeFluid_->getRhs()->getBlockNonConst(0), 0 );
-
-        if(this->verbose_)
-            std::cout << "  .. done " << std::endl;
-
-    
-    }    
-  
+        outletState_.pressure = this->feFactory_->assemblyAbsorbingBoundaryPaper(this->dim_,
+            this->getDomain(0)->getFEType(), rhs, u_rep_, flowRates, time,
+            outletState_.initialOutletArea, outletState_.transitionOutletArea,
+            this->parameterList_, 0);
+    }
+    else {
+        // The normal absorbing law uses the initial area, without a transition.
+        // Discard unused transition fields retained by older checkpoints.
+        outletState_.transitionOutletArea = 0.;
+        outletState_.transitionCaptured = false;
+        outletState_.pressure = this->feFactory_->assemblyAbsorbingBoundary(this->dim_,
+            this->getDomain(0)->getFEType(), rhs, u_rep_, flowRates,
+            outletState_.initialOutletArea, this->parameterList_, 0);
+    }
+    outletState_.previousFlowRate = outletState_.currentFlowRate;
+    checkpoint::validateOutletState(outletState_, model, time);
+    // Rebuild this timestep's load; it is consumed by the fluid residual.
+    this->sourceTerm_->getBlockNonConst(0)->putScalar(0.);
+    this->sourceTerm_->getBlockNonConst(0)->exportFromVector(rhs, false, "Add");
+    this->problemTimeFluid_->getRhs()->getBlockNonConst(0)->update(1., *this->sourceTerm_->getBlockNonConst(0), 1.);
+    this->rhs_->addBlock(this->problemTimeFluid_->getRhs()->getBlockNonConst(0), 0);
 }
 
 // TODO: updateMultistepRhsFSI() einbauen!
@@ -1494,7 +1375,7 @@ void FSI<SC,LO,GO,NO>::computeSolidRHSInTime() const {
     coeffTemp.at(0) = 1.0;
     
     // Update u und berechne u' und u'' mit Hilfe der Newmark-Vorschrift
-    this->problemTimeStructure_->updateSolutionNewmarkPreviousStep(dt, beta, gamma);
+    this->problemTimeStructure_->updateSolutionNewmarkPreviousStep(timeSteppingTool_->get_dt_prev(), beta, gamma);
     
     // Stelle die rechte Seite des zeitdiskretisierten Systems auf (ohne f_{n+1}).
     // Bei Newmark lautet dies:
@@ -1531,7 +1412,10 @@ void FSI<SC,LO,GO,NO>::setSolidMassmatrix( MatrixPtr_Type& massmatrix ) const
     double density = this->problemTimeStructure_->getParameterList()->sublist("Parameter").get("Density",1000.e-0);
     int size = this->problemTimeStructure_->getSystem()->size();
 
-    if(timeSteppingTool_->currentTime() == 0.0)
+    bool restart = this->parameterList_->sublist("Timestepping Parameter").get("Restart", false);
+    double timeStepRestart = this->parameterList_->sublist("Timestepping Parameter").get("Time step", 0.0);
+
+    if(timeSteppingTool_->currentTime() == 0.0 || (restart &&  timeSteppingTool_->currentTime() -1.e-5 < timeStepRestart ))
     {
         this->problemTimeStructure_->systemMass_.reset(new BlockMatrix_Type(size));
         {
@@ -1553,7 +1437,23 @@ void FSI<SC,LO,GO,NO>::setSolidMassmatrix( MatrixPtr_Type& massmatrix ) const
 template<class SC,class LO,class GO,class NO>
 void FSI<SC,LO,GO,NO>::updateTime() const
 {
-    timeSteppingTool_->t_ = timeSteppingTool_->t_ + timeSteppingTool_->dt_prev_;
+    timeSteppingTool_->advanceTime();
+    this->problemTimeFluid_->updateTime(timeSteppingTool_->t_);
+    this->problemTimeStructure_->updateTime(timeSteppingTool_->t_);
+}
+
+template<class SC,class LO,class GO,class NO>
+void FSI<SC,LO,GO,NO>::prepareTimeStep() const
+{
+    timeSteppingTool_->prepareStep();
+    const auto& clock = this->parameterList_->sublist("Timestepping Parameter").sublist("_Checkpoint time state");
+    this->problemTimeFluid_->getParameterList()->sublist("Timestepping Parameter").sublist("_Checkpoint time state") = clock;
+    this->problemTimeStructure_->getParameterList()->sublist("Timestepping Parameter").sublist("_Checkpoint time state") = clock;
+    const double dt = timeSteppingTool_->get_dt();
+    if (!C2_.is_null() && interfaceDt_ != dt) {
+        C2_->scale(interfaceDt_ / dt);
+        interfaceDt_ = dt;
+    }
 }
 
 template<class SC,class LO,class GO,class NO>
@@ -1716,8 +1616,8 @@ void FSI<SC,LO,GO,NO>::computeValuesOfInterestAndExport(){
         drag[0] *= -1.;
         lift[0] *= -1.;
         
-        exporterTxtDrag_->exportData( drag[0] );
-        exporterTxtLift_->exportData( lift[0] );
+        exporterTxtDrag_->exportDataAtTime(timeSteppingTool_->currentTime() + timeSteppingTool_->get_dt(), drag[0]);
+        exporterTxtLift_->exportDataAtTime(timeSteppingTool_->currentTime() + timeSteppingTool_->get_dt(), lift[0]);
     }
 }
 
@@ -1734,6 +1634,106 @@ void FSI<SC,LO,GO,NO>::initializeGE(){
         this->previousSolution_->resize( 4 );
         this->residualVec_->resize( 4 );
         this->initVectorSpaces();  //reinitialize NOX vector spaces
+    }
+}
+
+
+template<class SC,class LO,class GO,class NO>
+void FSI<SC,LO,GO,NO>::restoreGeometryFromCheckpoint(double restartTime)
+{
+    this->validateRestartCheckpoint(restartTime);
+    HDF5Import<SC,LO,GO,NO> importer(this->getDomain(4)->getMapVecFieldUnique(),
+                                  restartFile(this->parameterList_, "Solutiond_f"));
+    MultiVectorConstPtr_Type displacement = importer.readVariablesHDF5(std::to_string(restartTime));
+    // GI couples this vector into solution block 4 in setFromPartialVectorsInit().
+    // Restoring only the ALE buffers would leave that block at zero. Keep the
+    // existing vector so any coupled aliases retain the restored displacement.
+    this->problemGeometry_->getSolution()->getBlockNonConst(0)->update(1., *displacement, 0.);
+    meshDisplacementOld_rep_->importFromVector(displacement, true);
+    meshDisplacementNew_rep_->importFromVector(displacement, true);
+}
+
+template<class SC,class LO,class GO,class NO>
+void FSI<SC,LO,GO,NO>::restoreOutletStateFromCheckpoint(double restartTime)
+{
+    const std::string model = this->parameterList_->sublist("Parameter Fluid").get("Pressure Boundary Condition", "None");
+    if (model == "None") return;
+    this->validateRestartCheckpoint(restartTime);
+    FSIOutletState restored;
+    checkpoint::onRoot(*this->comm_, [&] {
+        restored = checkpoint::readOutletState(restartFile(this->parameterList_, checkpoint::outletStateName(restartTime)),
+                                               model, restartTime);
+    });
+    double values[] = {restored.initialInletArea, restored.initialOutletArea, restored.transitionOutletArea,
+                       restored.currentFlowRate, restored.previousFlowRate, restored.pressure};
+    int flags[] = {restored.initialized ? 1 : 0, restored.transitionCaptured ? 1 : 0};
+    Teuchos::broadcast(*this->comm_, 0, 6, values);
+    Teuchos::broadcast(*this->comm_, 0, 2, flags);
+    restored.initialInletArea = values[0];
+    restored.initialOutletArea = values[1];
+    restored.transitionOutletArea = values[2];
+    restored.currentFlowRate = values[3];
+    restored.previousFlowRate = values[4];
+    restored.pressure = values[5];
+    restored.initialized = flags[0] != 0;
+    restored.transitionCaptured = flags[1] != 0;
+    outletState_ = restored;
+}
+
+template<class SC,class LO,class GO,class NO>
+void FSI<SC,LO,GO,NO>::writeOutletStateCheckpoint(double time) const
+{
+    const std::string model = this->parameterList_->sublist("Parameter Fluid").get("Pressure Boundary Condition", "None");
+    if (model == "None") return;
+    checkpoint::onRoot(*this->comm_, [&] {
+        checkpoint::writeOutletState(outletState_, checkpointFile(this->parameterList_, checkpoint::outletStateName(time)),
+                                    model, time);
+    });
+}
+
+template<class SC,class LO,class GO,class NO>
+void FSI<SC,LO,GO,NO>::setRecoverySnapshot(typename Problem_Type::RecoverySnapshotPtr snapshot)
+{
+    Problem_Type::setRecoverySnapshot(snapshot);
+    problemFluid_->setRecoverySnapshot(snapshot);
+    if (!problemStructure_.is_null()) problemStructure_->setRecoverySnapshot(snapshot);
+    if (!problemStructureNonLin_.is_null()) problemStructureNonLin_->setRecoverySnapshot(snapshot);
+}
+
+template<class SC,class LO,class GO,class NO>
+void FSI<SC,LO,GO,NO>::captureAdditionalRecoveryState(double time)
+{
+    auto snapshot = this->getRecoverySnapshot();
+    if (snapshot.is_null()) return;
+    // The retained ALE displacement is the accepted checkpoint baseline, even
+    // when the GE predictor has subsequently replaced the geometry solution.
+    MultiVectorPtr_Type geometry = Teuchos::rcp(new MultiVector_Type(this->getDomain(4)->getMapVecFieldUnique()));
+    geometry->exportFromVector(meshDisplacementNew_rep_, false, "Insert");
+    snapshot->addVector("Solutiond_f", time, geometry);
+    const auto model = this->parameterList_->sublist("Parameter Fluid").get("Pressure Boundary Condition", "None");
+    if (model != "None") {
+        const auto state = outletState_;
+        snapshot->addScalarWriter(checkpoint::outletStateName(time), [state, model, time](const std::string& path) {
+            checkpoint::writeOutletState(state, path, model, time);
+        });
+    }
+}
+
+template<class SC,class LO,class GO,class NO>
+void FSI<SC,LO,GO,NO>::exportValuesOfInterest(double time)
+{
+    writeOutletStateCheckpoint(time);
+
+    if(geometryExplicit_)
+    {
+        // Open output only when writing, after restoration has completed. The
+        // implicit geometry is exported with the coupled solution instead.
+        if (exporterGeometry_.is_null())
+            exporterGeometry_.reset(new HDF5Export<SC,LO,GO,NO>(
+                this->getDomain(4)->getMapVecFieldUnique(),
+                checkpointFile(this->parameterList_, "Solutiond_f"), this->parameterList_));
+        std::string varName = std::to_string(time);
+        exporterGeometry_->writeVariablesHDF5(varName,problemGeometry_->getSolution()->getBlockNonConst(0));
     }
 }
 

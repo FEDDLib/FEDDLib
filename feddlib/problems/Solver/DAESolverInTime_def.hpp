@@ -153,15 +153,15 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTime(){
                 advanceWithLoadStepping();
             }
         }
-        if (!parameterList_->sublist("Timestepping Parameter").get("Class","Singlestep").compare("Singlestep")) {
-            NonLinProbPtr_Type nonLinProb = Teuchos::rcp_dynamic_cast<NonLinProb_Type>(problem_);
-            if (nonLinProb.is_null()) {
-                advanceInTimeLinear();
-            }
-            else{
-                advanceInTimeNonLinear();
-            }
-        }
+        // if (!parameterList_->sublist("Timestepping Parameter").get("Class","Singlestep").compare("Singlestep")) {
+        //     NonLinProbPtr_Type nonLinProb = Teuchos::rcp_dynamic_cast<NonLinProb_Type>(problem_);
+        //     if (nonLinProb.is_null()) {
+        //         advanceInTimeLinear();
+        //     }
+        //     else{
+        //         advanceInTimeNonLinear();
+        //     }
+        // }
         else if(!parameterList_->sublist("Timestepping Parameter").get("Class","Singlestep").compare("Newmark"))
         {
             NonLinProbPtr_Type nonLinProb = Teuchos::rcp_dynamic_cast<NonLinProb_Type>(problem_);
@@ -198,334 +198,6 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTime(){
     
 }
 
-template<class SC,class LO,class GO,class NO>
-void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeLinear(){
-
-    
-    bool print = parameterList_->sublist("General").get("ParaViewExport",false);
-    if (print)
-        exportTimestep();
-    bool fullImplicitPressure = false;
-    int size = timeStepDef_.size();
-    double dt = 0.0;
-    while (timeSteppingTool_->continueTimeStepping()) {
-        problemTime_->updateTime ( timeSteppingTool_->currentTime() );
-        dt = timeSteppingTool_->get_dt();
-        problemTime_->updateSolutionPreviousStep();
-        
-        Teuchos::Array<BlockMatrixPtr_Type> bMatNonLin_vec_allstages;
-        BlockMultiVectorPtrArray_Type	solutionRK_stages;
-        BlockMultiVectorPtrArray_Type	sourceTermRK_stages;
-        
-        for (int s=0; s<timeSteppingTool_->getNmbStages(); s++) {
-            double time = timeSteppingTool_->currentTime() + dt * timeSteppingTool_->getButcherTableC(s);
-            if (verbose_)
-                std::cout << "Currently in stage " << s+1 << " of "<< timeSteppingTool_->getNmbStages() << std::endl;
-            
-            problemTime_->updateRhs();/*apply (mass matrix / dt) to u_t*/
-            if ( problemTime_->hasSourceTerm() ){
-                TEUCHOS_TEST_FOR_EXCEPTION(true, std::runtime_error, "Fix source term.");
-                problemTime_->assembleSourceTerm( time );
-            }
-            
-            if (s==0 && timeSteppingTool_->getButcherTableCoefficient(s , s) == 0.0) {
-                /* solution of last time step is later added to rk solution vector */
-            }
-            else if (s==0 && timeSteppingTool_->getButcherTableCoefficient(s , s) != 0.0) {
-                TEUCHOS_TEST_FOR_EXCEPTION(true, std::logic_error, "Not implemented butcher table!");
-            }
-            else{
-                for (int s_prior=0; s_prior<s; s_prior++) {
-                    SmallMatrix<double> coeff(size);
-                    for (int i=0; i<size; i++) {
-                        for (int j=0; j<size; j++) {
-                            if (timeStepDef_[i][j]>0) {
-                                if (i==0 && j==1 && fullImplicitPressure) {
-                                    coeff[i][j] = 0;
-                                }
-                                else{
-                                    coeff[i][j] = - timeSteppingTool_->getButcherTableCoefficient(s , s_prior);
-                                }
-                            }
-                        }
-                    }
-                    if (problemTime_->hasSourceTerm())
-                        this->addRhsDAE(coeff, sourceTermRK_stages[s_prior] );
-                    
-                    this->addRhsDAE( coeff, problemTime_->getSystem(), solutionRK_stages[s_prior] );
-                    
-                }
-                
-                SmallMatrix<double> massCoeff(size);
-                SmallMatrix<double> problemCoeff(size);
-                double coeffSourceTerm = 0.;
-                for (int i=0; i<size; i++) {
-                    for (int j=0; j<size; j++) {
-                        if (timeStepDef_[i][j]>0 && i==j) {
-                            massCoeff[i][j] = 1. / dt;
-                        }
-                        else if (timeStepDef_[i][j]==2) /*force off-diagnonal mass matrix*/
-                            massCoeff[i][j] = 1. / dt;
-                        else{
-                            massCoeff[i][j] = 0.;
-                        }
-                    }
-                }
-                for (int i=0; i<size; i++) {
-                    for (int j=0; j<size; j++){
-                        if (timeStepDef_[i][j]>0){
-                            if (i==0 && j==1 && fullImplicitPressure) {
-                                problemCoeff[i][j] = 1.;
-                                coeffSourceTerm = timeSteppingTool_->getButcherTableCoefficient(s , s); // ACHTUNG FUER SOURCE TERM, DER NICHT IN DER ZEIT
-                            }
-                            else{
-                                problemCoeff[i][j] = timeSteppingTool_->getButcherTableCoefficient(s , s);
-                                coeffSourceTerm = timeSteppingTool_->getButcherTableCoefficient(s , s); // ACHTUNG FUER SOURCE TERM, DER NICHT IN DER ZEIT DISKRETISIERT WIRD!
-                            }
-                        }
-                        else{
-                            problemCoeff[i][j] = 1.;
-                        }
-                    }
-                }
-                
-                if (problemTime_->hasSourceTerm())
-                    addSourceTermToRHS(coeffSourceTerm);
-                
-                problemTime_->setTimeParameters(massCoeff, problemCoeff);
-                problemTime_->combineSystems();
-                problemTime_->setBoundaries(time);
-                
-                problemTime_->solve();
-
-            }
-            
-            if (s+1 == timeSteppingTool_->getNmbStages()) {
-                BlockMultiVectorPtr_Type tmpSolution = Teuchos::rcp( new BlockMultiVector_Type ( problemTime_->getSolution() ) );
-                solutionRK_stages.push_back(tmpSolution);
-                BlockMultiVectorPtr_Type tmpSolutionPtr = problemTime_->getSolution();
-                BlockMatrixPtr_Type tmpMassSystem = problemTime_->getMassSystem();
-                timeSteppingTool_->calculateSolution( tmpSolutionPtr, solutionRK_stages, tmpMassSystem);
-            }
-            else{
-                solutionRK_stages.push_back( problemTime_->getSolution() );
-                if ( problemTime_->hasSourceTerm() )
-                    sourceTermRK_stages.push_back( problemTime_->getSourceTerm() );
-            }
-        }
-        
-        timeSteppingTool_->advanceTime(true/*output info*/);
-        
-        if (print)
-            exportTimestep();
-    }
-    
-    if (print) {
-        closeExporter();
-    }
-    if (parameterList_->sublist("NSParameter").get("Calculate Coefficients",false)) {
-        TEUCHOS_TEST_FOR_EXCEPTION(true, std::logic_error, "close txt exporters here.");
-    }
-
-}
-template<class SC,class LO,class GO,class NO>
-void DAESolverInTime<SC,LO,GO,NO>::getMassCoefficients(SmallMatrix<double> &massCoeff){
-    int size = timeStepDef_.size();
-    massCoeff.resize(size);
-    
-    for (int i=0; i<size; i++) {
-        for (int j=0; j<size; j++) {
-            if (timeStepDef_[i][j]>0 && i==j)
-                massCoeff[i][j] = 1.;
-            else
-                massCoeff[i][j] = 0.;
-        }
-    }
-}
-
-template<class SC,class LO,class GO,class NO>
-void DAESolverInTime<SC,LO,GO,NO>::getMultiStageCoefficients(SmallMatrix<double> &problemCoeff, int stage, int stagePrior, bool forRhs){
-    int size = timeStepDef_.size();
-    problemCoeff.resize(size);
-    
-    for (int i=0; i<size; i++) {
-        for (int j=0; j<size; j++) {
-            if (timeStepDef_[i][j]>0)
-                problemCoeff[i][j] = timeSteppingTool_->get_dt()* timeSteppingTool_->getButcherTableCoefficient(stage , stagePrior);
-            else{
-                if (forRhs)
-                    problemCoeff[i][j] = 0.;
-                else
-                    problemCoeff[i][j] = 1.;
-            }
-        }
-    }
-}
-
-template<class SC,class LO,class GO,class NO>
-void DAESolverInTime<SC,LO,GO,NO>::buildMultiStageRhs( int stage, Teuchos::Array<BlockMatrixPtr_Type>& matrixPrevStages, BlockMultiVectorPtrArray_Type& solutionPrevStages ){
-    
-    int size = timeStepDef_.size();
-    SmallMatrix<double> massCoeff(size);
-    SmallMatrix<double> problemCoeff(size);
-    
-    getMassCoefficients(massCoeff);
-    
-    problemTime_->setTimeParameters(massCoeff, problemCoeff);//problemCoeff not needed here
-    problemTime_->updateRhs();/*apply (mass matrix / dt) to u_t*/
-    
-    bool fullImplicitPressure = parameterList_->sublist("Timestepping Parameter").get("Full implicit pressure",false);
-    for (int prevStage=0; prevStage<stage; prevStage++) {
-        
-        getMultiStageCoefficients(problemCoeff, stage, prevStage, true);
-        if (fullImplicitPressure && size>1 )
-            problemCoeff[0][1] = 0.;
-        
-        problemCoeff.scale(-1.);
-
-        TEUCHOS_TEST_FOR_EXCEPTION(problemTime_->hasSourceTerm(), std::logic_error, "Using source term must be implemented for single-step methods.");
-//                        addRhsDAE(coeff,beNL_vec_allstages.at(s_prior), solutionRK_stages.at(s_prior), sourceTermRK_stages.at(s_prior));
-        addRhsDAE( problemCoeff, matrixPrevStages[prevStage], solutionPrevStages[prevStage] );
-
-    }
-}
-
-
-
-template<class SC,class LO,class GO,class NO>
-void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeNonLinear(){
-
-    bool print = parameterList_->sublist("General").get("ParaViewExport",false);
-    BlockMultiVectorPtr_Type solShort;
-    if (print){
-        if (parameterList_->sublist("Timestepping Parameter").get("Print Solution Short",false)) {
-            solShort = Teuchos::rcp(new BlockMultiVector_Type (problemTime_->getSolution()) );
-            exportTimestep(solShort);
-        }
-        else{
-            exportTimestep();
-        }
-    }
-    
-    // Navier-Stokes treatment of pressure
-    bool fullImplicitPressure = parameterList_->sublist("Timestepping Parameter").get("Full implicit pressure",false);
-    bool semiImplicitPressure = parameterList_->sublist("Timestepping Parameter").get("Semi implicit pressure",false);
-    bool correctPressure = parameterList_->sublist("Timestepping Parameter").get("Correct pressure",false);
-    int size = timeStepDef_.size();
-    SmallMatrix<double> massCoeff(size);
-    SmallMatrix<double> problemCoeff(size);
-    double dt = 0.0;
-    int timeit = 0;
-    while (timeSteppingTool_->continueTimeStepping()) {
-        
-        dt = timeSteppingTool_->get_dt();
-        // Which values should we use for extrapolation? u_m and u_m-1 (current implementation) or should we use most recent U_i-1 of multi stages
-        if(!parameterList_->sublist("General").get("Linearization","FixedPoint").compare("Extrapolation")) {
-            if (timeSteppingTool_->currentTime()!=0.)
-                problemTime_->updateSolutionMultiPreviousStep(2); //2nd order
-            else
-                problemTime_->updateSolutionMultiPreviousStep(1);
-        }
-        else{
-            problemTime_->updateSolutionPreviousStep();
-        }
-        
-        
-//        BlockMultiVectorPtrArray_Type	sourceTermRK_stages;
-
-        TEUCHOS_TEST_FOR_EXCEPTION(timeSteppingTool_->getButcherTableCoefficient(0 , 0) != 0.0, std::logic_error, "Not implemented butchertable! First stage should have 0 diagonal value");
-        if (verbose_)
-            std::cout << "Currently in stage " << 1 << " of "<< timeSteppingTool_->getNmbStages() <<" (dummy stage)"<< std::endl;
-        // Multistage stepping, in general we use at least 2 stages (implicit Euler and Crank-Nicolson)
-        Teuchos::Array<BlockMatrixPtr_Type> matrixPrevStages;
-        BlockMultiVectorPtrArray_Type       solutionPrevStages;
-        
-        BlockMatrixPtr_Type blockMatrix = Teuchos::rcp( new BlockMatrix_Type( problemTime_->getSystem()->size() ) );
-        problemTime_->reAssembleAndFill( blockMatrix ); // Reassemble FixedPoint
-        
-        matrixPrevStages.push_back( blockMatrix );
-        
-        BlockMultiVectorPtr_Type sol =
-            Teuchos::rcp( new BlockMultiVector_Type( problemTime_->getSolution() ) );
-        solutionPrevStages.push_back( sol );
-        
-        for (int stage=1; stage<timeSteppingTool_->getNmbStages(); stage++) {
-            double time = timeSteppingTool_->currentTime() + dt * timeSteppingTool_->getButcherTableC(stage);
-            problemTime_->updateTime( time );
-            if (verbose_)
-                std::cout << "Currently in stage " << stage+1 << " of "<< timeSteppingTool_->getNmbStages() << std::endl;
-            
-            buildMultiStageRhs( stage, matrixPrevStages, solutionPrevStages );
-                                    
-            TEUCHOS_TEST_FOR_EXCEPTION(problemTime_->hasSourceTerm(), std::logic_error, "Using source term must be implemented for single-step methods.");
-//                problemTime_->AssembleSourceTerm(time);
-            
-
-            SmallMatrix<double> massCoeff(size);
-            SmallMatrix<double> problemCoeff(size);
-                        
-            getMassCoefficients(massCoeff);
-            getMultiStageCoefficients(problemCoeff, stage, stage, false);
-            if (fullImplicitPressure && size>1 )
-                problemCoeff[0][1] = timeSteppingTool_->get_dt();
-                                                       
-            problemTime_->setTimeParameters(massCoeff, problemCoeff);
-
-            NonLinearSolver<SC, LO, GO, NO> nlSolver(parameterList_->sublist("General").get("Linearization","FixedPoint"));
-            nlSolver.solve(*problemTime_,time);
-            
-            if (correctPressure) {
-                TEUCHOS_TEST_FOR_EXCEPTION( !fullImplicitPressure && !semiImplicitPressure, std::logic_error,"There is no pressure that can be corrected." );
-                
-                MultiVectorPtr_Type sol = problemTime_->getSolution()->getBlockNonConst(1);
-                MultiVectorConstPtr_Type solLast = problemTime_->getSolutionPreviousTimestep()->getBlock(1);
-                timeSteppingTool_->correctPressure( sol, solLast );
-                if (verbose_)
-                    std::cout << "Pressure corrected." << std::endl;
-            }
-            
-            if (stage+1 == timeSteppingTool_->getNmbStages()) {
-                // save last solution
-                BlockMultiVectorPtr_Type tmpSolution = Teuchos::rcp( new BlockMultiVector_Type ( problemTime_->getSolution() ) );
-                
-                solutionPrevStages.push_back( tmpSolution );
-                BlockMultiVectorPtr_Type tmpSolutionPtr = problemTime_->getSolution();
-                BlockMatrixPtr_Type tmpMassSystem = problemTime_->getMassSystem();
-                timeSteppingTool_->calculateSolution( tmpSolutionPtr, solutionPrevStages, tmpMassSystem, solShort);
-            }
-            else{
-                BlockMatrixPtr_Type blockMatrix = Teuchos::rcp( new BlockMatrix_Type( problemTime_->getSystem()->size() ) );
-                problemTime_->reAssembleAndFill( blockMatrix );
-                matrixPrevStages.push_back( blockMatrix );
-                
-                BlockMultiVectorPtr_Type sol =
-                    Teuchos::rcp( new BlockMultiVector_Type( problemTime_->getSolution() ) );
-                solutionPrevStages.push_back( sol );
-                
-                TEUCHOS_TEST_FOR_EXCEPTION(problemTime_->hasSourceTerm(), std::logic_error, "Using source term must be implemented for single-step methods.");
-//                    sourceTermRK_stages.push_back(*problemTime_->GetSourceTerm());
-            }
-        }
-        timeSteppingTool_->advanceTime(true/*output info*/);
-        timeit++;
-        if (print) {
-            exportTimestep();
-        }
-        if (parameterList_->sublist("NSParameter").get("Calculate Coefficients",false)) {
-            vec_dbl_ptr_Type values(new vec_dbl_Type(4));
-            TEUCHOS_TEST_FOR_EXCEPTION(true, std::logic_error, "Drag and Lift are not implemented.");
-//            nonLinearProblem_->ComputeDragLift(values);
-        }
-    }
-
-    if (print) {
-        closeExporter();
-    }
-    if (parameterList_->sublist("NSParameter").get("Calculate Coefficients",false)) {
-        TEUCHOS_TEST_FOR_EXCEPTION(true, std::logic_error, "close txt exporters here.");
-    }
-
-}
 
 // TODO: Irgendwann einmal fuer St. Venant-Kirchoff oder so programmieren.
 // Erstmal nicht wichtig
@@ -549,13 +221,13 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceWithLoadStepping()
         std::string suffix = parameterList_->sublist("General").get("Export Suffix","");
         
         exporterTimeTxt = Teuchos::rcp(new ExporterTxt());
-        exporterTimeTxt->setup( "time" + suffix, this->comm_ );
+        exporterTimeTxt->setup( "time" + suffix, this->comm_, 0, parameterList_, true);
         
         exporterNewtonIterations = Teuchos::rcp(new ExporterTxt());
-        exporterNewtonIterations->setup( "newtonIterations" + suffix, this->comm_ );
+        exporterNewtonIterations->setup( "newtonIterations" + suffix, this->comm_, 0, parameterList_, false);
         
         exporterIterations = Teuchos::rcp(new ExporterTxt());
-        exporterIterations->setup( "linearIterations" + suffix, this->comm_ );
+        exporterIterations->setup( "linearIterations" + suffix, this->comm_, 0, parameterList_, false);
     }
     // Groesse des Problems, Zeitschrittweite und Newmark-Parameter
     int size = timeStepDef_.size();
@@ -590,6 +262,8 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceWithLoadStepping()
     // ######################
     while(timeSteppingTool_->continueTimeStepping())
     {
+        timeSteppingTool_->prepareStep();
+        dt = timeSteppingTool_->get_dt();
         // Stelle (massCoeff*M + problemCoeff*A) auf
         //problemTime_->combineSystems();
         
@@ -602,9 +276,9 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceWithLoadStepping()
         
         timeSteppingTool_->advanceTime(true/*output info*/);
         if (printData) {
-            exporterTimeTxt->exportData( timeSteppingTool_->currentTime() );
-            exporterIterations->exportData( (*its)[0] );
-            exporterNewtonIterations->exportData( (*its)[1] );
+            exporterTimeTxt->exportDataAtTime(timeSteppingTool_->currentTime(), timeSteppingTool_->currentTime() );
+            exporterIterations->exportDataAtTime(timeSteppingTool_->currentTime(), (*its)[0] );
+            exporterNewtonIterations->exportDataAtTime(timeSteppingTool_->currentTime(), (*its)[1] );
         }
         if (print) {
             exportTimestep();
@@ -667,11 +341,17 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeLinearNewmark()
     // ######################
     while(timeSteppingTool_->continueTimeStepping())
     {
+        timeSteppingTool_->prepareStep();
+        dt = timeSteppingTool_->get_dt();
+        problemTime_->updateTime(timeSteppingTool_->currentTime());
+        massCoeff[0][0] = 1. / (dt * dt * beta);
+        problemTime_->setTimeParameters(massCoeff, problemCoeff);
+
         // Stelle (massCoeff*M + problemCoeff*A) auf
         problemTime_->combineSystems();
 
         // Update u und berechne u' und u'' mit Hilfe der Newmark-Vorschrift
-        problemTime_->updateSolutionNewmarkPreviousStep(dt, beta, gamma);
+        problemTime_->updateSolutionNewmarkPreviousStep(timeSteppingTool_->get_dt_prev(), beta, gamma);
 
         double time = timeSteppingTool_->currentTime() + dt;
         problemTime_->updateTime ( timeSteppingTool_->currentTime() );
@@ -735,13 +415,13 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeNonLinearNewmark()
         std::string suffix = parameterList_->sublist("General").get("Export Suffix","");
         
         exporterTimeTxt = Teuchos::rcp(new ExporterTxt());
-        exporterTimeTxt->setup( "time" + suffix, this->comm_ );
+        exporterTimeTxt->setup( "time" + suffix, this->comm_, 0, parameterList_, true);
         
         exporterNewtonIterations = Teuchos::rcp(new ExporterTxt());
-        exporterNewtonIterations->setup( "newtonIterations" + suffix, this->comm_ );
+        exporterNewtonIterations->setup( "newtonIterations" + suffix, this->comm_, 0, parameterList_, false);
         
         exporterIterations = Teuchos::rcp(new ExporterTxt());
-        exporterIterations->setup( "linearIterations" + suffix, this->comm_ );
+        exporterIterations->setup( "linearIterations" + suffix, this->comm_, 0, parameterList_, false);
     }
     // Groesse des Problems, Zeitschrittweite und Newmark-Parameter
     int size = timeStepDef_.size();
@@ -773,13 +453,30 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeNonLinearNewmark()
     // ######################
     // Time loop
     // ######################
+    checkpoint::RecoveryCheckpointManager<SC,LO,GO,NO> recovery(parameterList_, *comm_);
+    using RecoverySnapshot = checkpoint::RecoveryCheckpointSnapshot<SC,LO,GO,NO>;
+    typename Problem_Type::RecoverySnapshotPtr recoverySnapshot;
     while(timeSteppingTool_->continueTimeStepping())
     {
+        timeSteppingTool_->prepareStep();
+        dt = timeSteppingTool_->get_dt();
+        problemTime_->updateTime(timeSteppingTool_->currentTime());
+        massCoeff[0][0] = 1. / (dt * dt * beta);
+        problemTime_->setTimeParameters(massCoeff, problemCoeff);
+
+        if (recovery.enabled()) {
+            recoverySnapshot = Teuchos::rcp(new RecoverySnapshot(timeSteppingTool_->currentTime()));
+            problem_->setRecoverySnapshot(recoverySnapshot);
+        }
+
         // Stelle (massCoeff*M + problemCoeff*A) auf
         problemTime_->combineSystems();
         
         // Update u und berechne u' und u'' mit Hilfe der Newmark-Vorschrift
-        problemTime_->updateSolutionNewmarkPreviousStep(dt, beta, gamma);
+        problemTime_->updateSolutionNewmarkPreviousStep(timeSteppingTool_->get_dt_prev(), beta, gamma);
+        // Standalone Newmark restart also needs the primary displacement file.
+        // Write it alongside the derivative/history checkpoint at the same time.
+        problemTime_->checkForExportAndExport(problemTime_->getSolutionAllPreviousTimestep(), "Solution");
         
         double time = timeSteppingTool_->currentTime() + dt;
         problemTime_->updateTime ( time );
@@ -806,13 +503,19 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeNonLinearNewmark()
 //        problemTime_->setBoundaries(time);
         
         NonLinearSolver<SC, LO, GO, NO> nlSolver(parameterList_->sublist("General").get("Linearization","Newton"));
+        if (recovery.enabled()) {
+            recovery.beforeSolve(recoverySnapshot);
+            problem_->setRecoverySnapshot(Teuchos::null);
+        }
         nlSolver.solve( *problemTime_, time, its );
+        if (recovery.afterSolve(nlSolver.getLastSolveReport(), time))
+            throw std::runtime_error("Recovery stopped after a failed nonlinear solve (Cancel MaxNonLinIts=true).");
         
         timeSteppingTool_->advanceTime(true/*output info*/);
         if (printData) {
-            exporterTimeTxt->exportData( timeSteppingTool_->currentTime() );
-            exporterIterations->exportData( (*its)[0] );
-            exporterNewtonIterations->exportData( (*its)[1] );
+            exporterTimeTxt->exportDataAtTime(timeSteppingTool_->currentTime(), timeSteppingTool_->currentTime() );
+            exporterIterations->exportDataAtTime(timeSteppingTool_->currentTime(), (*its)[0] );
+            exporterNewtonIterations->exportDataAtTime(timeSteppingTool_->currentTime(), (*its)[1] );
         }
         if (print) {
             exportTimestep();
@@ -859,55 +562,58 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeFSI()
     ExporterTxtPtr_Type exporterAreaInlet;
     ExporterTxtPtr_Type exporterAreaOutlet;
     ExporterTxtPtr_Type exporterPressureOutlet;
-    if (printData) {
+    if (printData || printExtraData) {
         exporterTimeTxt = Teuchos::rcp(new ExporterTxt());
-        exporterDisplXTxt = Teuchos::rcp(new ExporterTxt());
-        exporterDisplYTxt = Teuchos::rcp(new ExporterTxt());
-        exporterTimeTxt->setup( "time", this->comm_ );
-
+        const std::string suffix = parameterList_->sublist("General").get("Export Suffix", "");
+        exporterTimeTxt->setup("time" + suffix, this->comm_, 0, parameterList_, true);
+    }
+    if (printData) {
         std::string suffix = parameterList_->sublist("General").get("Export Suffix","");
         
         exporterNewtonIterations = Teuchos::rcp(new ExporterTxt());
-        exporterNewtonIterations->setup( "newtonIterations" + suffix, this->comm_ );
+        exporterNewtonIterations->setup( "newtonIterations" + suffix, this->comm_, 0, parameterList_, false);
         
         exporterIterations = Teuchos::rcp(new ExporterTxt());
-        exporterIterations->setup( "linearIterations" + suffix, this->comm_ );
+        exporterIterations->setup( "linearIterations" + suffix, this->comm_, 0, parameterList_, false);
     }
     if (printExtraData) {
-
+        exporterDisplXTxt = Teuchos::rcp(new ExporterTxt());
+        exporterDisplYTxt = Teuchos::rcp(new ExporterTxt());
         vec_dbl_Type v(3,-9999.);
         this->problemTime_->getValuesOfInterest(v);
         vec_dbl_Type vGathered(this->comm_->getSize());
         Teuchos::gatherAll<int,double>( *this->comm_, 1, &v[0], vGathered.size(), &vGathered[0] );
         int targetRank=0;
-        while (vGathered[targetRank] < 0){
+        // Only the sentinel denotes a rank without the benchmark point. A
+        // restored physical displacement may legitimately be negative.
+        while (vGathered[targetRank] == -9999.){
             targetRank++;
             TEUCHOS_TEST_FOR_EXCEPTION( targetRank == vGathered.size(), std::runtime_error, "No targetRank for export of displacements was found!" );
         }
         
         std::string suffix = parameterList_->sublist("General").get("Export Suffix","");
         
-        exporterDisplXTxt->setup( "displ_x" + suffix, this->comm_ , targetRank);
-        exporterDisplYTxt->setup( "displ_y" + suffix, this->comm_ , targetRank);
+        exporterDisplXTxt->setup( "displ_x" + suffix, this->comm_, targetRank, parameterList_, false);
+        exporterDisplYTxt->setup( "displ_y" + suffix, this->comm_, targetRank, parameterList_, false);
         
     }
     if (printFlowRate) {
         std::string suffix = parameterList_->sublist("General").get("Export Suffix","");
 
         exporterFlowRateInlet = Teuchos::rcp(new ExporterTxt());
-        exporterFlowRateInlet->setup( "flowRateInlet" + suffix, this->comm_ );
+        exporterFlowRateInlet->setup( "flowRateInlet" + suffix, this->comm_, 0, parameterList_, true);
 
         exporterFlowRateOutlet = Teuchos::rcp(new ExporterTxt());
-        exporterFlowRateOutlet->setup( "flowRateOutlet" + suffix, this->comm_ );
+        exporterFlowRateOutlet->setup( "flowRateOutlet" + suffix, this->comm_, 0, parameterList_, true);
 
         exporterPressureOutlet = Teuchos::rcp(new ExporterTxt());
-        exporterPressureOutlet->setup( "pressureOutlet" + suffix, this->comm_ );
+        exporterPressureOutlet->setup( "pressureOutlet" + suffix, this->comm_, 0, parameterList_, true);
 
         exporterAreaInlet = Teuchos::rcp(new ExporterTxt());
-        exporterAreaInlet->setup( "areaInlet" + suffix, this->comm_ );
+        exporterAreaInlet->setup( "areaInlet" + suffix, this->comm_, 0, parameterList_, true);
 
         exporterAreaOutlet = Teuchos::rcp(new ExporterTxt());
-        exporterAreaOutlet->setup( "areaOutlet" + suffix, this->comm_ );
+        exporterAreaOutlet->setup( "areaOutlet" + suffix, this->comm_, 0, parameterList_, true);
 
 
     }
@@ -1044,12 +750,12 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeFSI()
     this->problemTime_->setTimeParameters(massCoeffFSI, problemCoeffFSI);
     
     if (printExtraData) {
-        exporterTimeTxt->exportData( timeSteppingTool_->currentTime() );
+        exporterTimeTxt->exportDataAtTime(timeSteppingTool_->currentTime(), timeSteppingTool_->currentTime() );
         vec_dbl_Type v(3,0.);
         this->problemTime_->getValuesOfInterest( v );
 
-        exporterDisplXTxt->exportData( v[0] );
-        exporterDisplYTxt->exportData( v[1] );
+        exporterDisplXTxt->exportDataAtTime(timeSteppingTool_->currentTime(), v[0] );
+        exporterDisplYTxt->exportDataAtTime(timeSteppingTool_->currentTime(), v[1] );
     }
 
 //    {
@@ -1066,9 +772,45 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeFSI()
 #ifdef FEDD_TIMER
     TimeMonitor_Type solveTM(*solveProblemTimer_);
 #endif
+    bool restart = parameterList_->sublist("Timestepping Parameter").get("Restart", false);
+    double timeStepRestart = parameterList_->sublist("Timestepping Parameter").get("Time step", 0.0);
+
+    // Reference geometry/solid operators are now assembled. An uninterrupted GI
+    // run retains the mesh moved by the preceding nonlinear solve; a restart
+    // must apply its restored d_f before history capture, pressure/flow-rate
+    // evaluation and assembly of the current fluid mass matrix. The first GI
+    // residual evaluation would otherwise move the mesh only after these uses.
+    if (restart && !geometryExplicit)
+        this->problemTime_->assemble("MoveMesh");
+
+    checkpoint::RecoveryCheckpointManager<SC,LO,GO,NO> recovery(parameterList_, *comm_);
+    using RecoverySnapshot = checkpoint::RecoveryCheckpointSnapshot<SC,LO,GO,NO>;
+    typename Problem_Type::RecoverySnapshotPtr recoverySnapshot;
     while(timeSteppingTool_->continueTimeStepping())
     {
+        timeSteppingTool_->prepareStep();
+        fsi->prepareTimeStep();
+        dt = timeSteppingTool_->get_dt();
+        for (int i = 0; i < sizeFluid; ++i)
+            for (int j = 0; j < sizeFluid; ++j) {
+                massCoeffFluid[i][j] = timeStepDef_[i][j] > 0 && i == j
+                    ? timeSteppingTool_->getInformationBDF(0) / dt : 0.;
+                massCoeffFSI[i][j] = massCoeffFluid[i][j];
+            }
+        massCoeffStructure[0][0] = 1. / (dt * dt * beta);
+        massCoeffFSI[2][2] = massCoeffStructure[0][0];
+        problemTime_->setTimeParameters(massCoeffFSI, problemCoeffFSI);
+        fsi->problemTimeFluid_->setTimeParameters(massCoeffFluid, problemCoeffFluid);
+        fsi->problemTimeStructure_->setTimeParameters(massCoeffStructure, problemCoeffStructure);
+
+        if (recovery.enabled()) {
+            recoverySnapshot = Teuchos::rcp(new RecoverySnapshot(timeSteppingTool_->currentTime()));
+            problem_->setRecoverySnapshot(recoverySnapshot);
+        }
+
         problemTime_->updateTime ( timeSteppingTool_->currentTime() );
+        fsi->problemTimeFluid_->updateTime(timeSteppingTool_->currentTime());
+        fsi->problemTimeStructure_->updateTime(timeSteppingTool_->currentTime());
 
         std::string linearization = this->parameterList_->sublist("General").get("Linearization","Extrapolation");
 
@@ -1136,7 +878,8 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeFSI()
             // Hier wird auch direkt ein Update der Loesung bei der Struktur gemacht.
             // Aehnlich zu "UpdateFluidInTime".
             
-            if(timeSteppingTool_->currentTime() == 0.0)
+            if(timeSteppingTool_->currentTime() == 0.0 ||
+               (restart && timeSteppingTool_->currentTime() - 1.e-10 <= timeStepRestart))
             {
                 // We extract the underlying FSI problem
                 MatrixPtr_Type massmatrix;
@@ -1214,7 +957,13 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeFSI()
         problemTime_->updateTime ( time );        
         NonLinearSolver<SC, LO, GO, NO> nlSolver(parameterList_->sublist("General").get("Linearization","FixedPoint"));
 
+        if (recovery.enabled()) {
+            recovery.beforeSolve(recoverySnapshot);
+            problem_->setRecoverySnapshot(Teuchos::null);
+        }
         nlSolver.solve(*this->problemTime_, time, its);
+        if (recovery.afterSolve(nlSolver.getLastSolveReport(), time))
+            throw std::runtime_error("Recovery stopped after a failed nonlinear solve (Cancel MaxNonLinIts=true).");
         
         if (timeSteppingTool_->currentTime() <= dt+1.e-10) {
             for (int i = 0; i < sizeFluid; i++)
@@ -1232,17 +981,18 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeFSI()
 
         timeSteppingTool_->advanceTime(true/*output info*/);
         this->problemTime_->assemble("UpdateTime"); // Zeit in FSI inkrementieren
+        if (printData || printExtraData)
+            exporterTimeTxt->exportDataAtTime(timeSteppingTool_->currentTime(), timeSteppingTool_->currentTime());
         if (printData) {
-            exporterTimeTxt->exportData( timeSteppingTool_->currentTime() );
-            exporterIterations->exportData( (*its)[0] );
-            exporterNewtonIterations->exportData( (*its)[1] );
+            exporterIterations->exportDataAtTime(timeSteppingTool_->currentTime(), (*its)[0] );
+            exporterNewtonIterations->exportDataAtTime(timeSteppingTool_->currentTime(), (*its)[1] );
         }
         if (printExtraData) {
             vec_dbl_Type v(3,-9999.);
             this->problemTime_->getValuesOfInterest(v);
             
-            exporterDisplXTxt->exportData( v[0] );
-            exporterDisplYTxt->exportData( v[1] );
+            exporterDisplXTxt->exportDataAtTime(timeSteppingTool_->currentTime(), v[0] );
+            exporterDisplYTxt->exportDataAtTime(timeSteppingTool_->currentTime(), v[1] );
         }
         if (print)
         {
@@ -1280,8 +1030,8 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeFSI()
     }
 
     comm_->barrier();
-    if (printExtraData) {
-        exporterTimeTxt->closeExporter();
+    if (printData || printExtraData) exporterTimeTxt->closeExporter();
+    if (printData) {
         exporterIterations->closeExporter();
         exporterNewtonIterations->closeExporter();
     }
@@ -1344,9 +1094,24 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeLinearMultistep(){
 	//#########
     //time loop
     //#########
-    while (timeSteppingTool_->continueTimeStepping()) {
+    // Preserve initial-state output when every solution is requested.
+    if (parameterList_->sublist("General").get("Safe all solution", false))
+        problemTime_->writeMultistepCheckpoint(timeSteppingTool_->currentTime(), dt);
 
-        problemTime_->updateSolutionMultiPreviousStep(nmbBDF);
+    while (timeSteppingTool_->continueTimeStepping()) {
+        timeSteppingTool_->prepareStep();
+        dt = timeSteppingTool_->get_dt();
+        problemTime_->updateTime(timeSteppingTool_->currentTime());
+        for (int i = 0; i < nmbBDF; ++i)
+            coeffPrevSteps[i] = timeSteppingTool_->getInformationBDF(i+2) / dt;
+        for (int i = 0; i < size; ++i)
+            for (int j = 0; j < size; ++j)
+                massCoeff[i][j] = timeStepDef_[i][j] > 0 && i == j
+                    ? timeSteppingTool_->getInformationBDF(0) / dt : 0.;
+        problemTime_->setTimeParameters(massCoeff, problemCoeff);
+
+
+        problemTime_->updateSolutionMultiPreviousStep(nmbBDF, false);
 
         double time = timeSteppingTool_->currentTime() + dt;
         problemTime_->updateMultistepRhs(coeffPrevSteps,nmbBDF);/*apply mass matrix to u_t*/
@@ -1361,6 +1126,7 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeLinearMultistep(){
         problemTime_->solve();
 
         timeSteppingTool_->advanceTime(true/*output info*/);
+        problemTime_->writeMultistepCheckpoint(timeSteppingTool_->currentTime(), dt);
 
         if (print) {
             exportTimestep();
@@ -1391,15 +1157,15 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeNonLinearMultistep(){
 
     if (printData) {
         exporterTimeTxt = Teuchos::rcp(new ExporterTxt());
-        exporterTimeTxt->setup( "time", this->comm_ );
+        exporterTimeTxt->setup( "time", this->comm_, 0, parameterList_, true);
 
         std::string suffix = parameterList_->sublist("General").get("Export Suffix","");
         
         exporterNewtonIterations = Teuchos::rcp(new ExporterTxt());
-        exporterNewtonIterations->setup( "newtonIterations" + suffix, this->comm_ );
+        exporterNewtonIterations->setup( "newtonIterations" + suffix, this->comm_, 0, parameterList_, false);
         
         exporterIterations = Teuchos::rcp(new ExporterTxt());
-        exporterIterations->setup( "linearIterations" + suffix, this->comm_ );
+        exporterIterations->setup( "linearIterations" + suffix, this->comm_, 0, parameterList_, false);
     }
 
     int size = timeStepDef_.size();
@@ -1445,7 +1211,30 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeNonLinearMultistep(){
     vec_dbl_Type newtonIterations(0);
     NonLinearSolver<SC, LO, GO, NO> nlSolver(parameterList_->sublist("General").get("Linearization","FixedPoint"));
 
+    // Preserve initial-state output when every solution is requested.
+    if (parameterList_->sublist("General").get("Safe all solution", false))
+        problemTime_->writeMultistepCheckpoint(timeSteppingTool_->currentTime(), dt);
+
+    checkpoint::RecoveryCheckpointManager<SC,LO,GO,NO> recovery(parameterList_, *comm_);
+    using RecoverySnapshot = checkpoint::RecoveryCheckpointSnapshot<SC,LO,GO,NO>;
+    typename Problem_Type::RecoverySnapshotPtr recoverySnapshot;
     while (timeSteppingTool_->continueTimeStepping()) {
+        timeSteppingTool_->prepareStep();
+        dt = timeSteppingTool_->get_dt();
+        problemTime_->updateTime(timeSteppingTool_->currentTime());
+        for (int i = 0; i < nmbBDF; ++i)
+            coeffPrevSteps[i] = timeSteppingTool_->getInformationBDF(i+2) / dt;
+        for (int i = 0; i < size; ++i)
+            for (int j = 0; j < size; ++j)
+                massCoeff[i][j] = timeStepDef_[i][j] > 0 && i == j
+                    ? timeSteppingTool_->getInformationBDF(0) / dt : 0.;
+        problemTime_->setTimeParameters(massCoeff, problemCoeff);
+
+        if (recovery.enabled()) {
+            recoverySnapshot = Teuchos::rcp(new RecoverySnapshot(timeSteppingTool_->currentTime()));
+            problem_->setRecoverySnapshot(recoverySnapshot);
+        }
+
 
         // For the first time step we use BDF1
         if (timeSteppingTool_->currentTime()==0.) {
@@ -1475,15 +1264,17 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeNonLinearMultistep(){
         }
         if(nmbBDF<2 && !parameterList_->sublist("General").get("Linearization","FixedPoint").compare("Extrapolation")) {
             if (timeSteppingTool_->currentTime()!=0.){
-                problemTime_->updateSolutionMultiPreviousStep(2);
+                problemTime_->updateSolutionMultiPreviousStep(2, false);
             }
             else{
-                problemTime_->updateSolutionMultiPreviousStep(1);
+                problemTime_->updateSolutionMultiPreviousStep(1, false);
             }
         }
         else{
-            problemTime_->updateSolutionMultiPreviousStep(nmbBDF);
+            problemTime_->updateSolutionMultiPreviousStep(nmbBDF, false);
         }
+        if (recovery.enabled())
+            problemTime_->captureMultistepRecoveryState(timeSteppingTool_->currentTime(), dt, false);
         double time = timeSteppingTool_->currentTime() + dt;
         problemTime_->updateTime ( time );
         
@@ -1505,7 +1296,13 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeNonLinearMultistep(){
 //            }
         }
 
+        if (recovery.enabled()) {
+            recovery.beforeSolve(recoverySnapshot);
+            problem_->setRecoverySnapshot(Teuchos::null);
+        }
         nlSolver.solve(*problemTime_,time,its);
+        if (recovery.afterSolve(nlSolver.getLastSolveReport(), time))
+            throw std::runtime_error("Recovery stopped after a failed nonlinear solve (Cancel MaxNonLinIts=true).");
         problemTime_->assemble("UpdateTime");
         // After the first time step we can use the desired BDF Parameters
         if (timeSteppingTool_->currentTime()==0.) {
@@ -1513,11 +1310,19 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeNonLinearMultistep(){
         }
 
         timeSteppingTool_->advanceTime(true/*output info*/);
+        problemTime_->writeMultistepCheckpoint(timeSteppingTool_->currentTime(), dt);
+        if (recovery.enabled()) {
+            auto accepted = Teuchos::rcp(new RecoverySnapshot(timeSteppingTool_->currentTime()));
+            problem_->setRecoverySnapshot(accepted);
+            problemTime_->captureMultistepRecoveryState(timeSteppingTool_->currentTime(), dt, true);
+            problem_->setRecoverySnapshot(Teuchos::null);
+            recovery.acceptedState(accepted);
+        }
         if (printData) {
-            exporterTimeTxt->exportData( timeSteppingTool_->currentTime() );
-            exporterIterations->exportData( (*its)[0] );
+            exporterTimeTxt->exportDataAtTime(timeSteppingTool_->currentTime(), timeSteppingTool_->currentTime() );
+            exporterIterations->exportDataAtTime(timeSteppingTool_->currentTime(), (*its)[0] );
             linearIterations.push_back((*its)[0]);
-            exporterNewtonIterations->exportData( (*its)[1] );
+            exporterNewtonIterations->exportDataAtTime(timeSteppingTool_->currentTime(), (*its)[1] );
             newtonIterations.push_back((*its)[1]);
 
         }
@@ -1565,6 +1370,8 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeLinearExternal(){
     //time loop
     //#########
     while (timeSteppingTool_->continueTimeStepping()) {
+        timeSteppingTool_->prepareStep();
+        dt = timeSteppingTool_->get_dt();
         
         double time = timeSteppingTool_->currentTime() + dt;
         problemTime_->updateTime ( time );
@@ -1620,6 +1427,8 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeNonLinearExternal(){
     //time loop
     //#########
     while (timeSteppingTool_->continueTimeStepping()) {
+        timeSteppingTool_->prepareStep();
+        dt = timeSteppingTool_->get_dt();
         
         double time = timeSteppingTool_->currentTime() + dt;
         problemTime_->updateTime ( time );
@@ -1689,26 +1498,27 @@ void DAESolverInTime<SC,LO,GO,NO>::exportTimestep(){
 
 }
 
-template<class SC,class LO,class GO,class NO>
-void DAESolverInTime<SC,LO,GO,NO>::exportTimestep(BlockMultiVectorPtr_Type& solShort){
+// Export of the embedded RK solution is disabled.
+// template<class SC,class LO,class GO,class NO>
+// void DAESolverInTime<SC,LO,GO,NO>::exportTimestep(BlockMultiVectorPtr_Type& solShort){
 
-    if (!boolExporterSetup_) {
-        setupExporter(solShort);
-    }
-    if (verbose_) {
-        std::cout << "-- Exporting..."<< std::flush;
-    }
-    for (int i=0; i<exporter_vector_.size(); i++) {
+//     if (!boolExporterSetup_) {
+//         setupExporter(solShort);
+//     }
+//     if (verbose_) {
+//         std::cout << "-- Exporting..."<< std::flush;
+//     }
+//     for (int i=0; i<exporter_vector_.size(); i++) {
         
-        exporter_vector_[i]->save( timeSteppingTool_->currentTime() );
+//         exporter_vector_[i]->save( timeSteppingTool_->currentTime() );
 
-    }
+//     }
 
-    if (verbose_) {
-        std::cout << "done! --"<< std::endl;
-    }
+//     if (verbose_) {
+//         std::cout << "done! --"<< std::endl;
+//     }
 
-}
+// }
 
 template<class SC,class LO,class GO,class NO>
 void DAESolverInTime<SC,LO,GO,NO>::closeExporter(){
@@ -1742,7 +1552,7 @@ void DAESolverInTime<SC,LO,GO,NO>::setupExporter(){
             std::string suffix = parameterList_->sublist("Exporter").get(plSuffix, "" );
             std::string varName = problemTime_->getVariableName(i) + suffix;
             MeshPtr_Type meshNonConst = Teuchos::rcp_const_cast<Mesh_Type>(dom->getMesh());
-            exporterPtr->setup(varName, meshNonConst, dom->getFEType(), parameterList_);
+            exporterPtr->setup(varName, meshNonConst, dom->getFEType(), exportEveryXTimesteps, parameterList_);
             
 //            exporterPtr->setup(dom->getDimension(), dom->getNumElementsGlobal(), dom->getElements(), dom->getPointsUnique(), dom->getMapUnique(), dom->getMapRepeated(), dom->getFEType(), varName, exportEveryXTimesteps, comm_ , parameterList_);
 
@@ -1761,50 +1571,51 @@ void DAESolverInTime<SC,LO,GO,NO>::setupExporter(){
 
 }
 
-template<class SC,class LO,class GO,class NO>
-void DAESolverInTime<SC,LO,GO,NO>::setupExporter(BlockMultiVectorPtr_Type& solShort){
-    for (int i=0; i<timeStepDef_.size(); i++) {
+// Export of the embedded RK solution is disabled.
+// template<class SC,class LO,class GO,class NO>
+// void DAESolverInTime<SC,LO,GO,NO>::setupExporter(BlockMultiVectorPtr_Type& solShort){
+//     for (int i=0; i<timeStepDef_.size(); i++) {
         // \lambda in FSI, koennen wir nicht exportieren, weil keine Elementliste dafuer vorhanden
-        bool exportThisBlock  = true;
-        exportThisBlock = !(this->parameterList_->sublist("Parameter").get("FSI",false) && i == 3);
-        if(exportThisBlock)
-        {
-            ExporterPtr_Type exporterPtr(new Exporter_Type());
-            MultiVectorConstPtr_Type exportVector = problemTime_->getSolution()->getBlock(i);
-            MultiVectorConstPtr_Type exportVectorShort = solShort->getBlock(i);
+//         bool exportThisBlock  = true;
+//         exportThisBlock = !(this->parameterList_->sublist("Parameter").get("FSI",false) && i == 3);
+//         if(exportThisBlock)
+//         {
+//             ExporterPtr_Type exporterPtr(new Exporter_Type());
+//             MultiVectorConstPtr_Type exportVector = problemTime_->getSolution()->getBlock(i);
+//             MultiVectorConstPtr_Type exportVectorShort = solShort->getBlock(i);
 
-            DomainConstPtr_Type dom = problemTime_->getDomain(i);
+//             DomainConstPtr_Type dom = problemTime_->getDomain(i);
 
-            int exportEveryXTimesteps = parameterList_->sublist("Exporter").get( "Export every X timesteps", 1 );
-            std::string plSuffix = "Suffix variable" + std::to_string(i+1);
-            std::string suffix = parameterList_->sublist("Exporter").get(plSuffix, "" );
-            std::string varName = problemTime_->getVariableName(i) + suffix;
-            std::string varNameShort = problemTime_->getVariableName(i) + "_short_" + suffix;
+//             int exportEveryXTimesteps = parameterList_->sublist("Exporter").get( "Export every X timesteps", 1 );
+//             std::string plSuffix = "Suffix variable" + std::to_string(i+1);
+//             std::string suffix = parameterList_->sublist("Exporter").get(plSuffix, "" );
+//             std::string varName = problemTime_->getVariableName(i) + suffix;
+//             std::string varNameShort = problemTime_->getVariableName(i) + "_short_" + suffix;
             
-            MeshPtr_Type meshNonConst = Teuchos::rcp_const_cast<Mesh_Type>(dom->getMesh());
-            exporterPtr->setup(varName, meshNonConst, dom->getFEType(), parameterList_);
+//             MeshPtr_Type meshNonConst = Teuchos::rcp_const_cast<Mesh_Type>(dom->getMesh());
+//             exporterPtr->setup(varName, meshNonConst, dom->getFEType(), parameterList_);
             
 //            exporterPtr->setup(dom->getDimension(), dom->getNumElementsGlobal(), dom->getElements(), dom->getPointsUnique(), dom->getMapUnique(), dom->getMapRepeated(), dom->getFEType(), varName, exportEveryXTimesteps, comm_ , parameterList_);
 
-            UN dofsPerNode = problemTime_->getDofsPerNode(i);
+//             UN dofsPerNode = problemTime_->getDofsPerNode(i);
             
-            if (dofsPerNode == 1){
-                exporterPtr->addVariable( exportVector, varName, "Scalar", dofsPerNode, dom->getMapUnique() );
-                exporterPtr->addVariable( exportVectorShort, varNameShort, "Scalar", dofsPerNode, dom->getMapUnique() );
-            }
-            else {
-                exporterPtr->addVariable( exportVector, varName, "Vector", dofsPerNode, dom->getMapUnique() );
-                exporterPtr->addVariable( exportVectorShort, varNameShort, "Vector", dofsPerNode,     dom->getMapUnique() );
-            }
+//             if (dofsPerNode == 1){
+//                 exporterPtr->addVariable( exportVector, varName, "Scalar", dofsPerNode, dom->getMapUnique() );
+//                 exporterPtr->addVariable( exportVectorShort, varNameShort, "Scalar", dofsPerNode, dom->getMapUnique() );
+//             }
+//             else {
+//                 exporterPtr->addVariable( exportVector, varName, "Vector", dofsPerNode, dom->getMapUnique() );
+//                 exporterPtr->addVariable( exportVectorShort, varNameShort, "Vector", dofsPerNode,     dom->getMapUnique() );
+//             }
 
 
-            exporter_vector_.push_back(exporterPtr);
-            export_solution_vector_.push_back(exportVector);
-        }
-    }
-    boolExporterSetup_ = true;
+//             exporter_vector_.push_back(exporterPtr);
+//             export_solution_vector_.push_back(exportVector);
+//         }
+//     }
+//     boolExporterSetup_ = true;
 
-}
+// }
 
 
    //ch 21.03.19: Funktion aendern!
@@ -1875,5 +1686,338 @@ void DAESolverInTime<SC,LO,GO,NO>::checkTimeSteppingDef(){
 #endif
 
 }
+
+
+// template<class SC,class LO,class GO,class NO>
+// void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeLinear(){
+
+    
+//     bool print = parameterList_->sublist("General").get("ParaViewExport",false);
+//     if (print)
+//         exportTimestep();
+//     bool fullImplicitPressure = false;
+//     int size = timeStepDef_.size();
+//     double dt = 0.0;
+//     while (timeSteppingTool_->continueTimeStepping()) {
+//         problemTime_->updateTime ( timeSteppingTool_->currentTime() );
+//         dt = timeSteppingTool_->get_dt();
+//         problemTime_->updateSolutionPreviousStep();
+        
+//         Teuchos::Array<BlockMatrixPtr_Type> bMatNonLin_vec_allstages;
+//         BlockMultiVectorPtrArray_Type	solutionRK_stages;
+//         BlockMultiVectorPtrArray_Type	sourceTermRK_stages;
+        
+//         for (int s=0; s<timeSteppingTool_->getNmbStages(); s++) {
+//             double time = timeSteppingTool_->currentTime() + dt * timeSteppingTool_->getButcherTableC(s);
+//             if (verbose_)
+//                 std::cout << "Currently in stage " << s+1 << " of "<< timeSteppingTool_->getNmbStages() << std::endl;
+            
+//             problemTime_->updateRhs();/*apply (mass matrix / dt) to u_t*/
+//             if ( problemTime_->hasSourceTerm() ){
+//                 TEUCHOS_TEST_FOR_EXCEPTION(true, std::runtime_error, "Fix source term.");
+//                 problemTime_->assembleSourceTerm( time );
+//             }
+            
+//             if (s==0 && timeSteppingTool_->getButcherTableCoefficient(s , s) == 0.0) {
+//                 /* solution of last time step is later added to rk solution vector */
+//             }
+//             else if (s==0 && timeSteppingTool_->getButcherTableCoefficient(s , s) != 0.0) {
+//                 TEUCHOS_TEST_FOR_EXCEPTION(true, std::logic_error, "Not implemented butcher table!");
+//             }
+//             else{
+//                 for (int s_prior=0; s_prior<s; s_prior++) {
+//                     SmallMatrix<double> coeff(size);
+//                     for (int i=0; i<size; i++) {
+//                         for (int j=0; j<size; j++) {
+//                             if (timeStepDef_[i][j]>0) {
+//                                 if (i==0 && j==1 && fullImplicitPressure) {
+//                                     coeff[i][j] = 0;
+//                                 }
+//                                 else{
+//                                     coeff[i][j] = - timeSteppingTool_->getButcherTableCoefficient(s , s_prior);
+//                                 }
+//                             }
+//                         }
+//                     }
+//                     if (problemTime_->hasSourceTerm())
+//                         this->addRhsDAE(coeff, sourceTermRK_stages[s_prior] );
+                    
+//                     this->addRhsDAE( coeff, problemTime_->getSystem(), solutionRK_stages[s_prior] );
+                    
+//                 }
+                
+//                 SmallMatrix<double> massCoeff(size);
+//                 SmallMatrix<double> problemCoeff(size);
+//                 double coeffSourceTerm = 0.;
+//                 for (int i=0; i<size; i++) {
+//                     for (int j=0; j<size; j++) {
+//                         if (timeStepDef_[i][j]>0 && i==j) {
+//                             massCoeff[i][j] = 1. / dt;
+//                         }
+//                         else if (timeStepDef_[i][j]==2) /*force off-diagnonal mass matrix*/
+//                             massCoeff[i][j] = 1. / dt;
+//                         else{
+//                             massCoeff[i][j] = 0.;
+//                         }
+//                     }
+//                 }
+//                 for (int i=0; i<size; i++) {
+//                     for (int j=0; j<size; j++){
+//                         if (timeStepDef_[i][j]>0){
+//                             if (i==0 && j==1 && fullImplicitPressure) {
+//                                 problemCoeff[i][j] = 1.;
+//                                 coeffSourceTerm = timeSteppingTool_->getButcherTableCoefficient(s , s); // ACHTUNG FUER SOURCE TERM, DER NICHT IN DER ZEIT
+//                             }
+//                             else{
+//                                 problemCoeff[i][j] = timeSteppingTool_->getButcherTableCoefficient(s , s);
+//                                 coeffSourceTerm = timeSteppingTool_->getButcherTableCoefficient(s , s); // ACHTUNG FUER SOURCE TERM, DER NICHT IN DER ZEIT DISKRETISIERT WIRD!
+//                             }
+//                         }
+//                         else{
+//                             problemCoeff[i][j] = 1.;
+//                         }
+//                     }
+//                 }
+                
+//                 if (problemTime_->hasSourceTerm())
+//                     addSourceTermToRHS(coeffSourceTerm);
+                
+//                 problemTime_->setTimeParameters(massCoeff, problemCoeff);
+//                 problemTime_->combineSystems();
+//                 problemTime_->setBoundaries(time);
+                
+//                 problemTime_->solve();
+
+//             }
+            
+//             if (s+1 == timeSteppingTool_->getNmbStages()) {
+//                 BlockMultiVectorPtr_Type tmpSolution = Teuchos::rcp( new BlockMultiVector_Type ( problemTime_->getSolution() ) );
+//                 solutionRK_stages.push_back(tmpSolution);
+//                 BlockMultiVectorPtr_Type tmpSolutionPtr = problemTime_->getSolution();
+//                 BlockMatrixPtr_Type tmpMassSystem = problemTime_->getMassSystem();
+//                 timeSteppingTool_->calculateSolution( tmpSolutionPtr, solutionRK_stages, tmpMassSystem);
+//             }
+//             else{
+//                 solutionRK_stages.push_back( problemTime_->getSolution() );
+//                 if ( problemTime_->hasSourceTerm() )
+//                     sourceTermRK_stages.push_back( problemTime_->getSourceTerm() );
+//             }
+//         }
+        
+//         timeSteppingTool_->advanceTime(true/*output info*/);
+        
+//         if (print)
+//             exportTimestep();
+//     }
+    
+//     if (print) {
+//         closeExporter();
+//     }
+//     if (parameterList_->sublist("NSParameter").get("Calculate Coefficients",false)) {
+//         TEUCHOS_TEST_FOR_EXCEPTION(true, std::logic_error, "close txt exporters here.");
+//     }
+
+// }
+
+
+// template<class SC,class LO,class GO,class NO>
+// void DAESolverInTime<SC,LO,GO,NO>::getMassCoefficients(SmallMatrix<double> &massCoeff){
+//     int size = timeStepDef_.size();
+//     massCoeff.resize(size);
+    
+//     for (int i=0; i<size; i++) {
+//         for (int j=0; j<size; j++) {
+//             if (timeStepDef_[i][j]>0 && i==j)
+//                 massCoeff[i][j] = 1.;
+//             else
+//                 massCoeff[i][j] = 0.;
+//         }
+//     }
+// }
+
+// template<class SC,class LO,class GO,class NO>
+// void DAESolverInTime<SC,LO,GO,NO>::getMultiStageCoefficients(SmallMatrix<double> &problemCoeff, int stage, int stagePrior, bool forRhs){
+//     int size = timeStepDef_.size();
+//     problemCoeff.resize(size);
+    
+//     for (int i=0; i<size; i++) {
+//         for (int j=0; j<size; j++) {
+//             if (timeStepDef_[i][j]>0)
+//                 problemCoeff[i][j] = timeSteppingTool_->get_dt()* timeSteppingTool_->getButcherTableCoefficient(stage , stagePrior);
+//             else{
+//                 if (forRhs)
+//                     problemCoeff[i][j] = 0.;
+//                 else
+//                     problemCoeff[i][j] = 1.;
+//             }
+//         }
+//     }
+// }
+
+// template<class SC,class LO,class GO,class NO>
+// void DAESolverInTime<SC,LO,GO,NO>::buildMultiStageRhs( int stage, Teuchos::Array<BlockMatrixPtr_Type>& matrixPrevStages, BlockMultiVectorPtrArray_Type& solutionPrevStages ){
+    
+//     int size = timeStepDef_.size();
+//     SmallMatrix<double> massCoeff(size);
+//     SmallMatrix<double> problemCoeff(size);
+    
+//     getMassCoefficients(massCoeff);
+    
+//     problemTime_->setTimeParameters(massCoeff, problemCoeff);//problemCoeff not needed here
+//     problemTime_->updateRhs();/*apply (mass matrix / dt) to u_t*/
+    
+//     bool fullImplicitPressure = parameterList_->sublist("Timestepping Parameter").get("Full implicit pressure",false);
+//     for (int prevStage=0; prevStage<stage; prevStage++) {
+        
+//         getMultiStageCoefficients(problemCoeff, stage, prevStage, true);
+//         if (fullImplicitPressure && size>1 )
+//             problemCoeff[0][1] = 0.;
+        
+//         problemCoeff.scale(-1.);
+
+//         TEUCHOS_TEST_FOR_EXCEPTION(problemTime_->hasSourceTerm(), std::logic_error, "Using source term must be implemented for single-step methods.");
+// //                        addRhsDAE(coeff,beNL_vec_allstages.at(s_prior), solutionRK_stages.at(s_prior), sourceTermRK_stages.at(s_prior));
+//         addRhsDAE( problemCoeff, matrixPrevStages[prevStage], solutionPrevStages[prevStage] );
+
+//     }
+// }
+
+
+
+// template<class SC,class LO,class GO,class NO>
+// void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeNonLinear(){
+
+//     bool print = parameterList_->sublist("General").get("ParaViewExport",false);
+//     BlockMultiVectorPtr_Type solShort;
+//     if (print){
+//         if (parameterList_->sublist("Timestepping Parameter").get("Print Solution Short",false)) {
+//             solShort = Teuchos::rcp(new BlockMultiVector_Type (problemTime_->getSolution()) );
+//             exportTimestep(solShort);
+//         }
+//         else{
+//             exportTimestep();
+//         }
+//     }
+    
+//     // Navier-Stokes treatment of pressure
+//     bool fullImplicitPressure = parameterList_->sublist("Timestepping Parameter").get("Full implicit pressure",false);
+//     bool semiImplicitPressure = parameterList_->sublist("Timestepping Parameter").get("Semi implicit pressure",false);
+//     bool correctPressure = parameterList_->sublist("Timestepping Parameter").get("Correct pressure",false);
+//     int size = timeStepDef_.size();
+//     SmallMatrix<double> massCoeff(size);
+//     SmallMatrix<double> problemCoeff(size);
+//     double dt = 0.0;
+//     int timeit = 0;
+//     while (timeSteppingTool_->continueTimeStepping()) {
+        
+//         dt = timeSteppingTool_->get_dt();
+//         // Which values should we use for extrapolation? u_m and u_m-1 (current implementation) or should we use most recent U_i-1 of multi stages
+//         if(!parameterList_->sublist("General").get("Linearization","FixedPoint").compare("Extrapolation")) {
+//             if (timeSteppingTool_->currentTime()!=0.)
+//                 problemTime_->updateSolutionMultiPreviousStep(2); //2nd order
+//             else
+//                 problemTime_->updateSolutionMultiPreviousStep(1);
+//         }
+//         else{
+//             problemTime_->updateSolutionPreviousStep();
+//         }
+        
+        
+// //        BlockMultiVectorPtrArray_Type	sourceTermRK_stages;
+
+//         TEUCHOS_TEST_FOR_EXCEPTION(timeSteppingTool_->getButcherTableCoefficient(0 , 0) != 0.0, std::logic_error, "Not implemented butchertable! First stage should have 0 diagonal value");
+//         if (verbose_)
+//             std::cout << "Currently in stage " << 1 << " of "<< timeSteppingTool_->getNmbStages() <<" (dummy stage)"<< std::endl;
+//         // Multistage stepping, in general we use at least 2 stages (implicit Euler and Crank-Nicolson)
+//         Teuchos::Array<BlockMatrixPtr_Type> matrixPrevStages;
+//         BlockMultiVectorPtrArray_Type       solutionPrevStages;
+        
+//         BlockMatrixPtr_Type blockMatrix = Teuchos::rcp( new BlockMatrix_Type( problemTime_->getSystem()->size() ) );
+//         problemTime_->reAssembleAndFill( blockMatrix ); // Reassemble FixedPoint
+        
+//         matrixPrevStages.push_back( blockMatrix );
+        
+//         BlockMultiVectorPtr_Type sol =
+//             Teuchos::rcp( new BlockMultiVector_Type( problemTime_->getSolution() ) );
+//         solutionPrevStages.push_back( sol );
+        
+//         for (int stage=1; stage<timeSteppingTool_->getNmbStages(); stage++) {
+//             double time = timeSteppingTool_->currentTime() + dt * timeSteppingTool_->getButcherTableC(stage);
+//             problemTime_->updateTime( time );
+//             if (verbose_)
+//                 std::cout << "Currently in stage " << stage+1 << " of "<< timeSteppingTool_->getNmbStages() << std::endl;
+            
+//             buildMultiStageRhs( stage, matrixPrevStages, solutionPrevStages );
+                                    
+//             TEUCHOS_TEST_FOR_EXCEPTION(problemTime_->hasSourceTerm(), std::logic_error, "Using source term must be implemented for single-step methods.");
+// //                problemTime_->AssembleSourceTerm(time);
+            
+
+//             SmallMatrix<double> massCoeff(size);
+//             SmallMatrix<double> problemCoeff(size);
+                        
+//             getMassCoefficients(massCoeff);
+//             getMultiStageCoefficients(problemCoeff, stage, stage, false);
+//             if (fullImplicitPressure && size>1 )
+//                 problemCoeff[0][1] = timeSteppingTool_->get_dt();
+                                                       
+//             problemTime_->setTimeParameters(massCoeff, problemCoeff);
+
+//             NonLinearSolver<SC, LO, GO, NO> nlSolver(parameterList_->sublist("General").get("Linearization","FixedPoint"));
+//             nlSolver.solve(*problemTime_,time);
+            
+//             if (correctPressure) {
+//                 TEUCHOS_TEST_FOR_EXCEPTION( !fullImplicitPressure && !semiImplicitPressure, std::logic_error,"There is no pressure that can be corrected." );
+                
+//                 MultiVectorPtr_Type sol = problemTime_->getSolution()->getBlockNonConst(1);
+//                 MultiVectorConstPtr_Type solLast = problemTime_->getSolutionPreviousTimestep()->getBlock(1);
+//                 timeSteppingTool_->correctPressure( sol, solLast );
+//                 if (verbose_)
+//                     std::cout << "Pressure corrected." << std::endl;
+//             }
+            
+//             if (stage+1 == timeSteppingTool_->getNmbStages()) {
+//                 // save last solution
+//                 BlockMultiVectorPtr_Type tmpSolution = Teuchos::rcp( new BlockMultiVector_Type ( problemTime_->getSolution() ) );
+                
+//                 solutionPrevStages.push_back( tmpSolution );
+//                 BlockMultiVectorPtr_Type tmpSolutionPtr = problemTime_->getSolution();
+//                 BlockMatrixPtr_Type tmpMassSystem = problemTime_->getMassSystem();
+//                 timeSteppingTool_->calculateSolution( tmpSolutionPtr, solutionPrevStages, tmpMassSystem, solShort);
+//             }
+//             else{
+//                 BlockMatrixPtr_Type blockMatrix = Teuchos::rcp( new BlockMatrix_Type( problemTime_->getSystem()->size() ) );
+//                 problemTime_->reAssembleAndFill( blockMatrix );
+//                 matrixPrevStages.push_back( blockMatrix );
+                
+//                 BlockMultiVectorPtr_Type sol =
+//                     Teuchos::rcp( new BlockMultiVector_Type( problemTime_->getSolution() ) );
+//                 solutionPrevStages.push_back( sol );
+                
+//                 TEUCHOS_TEST_FOR_EXCEPTION(problemTime_->hasSourceTerm(), std::logic_error, "Using source term must be implemented for single-step methods.");
+// //                    sourceTermRK_stages.push_back(*problemTime_->GetSourceTerm());
+//             }
+//         }
+//         timeSteppingTool_->advanceTime(true/*output info*/);
+//         timeit++;
+//         if (print) {
+//             exportTimestep();
+//         }
+//         if (parameterList_->sublist("NSParameter").get("Calculate Coefficients",false)) {
+//             vec_dbl_ptr_Type values(new vec_dbl_Type(4));
+//             TEUCHOS_TEST_FOR_EXCEPTION(true, std::logic_error, "Drag and Lift are not implemented.");
+// //            nonLinearProblem_->ComputeDragLift(values);
+//         }
+//     }
+
+//     if (print) {
+//         closeExporter();
+//     }
+//     if (parameterList_->sublist("NSParameter").get("Calculate Coefficients",false)) {
+//         TEUCHOS_TEST_FOR_EXCEPTION(true, std::logic_error, "close txt exporters here.");
+//     }
+
+// }
+
 }
 #endif

@@ -1,0 +1,3 @@
+add_subdirectories(fsi_3D_arterialSegment fsi_2D_turek navierStokes_2D_3D_bfs unsteadyNonLinElasticity_restart
+    fsi_2D_turek_recovery navierStokes_2D_3D_bfs_recovery navierStokes_2D_3D_initialSolution variableTimeStepRestart
+    navierStokes_bfs_performance)

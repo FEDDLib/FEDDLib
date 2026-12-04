@@ -1,0 +1,30 @@
+<!--
+    Restart-phase override, merged into parametersProblemFSI.xml.
+    The runner selects the same outlet model as the producer. Resistance restarts
+    at 0.005 s and compares at 0.01 s; each absorbing variant restarts at 0.01 s
+    and compares with the frozen reference at 0.015 s after two timesteps.
+    Absorbing Paper therefore tests only its unsteady phase, using the already
+    captured transition area from the checkpoint. Normal Absorbing has no transition.
+    Parameter Fluid/Use Inflow is inherited from the base file and must match the checkpoint.
+-->
+<ParameterList name="FSI">
+    <!-- Overrides for phase 2; the case is defined in parametersProblemFSI.xml. -->
+    <!-- Time integration, checkpoint production/restoration and test comparisons. -->
+    <ParameterList name="Timestepping Parameter">
+        <!-- Enable writes at the requested checkpoint times; restoration itself does not
+             require this flag. -->
+        <Parameter name="Checkpointing" type="bool" value="false"/>
+        <!-- True restores physical time and required integration history; false starts a fresh
+             trajectory. -->
+        <Parameter name="Restart" type="bool" value="true"/>
+        <!-- Source directory containing the checkpoint fields, compatibility metadata and
+             required history. -->
+        <Parameter name="Restart directory" type="string" value="restartCheckpoints"/>
+        <!-- Physical time in seconds of the checkpoint to restore; this is not the timestep
+             duration dt. -->
+        <Parameter name="Time step" type="double" value="0.01"/>
+        <!-- Default two-step endpoint. The driver derives this from Time step
+             and dt when the runner selects a different starting checkpoint. -->
+        <Parameter name="Final time" type="double" value="0.015"/>
+    </ParameterList>
+</ParameterList>

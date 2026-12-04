@@ -1,1 +1,1 @@
-add_subdirectories(steadyNavierStokesAssFE unsteadyNavierStokesAssFE steadyGeneralizedNewtonianAssFE steadyLinElasAssFE unsteadyLinElasAssFE steadyNonLinElasAssFE UnitTest)
+add_subdirectories(assembleFETests interfaceTests unitTests restartTests)

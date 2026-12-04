@@ -5,6 +5,9 @@
 #include "feddlib/core/FE/Domain.hpp"
 #include "feddlib/problems/abstract/NonLinearProblem.hpp"
 #include "feddlib/problems/Solver/TimeSteppingTools.hpp"
+#include "feddlib/core/General/ExporterTxt.hpp"
+#include "feddlib/core/General/HDF5Export.hpp"
+#include "feddlib/core/Checkpointing/FSIOutletState.hpp"
 
 #include <Thyra_PreconditionerBase.hpp>
 #include <Thyra_ModelEvaluatorBase_decl.hpp>
@@ -129,6 +132,8 @@ public:
     void calculateNonLinResidualVec(SmallMatrix<double>& coeff, std::string type="standard", double time=0., BlockMatrixPtr_Type systemMass = Teuchos::null) override; //type=standard or reverse
     
     virtual void getValuesOfInterest( vec_dbl_Type& values );
+
+    virtual void exportValuesOfInterest(double time);
     
     // init FSI vectors from partial problems
     void setFromPartialVectorsInit() const;
@@ -163,6 +168,10 @@ public:
     void computePressureRHSInTime() const;
     // Hier wird timeSteppingTool_->t_ inkrementiert
     void updateTime() const;
+
+    /// Refresh the variable-step clock, component checkpoint state and interface scaling.
+    void prepareTimeStep() const;
+    mutable double interfaceDt_ = 0.;
 
     // Verschiebt die notwendigen Gitter
     void moveMesh() const;
@@ -213,7 +222,12 @@ public:
     
     virtual void computeValuesOfInterestAndExport();
 
-    double getPressureOutlet(){return pressureOutlet_;};
+    double getPressureOutlet(){return outletState_.pressure;};
+
+    /// Read-only outlet history, including initialization and transition status.
+    // We need to capture certain information when we want to restart the FSI simulation
+    // with certain pressure boundary conditions. 
+    const FSIOutletState& getOutletState() const { return outletState_; }
 
     /*####################*/
 
@@ -244,20 +258,56 @@ public:
     mutable Teuchos::RCP<TimeSteppingTools>	timeSteppingTool_;
 
 private:
+    /**
+     * @brief Restore the geometry solution and ALE mesh-velocity history.
+     *
+     * Reads Solutiond_f.h5 from the configured restart directory at the key
+     * std::to_string(restartTime), using geometry domain 4's unique vector map.
+     * Updates the geometry subproblem's unique solution, which is shared with
+     * coupled block 4 for GI, and imports both repeated-map buffers,
+     * meshDisplacementOld_rep_ and meshDisplacementNew_rep_, so the first
+     * resumed mesh update has the checkpoint geometry as its baseline.
+     * Coordinates remain unchanged while reference operators are assembled.
+     * The resumed GI time loop moves the mesh before its first boundary or
+     * current-mesh mass evaluation; GE moves it after its geometry solve.
+     *
+     * @param[in] restartTime Physical time used to identify the checkpoint.
+     * @pre The geometry solution and both ALE displacement buffers are initialized.
+     * @note Call collectively on the problem communicator. Primary solution
+     *       restoration skips d_f because it is restored here separately.
+     */
+    void restoreGeometryFromCheckpoint(double restartTime);
+
+    /** @brief Restore pressure-boundary history once, before any resumed evaluation.
+     * Reads the versioned scalar snapshot on rank zero and broadcasts its values.
+     * Does not recompute areas/flow rates or advance the pressure model. Call
+     * collectively after compatibility validation and before time integration.
+     * @param[in] restartTime Physical time of the start-of-step checkpoint.
+     * @throws std::runtime_error If an enabled model has missing/invalid state.
+     */
+    void restoreOutletStateFromCheckpoint(double restartTime);
+
+    /** @brief Save the outlet history corresponding to the solution checkpoint.
+     * Call collectively before the next pressure evaluation advances the history.
+     * The output directory is the configured checkpoint directory.
+     * @param[in] time Physical time of the start-of-step checkpoint.
+     */
+    void writeOutletStateCheckpoint(double time) const;
+
+    /// Share one recovery capture across coupled fields, fluid BDF and solid Newmark histories.
+    void setRecoverySnapshot(typename Problem_Type::RecoverySnapshotPtr snapshot) override;
+    /// Copy geometry and pressure-boundary history at the existing start-of-step boundary.
+    void captureAdditionalRecoveryState(double time) override;
+
     std::string materialModel_;
     vec_dbl_Type valuesForExport_;
     bool geometryExplicit_;
+    Teuchos::RCP<HDF5Export<SC,LO,GO,NO>> exporterGeometry_;
     ExporterTxtPtr_Type exporterTxtDrag_;
     ExporterTxtPtr_Type exporterTxtLift_;
     mutable ExporterPtr_Type exporterGeo_;
     /*####################*/
-    ExporterTxtPtr_Type exporterBoundaryCondition_; // Values for absorbing boundary condition
-    mutable double areaInlet_init_=0.;
-    mutable double areaOutlet_init_ =0.;
-    mutable double areaOutlet_T_ =0.;
-    mutable double flowRateOutlet_n_ =0.; // Current flowrate
-    mutable double flowRateOutlet_n_1_ =0.; // flowrate from previous timestep
-    mutable double pressureOutlet_ =0.;
+    mutable FSIOutletState outletState_;
 
 public:
         // NOX and FSI only implement in combination with TimeProblem

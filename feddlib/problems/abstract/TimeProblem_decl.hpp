@@ -4,6 +4,11 @@
 #include "feddlib/problems/problems_config.h"
 #include "feddlib/core/FEDDCore.hpp"
 #include "Problem.hpp"
+#include "feddlib/core/General/HDF5Export.hpp"
+#include "feddlib/core/General/HDF5Import.hpp"
+#include "feddlib/core/Checkpointing/CheckpointFiles.hpp"
+#include <tuple>
+#include <set>
 
 #include <Thyra_StateFuncModelEvaluatorBase.hpp>
 
@@ -166,7 +171,44 @@ public:
 
     void updateSolutionPreviousStep();
 
-    void updateSolutionMultiPreviousStep(int nmbSteps);
+    /// Restore additional problem-specific checkpoint state once.
+    void importRestartValues();
+
+    /**
+     * @brief Prepare solution history for the next multistep solve.
+     * @param[in] nmbSteps Number of solution history entries to retain.
+     * @param[in] exportValues Use the legacy start-of-step export when true.
+     *            Standalone BDF loops pass false and write after successful steps.
+     */
+    void updateSolutionMultiPreviousStep(int nmbSteps, bool exportValues = true);
+
+    /**
+     * @brief Write a standalone BDF checkpoint after a successful timestep.
+     *
+     * Saves the current solution at completedTime and the required previous
+     * solutions from the unshifted history buffers. Does not modify numerical
+     * history or advance any clock. Uses the existing `Solution<variable>` files
+     * and time keys, so existing multistep restoration remains compatible.
+     * With "Safe all solution", writes every accepted solution; the caller
+     * may also call this once before the loop to save the initial state.
+     *
+     * @param[in] completedTime Physical time of the successfully completed step.
+     * @param[in] dt Time increment used for that step and its saved BDF history.
+     * @pre All ranks have completed the solve and the simulation clock has advanced.
+     *      History entry zero still holds the solution preceding the current one.
+     * @note Call collectively once per completed step, before the next history
+     *       shift. This operation covers standalone BDF integration;
+     *       FSI and Newmark retain their existing checkpoint timing.
+     */
+    void writeMultistepCheckpoint(double completedTime, double dt);
+
+    /** @brief Capture BDF fields/history at the start or completion of a step.
+     * completedStep selects whether the history buffer still starts at u_(n-1).
+     * Does not depend on the scheduled checkpoint times and performs no disk I/O.
+     */
+    void captureMultistepRecoveryState(double time, double dt, bool completedStep);
+    /// Status of the last linear solve belonging to this time problem.
+    bool lastLinearSolveConverged() const { return lastLinearSolveConverged_; }
 
     void updateSystemMassMultiPreviousStep(int nmbSteps);
 
@@ -205,6 +247,15 @@ public:
     ProblemPtr_Type problem_;
     CommConstPtr_Type comm_;
 
+    // Exporter for various parts of the solution or vectors that are needed for restarts
+    Teuchos::RCP <HDF5Export<SC,LO,GO,NO>> HDF5exporterDsVelocity_; // Velocity for Newmark
+    Teuchos::RCP <HDF5Export<SC,LO,GO,NO>> HDF5exporterDsAcceleration_; // Acceleration for Newmark
+    Teuchos::RCP <HDF5Export<SC,LO,GO,NO>> HDF5exporterSolutionNewmark_; // Displacement history for Newmark
+
+    std::vector<Teuchos::RCP <HDF5Export<SC,LO,GO,NO>>> HDF5exporterRhs_; // Moving-mesh mass products for BDF
+    std::vector<Teuchos::RCP <HDF5Export<SC,LO,GO,NO>>> HDF5exporterSolution_; // Solution displacement
+
+
     mutable BlockMatrixPtr_Type systemCombined_;
     mutable BlockMatrixPtr_Type systemMass_;
     mutable SmallMatrix<double> timeParameters_;
@@ -231,6 +282,8 @@ public:
     // Fuer FSI
     // ###########################
     BlockMatrixPtrArray_Type systemMassPreviousTimeSteps_;
+
+    void checkForExportAndExport(BlockMultiVectorPtrArray_Type solutionVec, std::string fileName);
 
     double time_;
 protected:
@@ -270,6 +323,97 @@ public:
     
     std::string description() const; //reimplement description function and use description of underlying nonLinearProblem
 private:
+
+    /**
+     * @brief Restore the solution history required by multistep integration.
+     *
+     * Fills solutionPreviousTimesteps_ from newest to oldest: entry j is read
+     * at the saved history timestamps from `Solution<variable>.h5` in the configured
+     * restart directory. For uniform legacy data, getPreviousTimeIncrement()
+     * supplies the historical increment. The ALE geometry field d_f is skipped.
+     * This only loads history; shifting it and inserting the current solution
+     * remain the responsibility of updateSolutionMultiPreviousStep().
+     *
+     * @param[in] nmbSteps Number of history entries to restore; must be positive.
+     * @param[in] restartTime Checkpoint time of the newest history entry.
+     * @pre The primary solution blocks and their maps are initialized, and
+     *      checkpoints exist at every required history time.
+     * @note Call collectively on the problem communicator. History times are
+     *       converted to checkpoint keys with std::to_string().
+     * @throws std::logic_error If any required history time is negative.
+     * @see updateSolutionMultiPreviousStep()
+     */
+    void restoreMultistepHistory(int nmbSteps, double restartTime);
+
+    /**
+     * @brief Restore historical mass-matrix/solution products for FSI.
+     *
+     * Loads restartMassSolutions_[j] from `Rhs<variable>.h5` at
+     * the checkpoint's saved history timestamps. For uniform legacy data these
+     * are restartTime - j * getPreviousTimeIncrement(). These are M_j * u_j products before
+     * applying time integration coefficients, rather than a complete RHS.
+     * On a moving mesh, the current mass matrix cannot replace a historical
+     * mass matrix. The saved products supply this history during the first
+     * resumed steps, until newly computed products replace them.
+     * Resets timeStepsSinceRestart_ to zero without assembling the RHS.
+     *
+     * @param[in] nmbSteps Number of historical products to restore; must be positive.
+     * @param[in] restartTime Checkpoint time of the newest saved product.
+     * @pre The solution maps, RHS block structure and massParameters_ are
+     *      initialized, and the required checkpoint entries exist.
+     * @note Call collectively on the problem communicator. Files are read
+     *       from the configured restart directory using std::to_string() keys.
+     * @see updateMultistepRhsFSI()
+     */
+    void restoreMassProductHistory(int nmbSteps, double restartTime);
+
+    /**
+     * @brief Restore the displacement history used by the first Newmark update.
+     *
+     * Reads `SolutionNewmark<variable>.h5` from the configured restart directory.
+     * The legacy checkpoint label depends on whether the caller's clock
+     * denotes the start or the end of the step; it does not always denote the
+     * physical time of the saved Newmark state.
+     *
+     * @param[in] restartTime Checkpoint label used with std::to_string().
+     * @param[in] updateFromPrevious If false, restore entries 0 and 1 from
+     *            labels restartTime and restartTime - dt, respectively; saved
+     *            derivatives already belong to the restart state. If true,
+     *            restore only entry 1 from label restartTime; the caller fills
+     *            entry 0 with the current solution and advances the saved
+     *            derivatives once using the Newmark formulas.
+     * @pre The primary solution blocks and maps are initialized. The caller
+     *      must fill entry 0 before using history when updateFromPrevious is true.
+     * @note Call collectively on the problem communicator. dt comes from
+     *       getPreviousTimeIncrement(). Sets restartNewmarkUpdate_ to tell the
+     *       caller whether to advance the restored derivatives; no numerical
+     *       update or clock change is performed here.
+     * @see restoreNewmarkDerivativeHistory()
+     * @see updateSolutionNewmarkPreviousStep()
+     */
+    void restoreNewmarkDisplacementHistory(double restartTime, bool updateFromPrevious);
+
+    /**
+     * @brief Restore the saved Newmark velocity and acceleration in block zero.
+     *
+     * Reads ds_Velocity.h5 and ds_Acceleration.h5 in the configured restart
+     * directory at the key std::to_string(restartTime), using the primary
+     * solution's block-zero map. Only block zero of the derivative buffers is
+     * replaced. The caller uses restartNewmarkUpdate_ to decide whether these
+     * derivatives still need a Newmark update, preventing a second update of
+     * derivatives already saved at the restart state.
+     *
+     * @param[in] restartTime Checkpoint label, with the same timing convention
+     *            as restoreNewmarkDisplacementHistory().
+     * @pre The primary solution map and entry zero of both
+     *      velocityPreviousTimesteps_ and accelerationPreviousTimesteps_ are
+     *      allocated. Displacement restoration has set restartNewmarkUpdate_.
+     * @note Call collectively on the problem communicator. This function loads
+     *       derivatives without advancing them or changing the simulation clock.
+     * @see restoreNewmarkDisplacementHistory()
+     * @see updateSolutionNewmarkPreviousStep()
+     */
+    void restoreNewmarkDerivativeHistory(double restartTime);
     
     virtual void evalModelImpl(
                                const ::Thyra::ModelEvaluatorBase::InArgs<SC> &inArgs,
@@ -283,6 +427,21 @@ private:
                             const ::Thyra::ModelEvaluatorBase::OutArgs<SC> &outArgs) const;
     
     mutable bool precInitOnly_; //Help variable to signal that we constructed the initial preconditioner for NOX with the Stokes system and we do not need to compute it if fill_W_prec is called for the first time. However, the preconditioner is only correct if a Stokes system is solved in the first nonlinear iteration. This only affects the block preconditioners of Teko
+
+    void initExporter(std::string fileName  );
+    void initCheckPoints();
+    double getPreviousTimeIncrement(double timeStep =-1.0);
+    Teuchos::RCP<HDF5Export<SC, LO, GO, NO>> getExporter(std::string fileName, int i);
+    /// Flush each field file in a completed checkpoint batch before publishing metadata.
+    void flushCheckpointFiles(const std::string& fileName);
+
+    std::vector<std::tuple<double,bool>> checkPointTupel_;
+    std::set<std::string> multistepCheckpointTimesWritten_; // shared history is written once per output file
+    bool lastLinearSolveConverged_ = true;
+    bool restartValuesImported_ = false; // importRestartValues() ran
+    bool restartNewmarkUpdate_ = false; // after a restart: the imported Newmark state is that of t_{r-1} and is updated (see updateSolutionNewmarkPreviousStep)
+    BlockMultiVectorPtrArray_Type restartMassSolutions_; // after a restart: the products M_i u_i of the checkpoint (see updateMultistepRhsFSI)
+    int timeStepsSinceRestart_ = 0; // time steps of updateMultistepRhsFSI after the one that read restartMassSolutions_
 
 };
 }
