@@ -13,8 +13,8 @@ missing or changed references cannot be replaced automatically by the test.
 The FSI case uses the Turek fluid/solid `h004` meshes, explicit geometry and
 FaCSI. Its independent inputs are the six `unitTests/parameters_FSI_*.xml` files.
 It takes four steps with `dt = 0.0025`, stops at `0.01` and compares the primary
-fields. The nonlinear residual tolerance is `1e-8`. The coupled and geometry
-linear solver tolerances are both `1e-10`.
+fields. The Newton relative residual tolerance and the coupled and geometry
+linear solver tolerances are all `1e-10`.
 
 The elasticity case uses `square_h02.mesh`, P1 elements, Saint Venant-Kirchhoff material
 with Poisson ratio `0.48`,

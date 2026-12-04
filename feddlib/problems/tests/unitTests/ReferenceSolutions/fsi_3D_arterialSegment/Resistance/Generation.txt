@@ -4,5 +4,5 @@ Final time: 0.0175; dt: 0.0025.
 Checkpoints at 0.005, 0.010, 0.015 with required history.
 These inputs plus the pressure-model and checkpoint-output command-line overrides generated this bundle.
 Regenerated: 2026-12-04.
-Nonlinear relative tolerance: 1e-6.
+Newton relative residual tolerance: 1e-10.
 Coupled and geometry linear solver tolerances: 1e-10.

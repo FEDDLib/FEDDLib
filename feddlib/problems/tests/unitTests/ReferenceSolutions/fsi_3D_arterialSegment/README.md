@@ -24,7 +24,7 @@ its restart checks restoration of an already captured transition area.
 
 `Generation.txt` and `GenerationInputs` record the producer settings and
 command-line overrides. The three explicit-geometry bundles were regenerated on
-2026-12-04 with nonlinear tolerance 1e-6 and coupled and geometry linear
+2026-12-04 with Newton relative residual and coupled and geometry linear
 tolerances of 1e-10.
 The field comparison retains `error_l2 <= 1e-15 + 1e-12 * norm(reference)` and
 the scalar history bound remains `1e-14 + 1e-12 * abs(reference)`.
