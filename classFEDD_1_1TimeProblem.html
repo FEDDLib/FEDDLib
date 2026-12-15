@@ -278,8 +278,17 @@ BlockMatrixPtr_Type&#160;</td><td class="memItemRight"><b>getSystemCombined</b> 
 ProblemPtr_Type&#160;</td><td class="memItemRight"><b>getUnderlyingProblem</b> ()</td></tr>
 <tr class="memitem:a897ba07407cb740c173c7cc94b1863b9" id="r_a897ba07407cb740c173c7cc94b1863b9"><td class="memItemLeft"><a id="a897ba07407cb740c173c7cc94b1863b9" name="a897ba07407cb740c173c7cc94b1863b9"></a>
 void&#160;</td><td class="memItemRight"><b>updateSolutionPreviousStep</b> ()</td></tr>
-<tr class="memitem:a8632de115102ffaf8c87182f21d9083a" id="r_a8632de115102ffaf8c87182f21d9083a"><td class="memItemLeft"><a id="a8632de115102ffaf8c87182f21d9083a" name="a8632de115102ffaf8c87182f21d9083a"></a>
-void&#160;</td><td class="memItemRight"><b>updateSolutionMultiPreviousStep</b> (int nmbSteps)</td></tr>
+<tr class="memitem:a1a6e5e2cd1cf602c382ac3045fe52a3a" id="r_a1a6e5e2cd1cf602c382ac3045fe52a3a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1a6e5e2cd1cf602c382ac3045fe52a3a">importRestartValues</a> ()</td></tr>
+<tr class="memdesc:a1a6e5e2cd1cf602c382ac3045fe52a3a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restore additional problem-specific checkpoint state once.  <br /></td></tr>
+<tr class="memitem:a108861939623f731c0bc18ad4a004b80" id="r_a108861939623f731c0bc18ad4a004b80"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a108861939623f731c0bc18ad4a004b80">updateSolutionMultiPreviousStep</a> (int nmbSteps, bool exportValues=true)</td></tr>
+<tr class="memdesc:a108861939623f731c0bc18ad4a004b80"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prepare solution history for the next multistep solve.  <br /></td></tr>
+<tr class="memitem:acb78125e4549359660c681be11a3a1e9" id="r_acb78125e4549359660c681be11a3a1e9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#acb78125e4549359660c681be11a3a1e9">writeMultistepCheckpoint</a> (double completedTime, double dt)</td></tr>
+<tr class="memdesc:acb78125e4549359660c681be11a3a1e9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write a standalone BDF checkpoint after a successful timestep.  <br /></td></tr>
+<tr class="memitem:a8ccd8f97ef40548b10799e6d3536069d" id="r_a8ccd8f97ef40548b10799e6d3536069d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8ccd8f97ef40548b10799e6d3536069d">captureMultistepRecoveryState</a> (double time, double dt, bool completedStep)</td></tr>
+<tr class="memdesc:a8ccd8f97ef40548b10799e6d3536069d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Capture BDF fields/history at the start or completion of a step. completedStep selects whether the history buffer still starts at u_(n-1). Does not depend on the scheduled checkpoint times and performs no disk I/O.  <br /></td></tr>
+<tr class="memitem:a123f633dc2bceedff34f6a3daca8962c" id="r_a123f633dc2bceedff34f6a3daca8962c"><td class="memItemLeft"><a id="a123f633dc2bceedff34f6a3daca8962c" name="a123f633dc2bceedff34f6a3daca8962c"></a>
+bool&#160;</td><td class="memItemRight"><b>lastLinearSolveConverged</b> () const</td></tr>
+<tr class="memdesc:a123f633dc2bceedff34f6a3daca8962c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Status of the last linear solve belonging to this time problem. <br /></td></tr>
 <tr class="memitem:a30d2803974ba11a536719b93cb0e7061" id="r_a30d2803974ba11a536719b93cb0e7061"><td class="memItemLeft"><a id="a30d2803974ba11a536719b93cb0e7061" name="a30d2803974ba11a536719b93cb0e7061"></a>
 void&#160;</td><td class="memItemRight"><b>updateSystemMassMultiPreviousStep</b> (int nmbSteps)</td></tr>
 <tr class="memitem:a6c785456fa728f74ce2d1caadf3ebf7c" id="r_a6c785456fa728f74ce2d1caadf3ebf7c"><td class="memItemLeft"><a id="a6c785456fa728f74ce2d1caadf3ebf7c" name="a6c785456fa728f74ce2d1caadf3ebf7c"></a>
@@ -310,6 +319,8 @@ void&#160;</td><td class="memItemRight"><b>computeValuesOfInterestAndExport</b> 
 void&#160;</td><td class="memItemRight"><b>updateTime</b> (double time)</td></tr>
 <tr class="memitem:aff452beb668d444b0563c1f6f13e5e41" id="r_aff452beb668d444b0563c1f6f13e5e41"><td class="memItemLeft"><a id="aff452beb668d444b0563c1f6f13e5e41" name="aff452beb668d444b0563c1f6f13e5e41"></a>
 void&#160;</td><td class="memItemRight"><b>addToRhs</b> (BlockMultiVectorPtr_Type x)</td></tr>
+<tr class="memitem:a3f2234a73cf86f56e38c65409e1006d0" id="r_a3f2234a73cf86f56e38c65409e1006d0"><td class="memItemLeft"><a id="a3f2234a73cf86f56e38c65409e1006d0" name="a3f2234a73cf86f56e38c65409e1006d0"></a>
+void&#160;</td><td class="memItemRight"><b>checkForExportAndExport</b> (BlockMultiVectorPtrArray_Type solutionVec, std::string fileName)</td></tr>
 <tr class="memitem:a66fc1a7584986329005cc412a4a358f9" id="r_a66fc1a7584986329005cc412a4a358f9"><td class="memItemLeft"><a id="a66fc1a7584986329005cc412a4a358f9" name="a66fc1a7584986329005cc412a4a358f9"></a>
 virtual Thyra::ModelEvaluatorBase::InArgs&lt; SC &gt;&#160;</td><td class="memItemRight"><b>getNominalValues</b> () const</td></tr>
 <tr class="memitem:ac16dbd057906766b2182655b0b3c6ced" id="r_ac16dbd057906766b2182655b0b3c6ced"><td class="memItemLeft"><a id="ac16dbd057906766b2182655b0b3c6ced" name="ac16dbd057906766b2182655b0b3c6ced"></a>
@@ -337,6 +348,16 @@ Public Attributes</h2></td></tr>
 ProblemPtr_Type&#160;</td><td class="memItemRight"><b>problem_</b></td></tr>
 <tr class="memitem:acf84d20585dc60e436cec735bb3ff22c" id="r_acf84d20585dc60e436cec735bb3ff22c"><td class="memItemLeft"><a id="acf84d20585dc60e436cec735bb3ff22c" name="acf84d20585dc60e436cec735bb3ff22c"></a>
 CommConstPtr_Type&#160;</td><td class="memItemRight"><b>comm_</b></td></tr>
+<tr class="memitem:a84a60f791c8a30f947994f75330d8d59" id="r_a84a60f791c8a30f947994f75330d8d59"><td class="memItemLeft"><a id="a84a60f791c8a30f947994f75330d8d59" name="a84a60f791c8a30f947994f75330d8d59"></a>
+Teuchos::RCP&lt; <a class="el" href="classFEDD_1_1HDF5Export.html">HDF5Export</a>&lt; SC, LO, GO, NO &gt; &gt;&#160;</td><td class="memItemRight"><b>HDF5exporterDsVelocity_</b></td></tr>
+<tr class="memitem:a4c671bc24b7fe9813ad0ce87c5c49037" id="r_a4c671bc24b7fe9813ad0ce87c5c49037"><td class="memItemLeft"><a id="a4c671bc24b7fe9813ad0ce87c5c49037" name="a4c671bc24b7fe9813ad0ce87c5c49037"></a>
+Teuchos::RCP&lt; <a class="el" href="classFEDD_1_1HDF5Export.html">HDF5Export</a>&lt; SC, LO, GO, NO &gt; &gt;&#160;</td><td class="memItemRight"><b>HDF5exporterDsAcceleration_</b></td></tr>
+<tr class="memitem:a2850871d66b773144b530f1674f6c024" id="r_a2850871d66b773144b530f1674f6c024"><td class="memItemLeft"><a id="a2850871d66b773144b530f1674f6c024" name="a2850871d66b773144b530f1674f6c024"></a>
+Teuchos::RCP&lt; <a class="el" href="classFEDD_1_1HDF5Export.html">HDF5Export</a>&lt; SC, LO, GO, NO &gt; &gt;&#160;</td><td class="memItemRight"><b>HDF5exporterSolutionNewmark_</b></td></tr>
+<tr class="memitem:aa93877b7443b22125e3fde2ca0b2a6e6" id="r_aa93877b7443b22125e3fde2ca0b2a6e6"><td class="memItemLeft"><a id="aa93877b7443b22125e3fde2ca0b2a6e6" name="aa93877b7443b22125e3fde2ca0b2a6e6"></a>
+std::vector&lt; Teuchos::RCP&lt; <a class="el" href="classFEDD_1_1HDF5Export.html">HDF5Export</a>&lt; SC, LO, GO, NO &gt; &gt; &gt;&#160;</td><td class="memItemRight"><b>HDF5exporterRhs_</b></td></tr>
+<tr class="memitem:a9f215879571f8b5ceca1a283e217ccd5" id="r_a9f215879571f8b5ceca1a283e217ccd5"><td class="memItemLeft"><a id="a9f215879571f8b5ceca1a283e217ccd5" name="a9f215879571f8b5ceca1a283e217ccd5"></a>
+std::vector&lt; Teuchos::RCP&lt; <a class="el" href="classFEDD_1_1HDF5Export.html">HDF5Export</a>&lt; SC, LO, GO, NO &gt; &gt; &gt;&#160;</td><td class="memItemRight"><b>HDF5exporterSolution_</b></td></tr>
 <tr class="memitem:a29652262e7e152a4762d38a7ac7969e6" id="r_a29652262e7e152a4762d38a7ac7969e6"><td class="memItemLeft"><a id="a29652262e7e152a4762d38a7ac7969e6" name="a29652262e7e152a4762d38a7ac7969e6"></a>
 BlockMatrixPtr_Type&#160;</td><td class="memItemRight"><b>systemCombined_</b></td></tr>
 <tr class="memitem:a8a151d24b302b78ac508ece7bea2364f" id="r_a8a151d24b302b78ac508ece7bea2364f"><td class="memItemLeft"><a id="a8a151d24b302b78ac508ece7bea2364f" name="a8a151d24b302b78ac508ece7bea2364f"></a>
@@ -375,6 +396,213 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:acd2c04602a71108ea82605da50ba6c68" id="r_acd2c04602a71108ea82605da50ba6c68"><td class="memItemLeft"><a id="acd2c04602a71108ea82605da50ba6c68" name="acd2c04602a71108ea82605da50ba6c68"></a>
 TimePtr_Type&#160;</td><td class="memItemRight"><b>TimeSolveTimer_</b></td></tr>
 </table>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a8ccd8f97ef40548b10799e6d3536069d" name="a8ccd8f97ef40548b10799e6d3536069d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8ccd8f97ef40548b10799e6d3536069d">&#9670;&#160;</a></span>captureMultistepRecoveryState()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class SC, class LO, class GO, class NO&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classFEDD_1_1TimeProblem.html">FEDD::TimeProblem</a>&lt; SC, LO, GO, NO &gt;::captureMultistepRecoveryState </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>time</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>dt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>completedStep</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Capture BDF fields/history at the start or completion of a step. completedStep selects whether the history buffer still starts at u_(n-1). Does not depend on the scheduled checkpoint times and performs no disk I/O. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1TimeProblem_a8ccd8f97ef40548b10799e6d3536069d_cgraph.png" border="0" usemap="#aclassFEDD_1_1TimeProblem_a8ccd8f97ef40548b10799e6d3536069d_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1TimeProblem_a8ccd8f97ef40548b10799e6d3536069d_cgraph" id="aclassFEDD_1_1TimeProblem_a8ccd8f97ef40548b10799e6d3536069d_cgraph">
+<area shape="rect" title="Capture BDF fields/history at the start or completion of a step. completedStep selects whether the hi..." alt="" coords="5,29,208,70"/>
+<area shape="poly" title=" " alt="" coords="68,29,66,19,72,10,86,5,107,3,129,5,142,11,139,16,127,10,106,8,87,10,76,15,71,20,73,28"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1TimeProblem_a8ccd8f97ef40548b10799e6d3536069d_icgraph.png" border="0" usemap="#aclassFEDD_1_1TimeProblem_a8ccd8f97ef40548b10799e6d3536069d_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1TimeProblem_a8ccd8f97ef40548b10799e6d3536069d_icgraph" id="aclassFEDD_1_1TimeProblem_a8ccd8f97ef40548b10799e6d3536069d_icgraph">
+<area shape="rect" title="Capture BDF fields/history at the start or completion of a step. completedStep selects whether the hi..." alt="" coords="5,29,208,70"/>
+<area shape="poly" title=" " alt="" coords="139,16,127,10,106,8,87,10,76,15,71,20,73,28,68,29,66,19,72,10,86,5,107,3,129,5,142,11"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a1a6e5e2cd1cf602c382ac3045fe52a3a" name="a1a6e5e2cd1cf602c382ac3045fe52a3a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1a6e5e2cd1cf602c382ac3045fe52a3a">&#9670;&#160;</a></span>importRestartValues()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class SC, class LO, class GO, class NO&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classFEDD_1_1TimeProblem.html">FEDD::TimeProblem</a>&lt; SC, LO, GO, NO &gt;::importRestartValues </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Restore additional problem-specific checkpoint state once. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1TimeProblem_a1a6e5e2cd1cf602c382ac3045fe52a3a_cgraph.png" border="0" usemap="#aclassFEDD_1_1TimeProblem_a1a6e5e2cd1cf602c382ac3045fe52a3a_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1TimeProblem_a1a6e5e2cd1cf602c382ac3045fe52a3a_cgraph" id="aclassFEDD_1_1TimeProblem_a1a6e5e2cd1cf602c382ac3045fe52a3a_cgraph">
+<area shape="rect" title="Restore additional problem&#45;specific checkpoint state once." alt="" coords="5,29,150,70"/>
+<area shape="poly" title=" " alt="" coords="49,29,48,20,52,11,63,5,78,3,94,5,103,12,100,16,92,10,77,8,64,10,56,14,53,20,55,28"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1TimeProblem_a1a6e5e2cd1cf602c382ac3045fe52a3a_icgraph.png" border="0" usemap="#aclassFEDD_1_1TimeProblem_a1a6e5e2cd1cf602c382ac3045fe52a3a_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1TimeProblem_a1a6e5e2cd1cf602c382ac3045fe52a3a_icgraph" id="aclassFEDD_1_1TimeProblem_a1a6e5e2cd1cf602c382ac3045fe52a3a_icgraph">
+<area shape="rect" title="Restore additional problem&#45;specific checkpoint state once." alt="" coords="267,29,411,70"/>
+<area shape="poly" title=" " alt="" coords="376,16,362,10,339,8,317,10,304,15,299,21,301,28,296,29,294,19,301,10,316,5,339,3,363,5,378,11"/>
+<area shape="rect" href="classFEDD_1_1TimeProblem.html#a108861939623f731c0bc18ad4a004b80" title="Prepare solution history for the next multistep solve." alt="" coords="5,29,219,70"/>
+<area shape="poly" title=" " alt="" coords="251,52,219,52,219,47,251,47"/>
+<area shape="poly" title=" " alt="" coords="149,16,135,10,112,8,90,10,77,15,72,21,74,28,69,29,67,19,74,10,89,5,112,3,137,5,151,11"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a108861939623f731c0bc18ad4a004b80" name="a108861939623f731c0bc18ad4a004b80"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a108861939623f731c0bc18ad4a004b80">&#9670;&#160;</a></span>updateSolutionMultiPreviousStep()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class SC, class LO, class GO, class NO&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classFEDD_1_1TimeProblem.html">FEDD::TimeProblem</a>&lt; SC, LO, GO, NO &gt;::updateSolutionMultiPreviousStep </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>nmbSteps</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>exportValues</em></span><span class="paramdefsep"> = </span><span class="paramdefval">true</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Prepare solution history for the next multistep solve. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">nmbSteps</td><td>Number of solution history entries to retain. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">exportValues</td><td>Use the legacy start-of-step export when true. Standalone BDF loops pass false and write after successful steps. </td></tr>
+  </table>
+  </dd>
+</dl>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1TimeProblem_a108861939623f731c0bc18ad4a004b80_cgraph.png" border="0" usemap="#aclassFEDD_1_1TimeProblem_a108861939623f731c0bc18ad4a004b80_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1TimeProblem_a108861939623f731c0bc18ad4a004b80_cgraph" id="aclassFEDD_1_1TimeProblem_a108861939623f731c0bc18ad4a004b80_cgraph">
+<area shape="rect" title="Prepare solution history for the next multistep solve." alt="" coords="5,29,219,70"/>
+<area shape="poly" title=" " alt="" coords="69,29,67,19,74,10,89,5,112,3,137,5,151,11,149,16,135,10,112,8,90,10,77,15,72,21,74,28"/>
+<area shape="rect" href="classFEDD_1_1TimeProblem.html#a1a6e5e2cd1cf602c382ac3045fe52a3a" title="Restore additional problem&#45;specific checkpoint state once." alt="" coords="267,29,411,70"/>
+<area shape="poly" title=" " alt="" coords="219,47,251,47,251,52,219,52"/>
+<area shape="poly" title=" " alt="" coords="296,29,294,19,301,10,316,5,339,3,363,5,378,11,376,16,362,10,339,8,317,10,304,15,299,21,301,28"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1TimeProblem_a108861939623f731c0bc18ad4a004b80_icgraph.png" border="0" usemap="#aclassFEDD_1_1TimeProblem_a108861939623f731c0bc18ad4a004b80_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1TimeProblem_a108861939623f731c0bc18ad4a004b80_icgraph" id="aclassFEDD_1_1TimeProblem_a108861939623f731c0bc18ad4a004b80_icgraph">
+<area shape="rect" title="Prepare solution history for the next multistep solve." alt="" coords="5,29,219,70"/>
+<area shape="poly" title=" " alt="" coords="147,16,134,10,112,8,92,10,79,15,75,20,77,28,72,29,70,19,76,10,91,5,112,3,135,5,149,11"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="acb78125e4549359660c681be11a3a1e9" name="acb78125e4549359660c681be11a3a1e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb78125e4549359660c681be11a3a1e9">&#9670;&#160;</a></span>writeMultistepCheckpoint()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class SC, class LO, class GO, class NO&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classFEDD_1_1TimeProblem.html">FEDD::TimeProblem</a>&lt; SC, LO, GO, NO &gt;::writeMultistepCheckpoint </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>completedTime</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>dt</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Write a standalone BDF checkpoint after a successful timestep. </p>
+<p>Saves the current solution at completedTime and the required previous solutions from the unshifted history buffers. Does not modify numerical history or advance any clock. Uses the existing <span class="tt">Solution&lt;variable&gt;</span> files and time keys, so existing multistep restoration remains compatible. With "Safe all solution", writes every accepted solution; the caller may also call this once before the loop to save the initial state.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">completedTime</td><td>Physical time of the successfully completed step. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">dt</td><td>Time increment used for that step and its saved BDF history. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section pre"><dt>Precondition</dt><dd>All ranks have completed the solve and the simulation clock has advanced. History entry zero still holds the solution preceding the current one. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Call collectively once per completed step, before the next history shift. This operation covers standalone BDF integration; <a class="el" href="classFEDD_1_1FSI.html">FSI</a> and Newmark retain their existing checkpoint timing. </dd></dl>
+<p>Write all solution blocks for one checkpoint or BDF history state.</p>
+<p>Each block is written to its Solution HDF5 file under a dataset key made from stateTime. Overlapping checkpoint histories can require the same state more than once. If its key is already recorded in multistepCheckpointTimesWritten_, return from this lambda call and let the surrounding checkpoint operation continue.</p>
+<p>The fields_write timer measures the field export, including exporter creation on the first write. Record the key only after all blocks have been written successfully.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">stateTime</td><td>Physical time of the state, used as the dataset key. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">state</td><td>Smart pointer to the solution blocks to write; the solution vectors are accessed without copying them.</td></tr>
+  </table>
+  </dd>
+</dl>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1TimeProblem_acb78125e4549359660c681be11a3a1e9_cgraph.png" border="0" usemap="#aclassFEDD_1_1TimeProblem_acb78125e4549359660c681be11a3a1e9_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1TimeProblem_acb78125e4549359660c681be11a3a1e9_cgraph" id="aclassFEDD_1_1TimeProblem_acb78125e4549359660c681be11a3a1e9_cgraph">
+<area shape="rect" title="Write a standalone BDF checkpoint after a successful timestep." alt="" coords="5,29,173,70"/>
+<area shape="poly" title=" " alt="" coords="57,29,55,19,60,11,72,5,89,3,107,5,118,11,116,16,106,10,89,8,73,10,64,14,60,20,62,28"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1TimeProblem_acb78125e4549359660c681be11a3a1e9_icgraph.png" border="0" usemap="#aclassFEDD_1_1TimeProblem_acb78125e4549359660c681be11a3a1e9_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1TimeProblem_acb78125e4549359660c681be11a3a1e9_icgraph" id="aclassFEDD_1_1TimeProblem_acb78125e4549359660c681be11a3a1e9_icgraph">
+<area shape="rect" title="Write a standalone BDF checkpoint after a successful timestep." alt="" coords="5,29,173,70"/>
+<area shape="poly" title=" " alt="" coords="116,16,106,10,89,8,73,10,64,14,60,20,62,28,57,29,55,19,60,11,72,5,89,3,107,5,118,11"/>
+</map>
+</div>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following files:<ul>
 <li>feddlib/problems/abstract/<a class="el" href="TimeProblem__decl_8hpp_source.html">TimeProblem_decl.hpp</a></li>
 <li>feddlib/problems/abstract/<a class="el" href="TimeProblem__def_8hpp_source.html">TimeProblem_def.hpp</a></li>

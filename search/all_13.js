@@ -1,11 +1,23 @@
 var searchData=
 [
-  ['u_5fimport_5ftpetra_5f_0',['u_import_Tpetra_',['../classFEDD_1_1HDF5Import.html#a95425675a08aef7f2da9333576411a8c',1,'FEDD::HDF5Import']]],
-  ['uninitialize_1',['uninitialize',['../classFEDD_1_1PreconditionerOperator.html#a5063ade275eb107363d1137c0c8dc487',1,'FEDD::PreconditionerOperator']]],
-  ['updateconvectiondiffusionoperator_2',['updateConvectionDiffusionOperator',['../classFEDD_1_1NavierStokes.html#a659358f44434479e3debb13022f6ff9b',1,'FEDD::NavierStokes']]],
-  ['updateelementsofedgeslocalandglobal_3',['updateElementsOfEdgesLocalAndGlobal',['../classFEDD_1_1RefinementFactory.html#a2ebf82a5deb92e26a48805fd470f6840',1,'FEDD::RefinementFactory']]],
-  ['updateelementsofsurfacelocalandglobal_4',['updateElementsOfSurfaceLocalAndGlobal',['../classFEDD_1_1ErrorEstimation.html#ab4e45f837a9605396828ff330ac53630',1,'FEDD::ErrorEstimation']]],
-  ['updateparameter_5',['updateParameter',['../classFEDD_1_1AssembleFE.html#a31cf00b2988cbb482a880f7d807c763f',1,'FEDD::AssembleFE::updateParameter()'],['../classFEDD_1_1AssembleFE__NonLinElas2.html#a138babdc3757fbcd43077cda13ac021c',1,'FEDD::AssembleFE_NonLinElas2::updateParameter()'],['../classFEDD_1_1AssembleFE__NonLinElas.html#a328c95d4f81456e189c3c6e00881f74c',1,'FEDD::AssembleFE_NonLinElas::updateParameter()']]],
-  ['updateparams_6',['updateParams',['../classFEDD_1_1AssembleFE.html#a48ea6d9259f538a88fa5b21667869bce',1,'FEDD::AssembleFE::updateParams()'],['../classFEDD_1_1InputToOutputMappingClass.html#a5c857cc22563d4db1a0a754b9ea9df57',1,'FEDD::InputToOutputMappingClass::updateParams()']]],
-  ['updatesolution_7',['updateSolution',['../classFEDD_1_1AssembleFE.html#a5303adf0752fe27d9ff47ae8a39c1da4',1,'FEDD::AssembleFE']]]
+  ['tagall_0',['tagAll',['../classFEDD_1_1ErrorEstimation.html#a89371a12ce5d49770ce366a8c4c51fd7',1,'FEDD::ErrorEstimation']]],
+  ['tagarea_1',['tagArea',['../classFEDD_1_1ErrorEstimation.html#a49f28452f08ee5a75220089b1d9c4b61',1,'FEDD::ErrorEstimation']]],
+  ['taskoptions_2',['TaskOptions',['../structTaskOptions.html',1,'']]],
+  ['taskreturn_3',['TaskReturn',['../structTaskReturn.html',1,'']]],
+  ['test_4',['test',['../dir_11119da59e8a3c6cec7c4f4276d2da21.html#autotoc_md6',1,'2D BFS2d_1600 Navier–Stokes recovery test'],['../dir_ea846e13475a1fc8f596295edb839328.html#autotoc_md2',1,'2D Turek FSI recovery test']]],
+  ['tests_5',['tests',['../dir_a50ebf7c732d2e68069a7925e5c326d9.html#autotoc_md3',1,'FSI restart tests'],['../dir_41efca09473d5271905f29985c793d1b.html#autotoc_md14',1,'Local tests'],['../dir_8214d6b46b990c6395f5f1a89a1f6380.html#autotoc_md7',1,'Navier–Stokes initial solution tests']]],
+  ['thyratypedefs_6',['ThyraTypedefs',['../structFEDD_1_1ThyraTypedefs.html',1,'FEDD']]],
+  ['timeproblem_7',['TimeProblem',['../classFEDD_1_1TimeProblem.html',1,'FEDD']]],
+  ['timeproblem_3c_20sc_2c_20lo_2c_20go_2c_20no_20_3e_8',['TimeProblem&lt; SC, LO, GO, NO &gt;',['../classFEDD_1_1TimeProblem.html',1,'FEDD']]],
+  ['timer_9',['Timer',['../classFEDD_1_1checkpoint_1_1Timer.html',1,'FEDD::checkpoint']]],
+  ['timers_10',['Phases and stacked timers',['../dir_41efca09473d5271905f29985c793d1b.html#autotoc_md17',1,'']]],
+  ['timestep_11',['Restart with a changed timestep',['../dir_bfc164a8fb808ee6a8db21254d57ff84.html#autotoc_md18',1,'']]],
+  ['timesteppingtools_12',['TimeSteppingTools',['../classFEDD_1_1TimeSteppingTools.html',1,'FEDD']]],
+  ['timing_20results_13',['Local timing results',['../md_feddlib_2problems_2tests_2restartTests_2navierStokes__bfs__performance_2IOOptimizations.html#autotoc_md11',1,'']]],
+  ['todofid_14',['toDofID',['../classFEDD_1_1Domain.html#a4029479d0b1e646986397ec3a003921c',1,'FEDD::Domain']]],
+  ['tomv_15',['toMV',['../classFEDD_1_1Matrix.html#a5ae991c8dead8e6b6d7af34d54aa3a1b',1,'FEDD::Matrix']]],
+  ['tonodeid_16',['toNodeID',['../classFEDD_1_1Domain.html#a69201fea8c13b3cc350db52ab2367aa8',1,'FEDD::Domain']]],
+  ['tpetratypedefs_17',['TpetraTypedefs',['../structFEDD_1_1TpetraTypedefs.html',1,'FEDD']]],
+  ['tpm_18',['TPM',['../classFEDD_1_1TPM.html',1,'FEDD']]],
+  ['turek_20fsi_20recovery_20test_19',['2D Turek FSI recovery test',['../dir_ea846e13475a1fc8f596295edb839328.html#autotoc_md2',1,'']]]
 ];

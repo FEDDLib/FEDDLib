@@ -1,0 +1,16 @@
+<map id="FEDD::Problem::restoreSolutionFromCheckpoint" name="FEDD::Problem::restoreSolutionFromCheckpoint">
+<area shape="rect" id="Node000001" title="Restore primary solution fields from a checkpoint." alt="" coords="5,75,208,115"/>
+<area shape="poly" id="edge4_Node000001_Node000001" title=" " alt="" coords="60,75,57,65,65,56,81,50,107,48,133,50,149,57,148,62,132,56,106,53,83,55,68,60,62,66,65,73"/>
+<area shape="rect" id="Node000002" href="$classFEDD_1_1Problem.html#af7292b74445ef574132d6bff7fe13278" title="Stage and load primary fields after the caller has validated their compatibility." alt="" coords="264,29,450,70"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="208,74,248,67,249,72,209,79"/>
+<area shape="rect" id="Node000004" href="$classFEDD_1_1Problem.html#a95105baee5a367b53492795aca220f85" title="Validate an explicitly selected checkpoint, once per time, before loading values." alt="" coords="256,119,458,159"/>
+<area shape="poly" id="edge5_Node000001_Node000004" title=" " alt="" coords="209,110,241,116,240,121,208,115"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="310,29,308,19,315,10,332,5,357,3,384,5,400,11,398,16,383,10,357,8,333,10,318,15,313,21,315,28"/>
+<area shape="rect" id="Node000003" href="$classFEDD_1_1HDF5Import.html#a4fec1a47b2a94f70e46b45fcc17a9e6e" title="Reading a variable &#39;varName&#39; from the inputFile with inputFilename of file type HDF5." alt="" coords="506,37,757,62"/>
+<area shape="poly" id="edge3_Node000002_Node000003" title=" " alt="" coords="450,47,490,47,490,52,450,52"/>
+<area shape="poly" id="edge9_Node000004_Node000004" title=" " alt="" coords="310,119,308,109,315,100,332,94,357,92,384,94,400,101,398,106,383,100,357,97,333,99,318,104,313,110,315,117"/>
+<area shape="rect" id="Node000005" href="$classFEDD_1_1Problem.html#abf1b53a3bde6ec041d2b6c5334da703b" title="Cache the reference mesh/discretization and validate restart data. Collects field descriptions; core ..." alt="" coords="520,119,743,159"/>
+<area shape="poly" id="edge6_Node000004_Node000005" title=" " alt="" coords="458,145,504,145,504,151,458,150"/>
+<area shape="poly" id="edge8_Node000005_Node000004" title=" " alt="" coords="519,133,473,133,473,127,519,127"/>
+<area shape="poly" id="edge7_Node000005_Node000005" title=" " alt="" coords="580,119,578,109,586,100,604,94,632,92,661,94,679,101,677,106,660,100,632,97,605,99,589,104,583,110,586,117"/>
+</map>

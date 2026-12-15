@@ -191,6 +191,10 @@ typedef Teuchos::RCP&lt; Thyra::PreconditionerBase&lt; SC &gt; &gt;&#160;</td><t
 using&#160;</td><td class="memItemRight"><b>ThyraTypes</b> = <a class="el" href="structFEDD_1_1ThyraTypedefs.html">ThyraTypedefs</a>&lt;SC&gt;</td></tr>
 <tr class="memitem:a92eb28ca815ba0ec1b0e867fa9c65112" id="r_a92eb28ca815ba0ec1b0e867fa9c65112"><td class="memItemLeft"><a id="a92eb28ca815ba0ec1b0e867fa9c65112" name="a92eb28ca815ba0ec1b0e867fa9c65112"></a>
 using&#160;</td><td class="memItemRight"><b>ThyraLinOpPtr_Type</b> = Teuchos::RCP&lt;typename ThyraTypes::ThyraOp_Type&gt;</td></tr>
+<tr class="memitem:a03e5f5214eebe99515ea7220cfeb1aaf" id="r_a03e5f5214eebe99515ea7220cfeb1aaf"><td class="memItemLeft"><a id="a03e5f5214eebe99515ea7220cfeb1aaf" name="a03e5f5214eebe99515ea7220cfeb1aaf"></a>
+using&#160;</td><td class="memItemRight"><b>RecoverySnapshot</b> = <a class="el" href="classFEDD_1_1checkpoint_1_1RecoveryCheckpointSnapshot.html">checkpoint::RecoveryCheckpointSnapshot</a>&lt;SC,LO,GO,NO&gt;</td></tr>
+<tr class="memitem:a609126f6123a0a280e40685527b679a1" id="r_a609126f6123a0a280e40685527b679a1"><td class="memItemLeft"><a id="a609126f6123a0a280e40685527b679a1" name="a609126f6123a0a280e40685527b679a1"></a>
+using&#160;</td><td class="memItemRight"><b>RecoverySnapshotPtr</b> = Teuchos::RCP&lt;RecoverySnapshot&gt;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -237,8 +241,18 @@ void&#160;</td><td class="memItemRight"><b>setAllDirichletZero</b> (BlockMultiVe
 void&#160;</td><td class="memItemRight"><b>setBoundariesSystem</b> () const</td></tr>
 <tr class="memitem:a8cad582e292207b25fc470712f0c1775" id="r_a8cad582e292207b25fc470712f0c1775"><td class="memItemLeft"><a id="a8cad582e292207b25fc470712f0c1775" name="a8cad582e292207b25fc470712f0c1775"></a>
 void&#160;</td><td class="memItemRight"><b>initializeProblem</b> (int nmbVectors=1)</td></tr>
-<tr class="memitem:a2539bc1576c6627a055905217a5ff16e" id="r_a2539bc1576c6627a055905217a5ff16e"><td class="memItemLeft"><a id="a2539bc1576c6627a055905217a5ff16e" name="a2539bc1576c6627a055905217a5ff16e"></a>
-void&#160;</td><td class="memItemRight"><b>initializeVectors</b> (int nmbVectors=1)</td></tr>
+<tr class="memitem:a2539bc1576c6627a055905217a5ff16e" id="r_a2539bc1576c6627a055905217a5ff16e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2539bc1576c6627a055905217a5ff16e">initializeVectors</a> (int nmbVectors=1)</td></tr>
+<tr class="memdesc:a2539bc1576c6627a055905217a5ff16e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocate solution, RHS and source vectors without reading checkpoint files.  <br /></td></tr>
+<tr class="memitem:ac3b2f9b636963a9a0b4d19d92116f859" id="r_ac3b2f9b636963a9a0b4d19d92116f859"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac3b2f9b636963a9a0b4d19d92116f859">restoreSolutionFromCheckpoint</a> (double restartTime)</td></tr>
+<tr class="memdesc:ac3b2f9b636963a9a0b4d19d92116f859"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restore primary solution fields from a checkpoint.  <br /></td></tr>
+<tr class="memitem:a3209162c053b177a77de5a31426c6836" id="r_a3209162c053b177a77de5a31426c6836"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3209162c053b177a77de5a31426c6836">initializeSolutionFromCheckpoint</a> (double sourceTime)</td></tr>
+<tr class="memdesc:a3209162c053b177a77de5a31426c6836"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load Navier–Stokes velocity and pressure as a new initial condition. Validates mesh/discretization metadata and stages all fields before changing solution blocks. Reads "Initial solution directory" at sourceTime; does not restore history, alter the simulation clock, assemble, or solve a timestep.  <br /></td></tr>
+<tr class="memitem:abf1b53a3bde6ec041d2b6c5334da703b" id="r_abf1b53a3bde6ec041d2b6c5334da703b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#abf1b53a3bde6ec041d2b6c5334da703b">prepareCheckpointMetadata</a> (const std::string &amp;role=&quot;&quot;)</td></tr>
+<tr class="memdesc:abf1b53a3bde6ec041d2b6c5334da703b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cache the reference mesh/discretization and validate restart data. Collects field descriptions; core checkpoint helpers construct the schema and compute mesh identity independently of the <a class="el" href="classFEDD_1_1Problem.html">Problem</a> class. Call collectively before the first restore or initial solution load, including <a class="el" href="classFEDD_1_1FSI.html">FSI</a> constructor reads. Initial solution mode requires the field schema but validates primary fields separately from restart history. A component role selects <a class="el" href="classFEDD_1_1FSI.html">FSI</a> fluid mass history or structure Newmark history. Cached mesh identity is retained when ALE subsequently moves the coordinates.  <br /></td></tr>
+<tr class="memitem:a95105baee5a367b53492795aca220f85" id="r_a95105baee5a367b53492795aca220f85"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a95105baee5a367b53492795aca220f85">validateRestartCheckpoint</a> (double restartTime)</td></tr>
+<tr class="memdesc:a95105baee5a367b53492795aca220f85"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validate an explicitly selected checkpoint, once per time, before loading values.  <br /></td></tr>
+<tr class="memitem:a389aeaefca5f99e0c4e522f37cfb5e61" id="r_a389aeaefca5f99e0c4e522f37cfb5e61"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a389aeaefca5f99e0c4e522f37cfb5e61">writeCheckpointMetadata</a> (double time)</td></tr>
+<tr class="memdesc:a389aeaefca5f99e0c4e522f37cfb5e61"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write the versioned manifest alongside an already requested checkpoint.  <br /></td></tr>
 <tr class="memitem:add4191b24f4b13efea9d8d91882020b5" id="r_add4191b24f4b13efea9d8d91882020b5"><td class="memItemLeft"><a id="add4191b24f4b13efea9d8d91882020b5" name="add4191b24f4b13efea9d8d91882020b5"></a>
 BlockMultiVectorPtr_Type&#160;</td><td class="memItemRight"><b>getRhs</b> ()</td></tr>
 <tr class="memitem:aa7cae6d2983e4282509e91f95a73c22a" id="r_aa7cae6d2983e4282509e91f95a73c22a"><td class="memItemLeft"><a id="aa7cae6d2983e4282509e91f95a73c22a" name="aa7cae6d2983e4282509e91f95a73c22a"></a>
@@ -286,6 +300,22 @@ CommConstPtr_Type&#160;</td><td class="memItemRight"><b>getComm</b> () const</td
 <tr class="memitem:a24f020493a4ba133d961517c51772fed" id="r_a24f020493a4ba133d961517c51772fed"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a24f020493a4ba133d961517c51772fed">getValuesOfInterest</a> (vec_dbl_Type &amp;values)=0</td></tr>
 <tr class="memitem:a6c9fba711b926f2b3a2f56cb57996258" id="r_a6c9fba711b926f2b3a2f56cb57996258"><td class="memItemLeft"><a id="a6c9fba711b926f2b3a2f56cb57996258" name="a6c9fba711b926f2b3a2f56cb57996258"></a>
 virtual void&#160;</td><td class="memItemRight"><b>computeValuesOfInterestAndExport</b> ()=0</td></tr>
+<tr class="memitem:a1e3e6b1be1b2115ba5aa36d0da0baf50" id="r_a1e3e6b1be1b2115ba5aa36d0da0baf50"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a1e3e6b1be1b2115ba5aa36d0da0baf50">exportValuesOfInterest</a> (double time)</td></tr>
+<tr class="memdesc:a1e3e6b1be1b2115ba5aa36d0da0baf50"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write additional problem-specific state at a checkpoint. Nothing by default.  <br /></td></tr>
+<tr class="memitem:af7d0d31556501772c33756501c31ac72" id="r_af7d0d31556501772c33756501c31ac72"><td class="memItemLeft"><a id="af7d0d31556501772c33756501c31ac72" name="af7d0d31556501772c33756501c31ac72"></a>
+virtual void&#160;</td><td class="memItemRight"><b>importValuesOfInterest</b> (double time)</td></tr>
+<tr class="memdesc:af7d0d31556501772c33756501c31ac72"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restore additional problem-specific state at the restart time. Nothing by default. <br /></td></tr>
+<tr class="memitem:aa1b6b124b669bbfa5b3c7e161a8a724a" id="r_aa1b6b124b669bbfa5b3c7e161a8a724a"><td class="memItemLeft"><a id="aa1b6b124b669bbfa5b3c7e161a8a724a" name="aa1b6b124b669bbfa5b3c7e161a8a724a"></a>
+virtual void&#160;</td><td class="memItemRight"><b>setRecoverySnapshot</b> (RecoverySnapshotPtr snapshot)</td></tr>
+<tr class="memdesc:aa1b6b124b669bbfa5b3c7e161a8a724a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Attach the current independent recovery capture; <a class="el" href="classFEDD_1_1FSI.html">FSI</a> also attaches its components. <br /></td></tr>
+<tr class="memitem:abb001a55863d6de89bb5e94b88b220aa" id="r_abb001a55863d6de89bb5e94b88b220aa"><td class="memItemLeft"><a id="abb001a55863d6de89bb5e94b88b220aa" name="abb001a55863d6de89bb5e94b88b220aa"></a>
+RecoverySnapshotPtr&#160;</td><td class="memItemRight"><b>getRecoverySnapshot</b> () const</td></tr>
+<tr class="memitem:a519ffec6ce9cfd7b71cf6e142ddca85e" id="r_a519ffec6ce9cfd7b71cf6e142ddca85e"><td class="memItemLeft"><a id="a519ffec6ce9cfd7b71cf6e142ddca85e" name="a519ffec6ce9cfd7b71cf6e142ddca85e"></a>
+virtual void&#160;</td><td class="memItemRight"><b>captureAdditionalRecoveryState</b> (double time)</td></tr>
+<tr class="memdesc:a519ffec6ce9cfd7b71cf6e142ddca85e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Capture model-specific state without exporting or modifying it. <br /></td></tr>
+<tr class="memitem:a45f7b426ddeb399f5ccc5b80e7b5e1e4" id="r_a45f7b426ddeb399f5ccc5b80e7b5e1e4"><td class="memItemLeft"><a id="a45f7b426ddeb399f5ccc5b80e7b5e1e4" name="a45f7b426ddeb399f5ccc5b80e7b5e1e4"></a>
+void&#160;</td><td class="memItemRight"><b>captureRecoveryMetadata</b> ()</td></tr>
+<tr class="memdesc:a45f7b426ddeb399f5ccc5b80e7b5e1e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add this problem's compatibility manifest to the attached recovery capture. <br /></td></tr>
 <tr class="memitem:a87cfbc850d4c35465f89c5f5353ccaec" id="r_a87cfbc850d4c35465f89c5f5353ccaec"><td class="memItemLeft"><a id="a87cfbc850d4c35465f89c5f5353ccaec" name="a87cfbc850d4c35465f89c5f5353ccaec"></a>
 void&#160;</td><td class="memItemRight"><b>addParemeterRhs</b> (double para)</td></tr>
 <tr class="memitem:a81e50f6131a46d47c6194693518ef554" id="r_a81e50f6131a46d47c6194693518ef554"><td class="memItemLeft"><a id="a81e50f6131a46d47c6194693518ef554" name="a81e50f6131a46d47c6194693518ef554"></a>
@@ -318,10 +348,25 @@ std::vector&lt; RhsFunc_Type &gt;&#160;</td><td class="memItemRight"><b>rhsFuncV
 <tr class="memitem:a81b83397e6eb6c5b03855597785d6890" id="r_a81b83397e6eb6c5b03855597785d6890"><td class="memItemLeft"><a id="a81b83397e6eb6c5b03855597785d6890" name="a81b83397e6eb6c5b03855597785d6890"></a>
 vec_dbl_Type&#160;</td><td class="memItemRight"><b>parasSourceFunc_</b></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
+Protected Member Functions</h2></td></tr>
+<tr class="memitem:af7292b74445ef574132d6bff7fe13278" id="r_af7292b74445ef574132d6bff7fe13278"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af7292b74445ef574132d6bff7fe13278">loadSolutionFields</a> (const std::string &amp;directory, double sourceTime)</td></tr>
+<tr class="memdesc:af7292b74445ef574132d6bff7fe13278"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stage and load primary fields after the caller has validated their compatibility.  <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
+<tr class="memitem:a52070a3c1fd7a58e2ba897f4da16db81" id="r_a52070a3c1fd7a58e2ba897f4da16db81"><td class="memItemLeft"><a id="a52070a3c1fd7a58e2ba897f4da16db81" name="a52070a3c1fd7a58e2ba897f4da16db81"></a>
+Teuchos::ParameterList&#160;</td><td class="memItemRight"><b>checkpointSchema_</b></td></tr>
+<tr class="memitem:a9e2ebf4cf08c913582aaa976dc762728" id="r_a9e2ebf4cf08c913582aaa976dc762728"><td class="memItemLeft"><a id="a9e2ebf4cf08c913582aaa976dc762728" name="a9e2ebf4cf08c913582aaa976dc762728"></a>
+bool&#160;</td><td class="memItemRight"><b>checkpointSchemaPrepared_</b> = false</td></tr>
+<tr class="memitem:adb85e42855a65b263ecd921433605386" id="r_adb85e42855a65b263ecd921433605386"><td class="memItemLeft"><a id="adb85e42855a65b263ecd921433605386" name="adb85e42855a65b263ecd921433605386"></a>
+bool&#160;</td><td class="memItemRight"><b>checkpointValidated_</b> = false</td></tr>
+<tr class="memitem:afca305d8695fb94f3c5eddb3b7d39ce7" id="r_afca305d8695fb94f3c5eddb3b7d39ce7"><td class="memItemLeft"><a id="afca305d8695fb94f3c5eddb3b7d39ce7" name="afca305d8695fb94f3c5eddb3b7d39ce7"></a>
+double&#160;</td><td class="memItemRight"><b>checkpointValidatedTime_</b> = 0.</td></tr>
 <tr class="memitem:ac3f0317fbaa4a242274dbd96a96a9300" id="r_ac3f0317fbaa4a242274dbd96a96a9300"><td class="memItemLeft"><a id="ac3f0317fbaa4a242274dbd96a96a9300" name="ac3f0317fbaa4a242274dbd96a96a9300"></a>
 ParameterListPtr_Type&#160;</td><td class="memItemRight"><b>parameterList_</b></td></tr>
+<tr class="memitem:a3d6c72ddfbcbb6ab31aeaa76c0536b39" id="r_a3d6c72ddfbcbb6ab31aeaa76c0536b39"><td class="memItemLeft"><a id="a3d6c72ddfbcbb6ab31aeaa76c0536b39" name="a3d6c72ddfbcbb6ab31aeaa76c0536b39"></a>
+RecoverySnapshotPtr&#160;</td><td class="memItemRight"><b>recoverySnapshot_</b></td></tr>
 <tr class="memitem:a49bff89894e2a044a57045726fa5ceb6" id="r_a49bff89894e2a044a57045726fa5ceb6"><td class="memItemLeft"><a id="a49bff89894e2a044a57045726fa5ceb6" name="a49bff89894e2a044a57045726fa5ceb6"></a>
 DomainConstPtr_vec_Type&#160;</td><td class="memItemRight"><b>domainPtr_vec_</b></td></tr>
 <tr class="memitem:a17a7b63d54e66a4b2e81815069126a45" id="r_a17a7b63d54e66a4b2e81815069126a45"><td class="memItemLeft"><a id="a17a7b63d54e66a4b2e81815069126a45" name="a17a7b63d54e66a4b2e81815069126a45"></a>
@@ -437,7 +482,38 @@ template&lt;class SC = default_sc, class LO = default_lo, class GO = default_go,
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="classFEDD_1_1DiffusionReaction.html#a176cb9440a79cc39c9d6a2b561a732b5">FEDD::DiffusionReaction&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1FSI.html#a9dafbf6d00ccb60f60399daf47236f08">FEDD::FSI&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1FSI.html#a9dafbf6d00ccb60f60399daf47236f08">FEDD::FSI&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NavierStokes.html#a0fce4c4a70d3fb5833f3f3100346718c">FEDD::NavierStokes&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NavierStokes.html#a0fce4c4a70d3fb5833f3f3100346718c">FEDD::NavierStokes&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NavierStokesAssFE.html#a6fb89c6d63465ce978cd6f98c319a4b4">FEDD::NavierStokesAssFE&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinearProblem.html#a2a4cfd75654ab793f979d952c2d927ac">FEDD::NonLinearProblem&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinearProblem.html#a2a4cfd75654ab793f979d952c2d927ac">FEDD::NonLinearProblem&lt; default_sc, default_lo, default_go, default_no &gt;</a>, <a class="el" href="classFEDD_1_1NonLinearProblem.html#a2a4cfd75654ab793f979d952c2d927ac">FEDD::NonLinearProblem&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinElasAssFE.html#a202c764e740b1b63587ad8564239bf7e">FEDD::NonLinElasAssFE&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinElasticity.html#a6e8f9ce7b83d728695220a66142ac563">FEDD::NonLinElasticity&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinElasticity.html#a6e8f9ce7b83d728695220a66142ac563">FEDD::NonLinElasticity&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinLaplace.html#aa793a15db7db580a9c567e649f2b6f8c">FEDD::NonLinLaplace&lt; SC, LO, GO, NO &gt;</a>, and <a class="el" href="classFEDD_1_1NonLinTPM.html#a3a0005fb802050f2df841f13becccc9c">FEDD::NonLinTPM&lt; SC, LO, GO, NO &gt;</a>.</p>
+<p>Implemented in <a class="el" href="classFEDD_1_1DiffusionReaction.html#a176cb9440a79cc39c9d6a2b561a732b5">FEDD::DiffusionReaction&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1FSI.html#a9dafbf6d00ccb60f60399daf47236f08">FEDD::FSI&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1FSI.html#a9dafbf6d00ccb60f60399daf47236f08">FEDD::FSI&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NavierStokes.html#a0fce4c4a70d3fb5833f3f3100346718c">FEDD::NavierStokes&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NavierStokes.html#a0fce4c4a70d3fb5833f3f3100346718c">FEDD::NavierStokes&lt; default_sc, default_lo, default_go, default_no &gt;</a>, <a class="el" href="classFEDD_1_1NavierStokes.html#a0fce4c4a70d3fb5833f3f3100346718c">FEDD::NavierStokes&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NavierStokesAssFE.html#a6fb89c6d63465ce978cd6f98c319a4b4">FEDD::NavierStokesAssFE&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinearProblem.html#a2a4cfd75654ab793f979d952c2d927ac">FEDD::NonLinearProblem&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinearProblem.html#a2a4cfd75654ab793f979d952c2d927ac">FEDD::NonLinearProblem&lt; default_sc, default_lo, default_go, default_no &gt;</a>, <a class="el" href="classFEDD_1_1NonLinearProblem.html#a2a4cfd75654ab793f979d952c2d927ac">FEDD::NonLinearProblem&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinElasAssFE.html#a202c764e740b1b63587ad8564239bf7e">FEDD::NonLinElasAssFE&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinElasticity.html#a6e8f9ce7b83d728695220a66142ac563">FEDD::NonLinElasticity&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinElasticity.html#a6e8f9ce7b83d728695220a66142ac563">FEDD::NonLinElasticity&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinLaplace.html#aa793a15db7db580a9c567e649f2b6f8c">FEDD::NonLinLaplace&lt; SC, LO, GO, NO &gt;</a>, and <a class="el" href="classFEDD_1_1NonLinTPM.html#a3a0005fb802050f2df841f13becccc9c">FEDD::NonLinTPM&lt; SC, LO, GO, NO &gt;</a>.</p>
+
+</div>
+</div>
+<a id="a1e3e6b1be1b2115ba5aa36d0da0baf50" name="a1e3e6b1be1b2115ba5aa36d0da0baf50"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1e3e6b1be1b2115ba5aa36d0da0baf50">&#9670;&#160;</a></span>exportValuesOfInterest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class SC = default_sc, class LO = default_lo, class GO = default_go, class NO = default_no&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void <a class="el" href="classFEDD_1_1Problem.html">FEDD::Problem</a>&lt; SC, LO, GO, NO &gt;::exportValuesOfInterest </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>time</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Write additional problem-specific state at a checkpoint. Nothing by default. </p>
+
+<p>Reimplemented in <a class="el" href="classFEDD_1_1FSI.html#ad35a106fae34c83bf74c8e9cc18af06c">FEDD::FSI&lt; SC, LO, GO, NO &gt;</a>, and <a class="el" href="classFEDD_1_1FSI.html#ad35a106fae34c83bf74c8e9cc18af06c">FEDD::FSI&lt; SC, LO, GO, NO &gt;</a>.</p>
 
 </div>
 </div>
@@ -473,13 +549,15 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classFEDD_1_1Problem_a17a5d14f9282d9cee69b4e2fef021ad2_icgraph.png" border="0" usemap="#aclassFEDD_1_1Problem_a17a5d14f9282d9cee69b4e2fef021ad2_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassFEDD_1_1Problem_a17a5d14f9282d9cee69b4e2fef021ad2_icgraph" id="aclassFEDD_1_1Problem_a17a5d14f9282d9cee69b4e2fef021ad2_icgraph">
-<area shape="rect" title=" " alt="" coords="370,39,558,79"/>
-<area shape="rect" href="classFEDD_1_1LinearSolver.html#a6b1be3b3f5eee893ef83e11d5b935e78" title="Solve linear/linearized problem monolithicly." alt="" coords="188,39,322,79"/>
-<area shape="poly" title=" " alt="" coords="355,62,322,62,322,56,355,56"/>
-<area shape="rect" href="classFEDD_1_1LinearSolver.html#adb86ac28d97d3db35faae29751a9e662" title="Call to solve a linear/linearized problem with right&#45;hand side rhs. Depending on &#39;type&#39; solveMonolith..." alt="" coords="5,5,140,46"/>
-<area shape="poly" title=" " alt="" coords="172,47,139,41,140,35,173,41"/>
-<area shape="rect" href="classFEDD_1_1LinearSolver.html#ae07f03b75143261839ad2ed8d040dba8" title="Call to solve a linear/linearized problem with right&#45;hand side rhs. Depending on &#39;type&#39; solveMonolith..." alt="" coords="5,71,140,111"/>
-<area shape="poly" title=" " alt="" coords="173,76,140,82,139,77,172,71"/>
+<area shape="rect" title=" " alt="" coords="615,54,804,94"/>
+<area shape="rect" href="classFEDD_1_1LinearSolver.html#a6b1be3b3f5eee893ef83e11d5b935e78" title="Solve linear/linearized problem monolithicly." alt="" coords="433,54,567,94"/>
+<area shape="poly" title=" " alt="" coords="600,77,567,77,567,71,600,71"/>
+<area shape="rect" href="classFEDD_1_1LinearSolver.html#adb86ac28d97d3db35faae29751a9e662" title="Call to solve a linear/linearized problem with right&#45;hand side rhs. Depending on &#39;type&#39; solveMonolith..." alt="" coords="251,20,385,61"/>
+<area shape="poly" title=" " alt="" coords="417,62,385,56,386,50,418,56"/>
+<area shape="rect" href="classFEDD_1_1LinearSolver.html#ae07f03b75143261839ad2ed8d040dba8" title="Call to solve a linear/linearized problem with right&#45;hand side rhs. Depending on &#39;type&#39; solveMonolith..." alt="" coords="251,86,385,126"/>
+<area shape="poly" title=" " alt="" coords="418,91,386,97,385,92,417,86"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#af7292b74445ef574132d6bff7fe13278" title=" " alt="" coords="5,5,203,76"/>
+<area shape="poly" title=" " alt="" coords="235,43,203,43,203,38,235,38"/>
 </map>
 </div>
 
@@ -548,7 +626,391 @@ template&lt;class SC = default_sc, class LO = default_lo, class GO = default_go,
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="classFEDD_1_1Elasticity.html#a47f5a9f375fa71e933cbf4d7ce673c9a">FEDD::Elasticity&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1FSI.html#a81b173206825b6c90ee39581f5599de4">FEDD::FSI&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1FSI.html#a81b173206825b6c90ee39581f5599de4">FEDD::FSI&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NavierStokes.html#a89d5fb90a5c4908d7cd2b59f1cb224e8">FEDD::NavierStokes&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NavierStokes.html#a89d5fb90a5c4908d7cd2b59f1cb224e8">FEDD::NavierStokes&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NavierStokesAssFE.html#a10b1c01f0b20c4082239ad4d8090f056">FEDD::NavierStokesAssFE&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinearProblem.html#a86f2234df0762544aa553c101e726716">FEDD::NonLinearProblem&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinearProblem.html#a86f2234df0762544aa553c101e726716">FEDD::NonLinearProblem&lt; default_sc, default_lo, default_go, default_no &gt;</a>, <a class="el" href="classFEDD_1_1NonLinearProblem.html#a86f2234df0762544aa553c101e726716">FEDD::NonLinearProblem&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinElasAssFE.html#a879befcfb269ad30d640d9a5c64fcecb">FEDD::NonLinElasAssFE&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinElasticity.html#a0b9f12000f4f30992ae8b45b04d0c1c5">FEDD::NonLinElasticity&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinElasticity.html#a0b9f12000f4f30992ae8b45b04d0c1c5">FEDD::NonLinElasticity&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinLaplace.html#ace20e01bab06955315387510fc511f93">FEDD::NonLinLaplace&lt; SC, LO, GO, NO &gt;</a>, and <a class="el" href="classFEDD_1_1NonLinTPM.html#acaf8ebf68f5563b36db6264651954239">FEDD::NonLinTPM&lt; SC, LO, GO, NO &gt;</a>.</p>
+<p>Implemented in <a class="el" href="classFEDD_1_1Elasticity.html#a47f5a9f375fa71e933cbf4d7ce673c9a">FEDD::Elasticity&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1FSI.html#a81b173206825b6c90ee39581f5599de4">FEDD::FSI&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1FSI.html#a81b173206825b6c90ee39581f5599de4">FEDD::FSI&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NavierStokes.html#a89d5fb90a5c4908d7cd2b59f1cb224e8">FEDD::NavierStokes&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NavierStokes.html#a89d5fb90a5c4908d7cd2b59f1cb224e8">FEDD::NavierStokes&lt; default_sc, default_lo, default_go, default_no &gt;</a>, <a class="el" href="classFEDD_1_1NavierStokes.html#a89d5fb90a5c4908d7cd2b59f1cb224e8">FEDD::NavierStokes&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NavierStokesAssFE.html#a10b1c01f0b20c4082239ad4d8090f056">FEDD::NavierStokesAssFE&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinearProblem.html#a86f2234df0762544aa553c101e726716">FEDD::NonLinearProblem&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinearProblem.html#a86f2234df0762544aa553c101e726716">FEDD::NonLinearProblem&lt; default_sc, default_lo, default_go, default_no &gt;</a>, <a class="el" href="classFEDD_1_1NonLinearProblem.html#a86f2234df0762544aa553c101e726716">FEDD::NonLinearProblem&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinElasAssFE.html#a879befcfb269ad30d640d9a5c64fcecb">FEDD::NonLinElasAssFE&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinElasticity.html#a0b9f12000f4f30992ae8b45b04d0c1c5">FEDD::NonLinElasticity&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinElasticity.html#a0b9f12000f4f30992ae8b45b04d0c1c5">FEDD::NonLinElasticity&lt; SC, LO, GO, NO &gt;</a>, <a class="el" href="classFEDD_1_1NonLinLaplace.html#ace20e01bab06955315387510fc511f93">FEDD::NonLinLaplace&lt; SC, LO, GO, NO &gt;</a>, and <a class="el" href="classFEDD_1_1NonLinTPM.html#acaf8ebf68f5563b36db6264651954239">FEDD::NonLinTPM&lt; SC, LO, GO, NO &gt;</a>.</p>
+
+</div>
+</div>
+<a id="a3209162c053b177a77de5a31426c6836" name="a3209162c053b177a77de5a31426c6836"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3209162c053b177a77de5a31426c6836">&#9670;&#160;</a></span>initializeSolutionFromCheckpoint()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class SC, class LO, class GO, class NO&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classFEDD_1_1Problem.html">FEDD::Problem</a>&lt; SC, LO, GO, NO &gt;::initializeSolutionFromCheckpoint </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>sourceTime</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Load Navier–Stokes velocity and pressure as a new initial condition. Validates mesh/discretization metadata and stages all fields before changing solution blocks. Reads "Initial solution directory" at sourceTime; does not restore history, alter the simulation clock, assemble, or solve a timestep. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sourceTime</td><td>Time key in the source checkpoint, independent of the new dt. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section pre"><dt>Precondition</dt><dd><a class="el" href="#a2539bc1576c6627a055905217a5ff16e" title="Allocate solution, RHS and source vectors without reading checkpoint files.">initializeVectors()</a> has allocated solution blocks; call before assembly. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Collective operation. Requires standalone multistep Navier–Stokes. </dd></dl>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1Problem_a3209162c053b177a77de5a31426c6836_cgraph.png" border="0" usemap="#aclassFEDD_1_1Problem_a3209162c053b177a77de5a31426c6836_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1Problem_a3209162c053b177a77de5a31426c6836_cgraph" id="aclassFEDD_1_1Problem_a3209162c053b177a77de5a31426c6836_cgraph">
+<area shape="rect" title="Load Navier–Stokes velocity and pressure as a new initial condition. Validates mesh/discretization me..." alt="" coords="5,75,169,115"/>
+<area shape="poly" title=" " alt="" coords="42,75,39,65,47,56,63,50,87,48,113,50,128,57,126,62,112,56,87,53,64,55,50,60,45,66,47,73"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#af7292b74445ef574132d6bff7fe13278" title="Stage and load primary fields after the caller has validated their compatibility." alt="" coords="235,29,422,70"/>
+<area shape="poly" title=" " alt="" coords="169,77,219,67,220,73,170,82"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#abf1b53a3bde6ec041d2b6c5334da703b" title="Cache the reference mesh/discretization and validate restart data. Collects field descriptions; core ..." alt="" coords="217,119,440,159"/>
+<area shape="poly" title=" " alt="" coords="170,107,202,113,201,118,169,113"/>
+<area shape="poly" title=" " alt="" coords="283,29,281,19,288,10,304,5,328,3,354,5,370,11,368,16,353,10,328,8,305,10,291,15,286,21,288,28"/>
+<area shape="rect" href="classFEDD_1_1HDF5Import.html#a4fec1a47b2a94f70e46b45fcc17a9e6e" title="Reading a variable &#39;varName&#39; from the inputFile with inputFilename of file type HDF5." alt="" coords="488,37,739,62"/>
+<area shape="poly" title=" " alt="" coords="422,47,472,47,472,52,422,52"/>
+<area shape="poly" title=" " alt="" coords="283,119,281,109,288,100,304,94,328,92,354,94,370,101,368,106,353,100,328,97,305,99,291,104,286,110,288,117"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#a95105baee5a367b53492795aca220f85" title="Validate an explicitly selected checkpoint, once per time, before loading values." alt="" coords="512,119,715,159"/>
+<area shape="poly" title=" " alt="" coords="441,145,497,145,497,151,441,150"/>
+<area shape="poly" title=" " alt="" coords="512,133,456,133,456,127,512,128"/>
+<area shape="poly" title=" " alt="" coords="561,119,558,109,567,100,585,94,614,92,644,94,662,101,661,106,643,100,614,97,586,99,569,104,563,110,566,117"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1Problem_a3209162c053b177a77de5a31426c6836_icgraph.png" border="0" usemap="#aclassFEDD_1_1Problem_a3209162c053b177a77de5a31426c6836_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1Problem_a3209162c053b177a77de5a31426c6836_icgraph" id="aclassFEDD_1_1Problem_a3209162c053b177a77de5a31426c6836_icgraph">
+<area shape="rect" title="Load Navier–Stokes velocity and pressure as a new initial condition. Validates mesh/discretization me..." alt="" coords="5,29,169,70"/>
+<area shape="poly" title=" " alt="" coords="113,16,103,10,87,8,72,10,63,14,59,20,61,28,55,29,54,19,59,11,70,5,87,3,105,5,116,11"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a2539bc1576c6627a055905217a5ff16e" name="a2539bc1576c6627a055905217a5ff16e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2539bc1576c6627a055905217a5ff16e">&#9670;&#160;</a></span>initializeVectors()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class SC, class LO, class GO, class NO&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classFEDD_1_1Problem.html">FEDD::Problem</a>&lt; SC, LO, GO, NO &gt;::initializeVectors </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>nmbVectors</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1</span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Allocate solution, RHS and source vectors without reading checkpoint files. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1Problem_a2539bc1576c6627a055905217a5ff16e_cgraph.png" border="0" usemap="#aclassFEDD_1_1Problem_a2539bc1576c6627a055905217a5ff16e_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1Problem_a2539bc1576c6627a055905217a5ff16e_cgraph" id="aclassFEDD_1_1Problem_a2539bc1576c6627a055905217a5ff16e_cgraph">
+<area shape="rect" title="Allocate solution, RHS and source vectors without reading checkpoint files." alt="" coords="5,29,167,70"/>
+<area shape="poly" title=" " alt="" coords="55,29,53,19,58,11,69,5,86,3,104,5,114,11,112,16,102,10,86,8,71,10,62,14,59,20,60,28"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1Problem_a2539bc1576c6627a055905217a5ff16e_icgraph.png" border="0" usemap="#aclassFEDD_1_1Problem_a2539bc1576c6627a055905217a5ff16e_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1Problem_a2539bc1576c6627a055905217a5ff16e_icgraph" id="aclassFEDD_1_1Problem_a2539bc1576c6627a055905217a5ff16e_icgraph">
+<area shape="rect" title="Allocate solution, RHS and source vectors without reading checkpoint files." alt="" coords="5,29,167,70"/>
+<area shape="poly" title=" " alt="" coords="112,16,102,10,86,8,71,10,62,14,59,20,60,28,55,29,53,19,58,11,69,5,86,3,104,5,114,11"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="af7292b74445ef574132d6bff7fe13278" name="af7292b74445ef574132d6bff7fe13278"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af7292b74445ef574132d6bff7fe13278">&#9670;&#160;</a></span>loadSolutionFields()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class SC, class LO, class GO, class NO&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classFEDD_1_1Problem.html">FEDD::Problem</a>&lt; SC, LO, GO, NO &gt;::loadSolutionFields </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>directory</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>sourceTime</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Stage and load primary fields after the caller has validated their compatibility. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1Problem_af7292b74445ef574132d6bff7fe13278_cgraph.png" border="0" usemap="#aclassFEDD_1_1Problem_af7292b74445ef574132d6bff7fe13278_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1Problem_af7292b74445ef574132d6bff7fe13278_cgraph" id="aclassFEDD_1_1Problem_af7292b74445ef574132d6bff7fe13278_cgraph">
+<area shape="rect" title="Stage and load primary fields after the caller has validated their compatibility." alt="" coords="5,29,192,70"/>
+<area shape="poly" title=" " alt="" coords="49,29,46,19,54,10,72,5,99,3,127,5,144,11,142,16,126,10,98,8,73,10,57,15,51,21,54,28"/>
+<area shape="rect" href="classFEDD_1_1HDF5Import.html#a4fec1a47b2a94f70e46b45fcc17a9e6e" title="Reading a variable &#39;varName&#39; from the inputFile with inputFilename of file type HDF5." alt="" coords="240,37,491,62"/>
+<area shape="poly" title=" " alt="" coords="192,47,224,47,224,52,192,52"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1Problem_af7292b74445ef574132d6bff7fe13278_icgraph.png" border="0" usemap="#aclassFEDD_1_1Problem_af7292b74445ef574132d6bff7fe13278_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1Problem_af7292b74445ef574132d6bff7fe13278_icgraph" id="aclassFEDD_1_1Problem_af7292b74445ef574132d6bff7fe13278_icgraph">
+<area shape="rect" title="Stage and load primary fields after the caller has validated their compatibility." alt="" coords="256,75,442,115"/>
+<area shape="poly" title=" " alt="" coords="388,62,374,56,349,53,326,55,312,60,306,66,308,73,303,75,301,65,309,56,325,50,349,48,375,50,390,57"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#a3209162c053b177a77de5a31426c6836" title="Load Navier–Stokes velocity and pressure as a new initial condition. Validates mesh/discretization me..." alt="" coords="25,29,188,70"/>
+<area shape="poly" title=" " alt="" coords="240,77,188,68,189,62,241,72"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#ac3b2f9b636963a9a0b4d19d92116f859" title="Restore primary solution fields from a checkpoint." alt="" coords="5,119,208,159"/>
+<area shape="poly" title=" " alt="" coords="241,117,209,123,208,118,240,112"/>
+<area shape="poly" title=" " alt="" coords="146,16,131,10,106,8,83,10,69,15,64,21,66,28,61,29,59,19,66,10,82,5,107,3,133,5,148,11"/>
+<area shape="poly" title=" " alt="" coords="146,106,131,100,106,97,83,99,69,104,64,110,66,117,61,119,59,109,66,100,82,94,107,92,133,94,148,101"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="abf1b53a3bde6ec041d2b6c5334da703b" name="abf1b53a3bde6ec041d2b6c5334da703b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abf1b53a3bde6ec041d2b6c5334da703b">&#9670;&#160;</a></span>prepareCheckpointMetadata()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class SC, class LO, class GO, class NO&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classFEDD_1_1Problem.html">FEDD::Problem</a>&lt; SC, LO, GO, NO &gt;::prepareCheckpointMetadata </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>role</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Cache the reference mesh/discretization and validate restart data. Collects field descriptions; core checkpoint helpers construct the schema and compute mesh identity independently of the <a class="el" href="classFEDD_1_1Problem.html">Problem</a> class. Call collectively before the first restore or initial solution load, including <a class="el" href="classFEDD_1_1FSI.html">FSI</a> constructor reads. Initial solution mode requires the field schema but validates primary fields separately from restart history. A component role selects <a class="el" href="classFEDD_1_1FSI.html">FSI</a> fluid mass history or structure Newmark history. Cached mesh identity is retained when ALE subsequently moves the coordinates. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1Problem_abf1b53a3bde6ec041d2b6c5334da703b_cgraph.png" border="0" usemap="#aclassFEDD_1_1Problem_abf1b53a3bde6ec041d2b6c5334da703b_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1Problem_abf1b53a3bde6ec041d2b6c5334da703b_cgraph" id="aclassFEDD_1_1Problem_abf1b53a3bde6ec041d2b6c5334da703b_cgraph">
+<area shape="rect" title="Cache the reference mesh/discretization and validate restart data. Collects field descriptions; core ..." alt="" coords="5,29,229,70"/>
+<area shape="poly" title=" " alt="" coords="68,29,66,19,74,10,91,5,117,3,145,5,162,11,160,16,144,10,117,8,92,10,77,15,71,21,73,28"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#a95105baee5a367b53492795aca220f85" title="Validate an explicitly selected checkpoint, once per time, before loading values." alt="" coords="277,29,479,70"/>
+<area shape="poly" title=" " alt="" coords="229,56,261,56,261,61,229,61"/>
+<area shape="poly" title=" " alt="" coords="276,44,244,43,244,38,276,38"/>
+<area shape="poly" title=" " alt="" coords="329,29,327,19,335,10,352,5,378,3,406,5,423,11,421,16,405,10,378,8,353,10,338,15,332,21,334,28"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1Problem_abf1b53a3bde6ec041d2b6c5334da703b_icgraph.png" border="0" usemap="#aclassFEDD_1_1Problem_abf1b53a3bde6ec041d2b6c5334da703b_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1Problem_abf1b53a3bde6ec041d2b6c5334da703b_icgraph" id="aclassFEDD_1_1Problem_abf1b53a3bde6ec041d2b6c5334da703b_icgraph">
+<area shape="rect" title="Cache the reference mesh/discretization and validate restart data. Collects field descriptions; core ..." alt="" coords="512,119,735,159"/>
+<area shape="poly" title=" " alt="" coords="667,106,651,100,624,97,598,99,583,104,577,110,579,117,574,119,572,109,580,100,597,94,624,92,652,94,669,101"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#a3209162c053b177a77de5a31426c6836" title="Load Navier–Stokes velocity and pressure as a new initial condition. Validates mesh/discretization me..." alt="" coords="278,29,442,70"/>
+<area shape="poly" title=" " alt="" coords="549,116,463,86,426,73,427,68,465,80,551,110"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#a95105baee5a367b53492795aca220f85" title="Validate an explicitly selected checkpoint, once per time, before loading values." alt="" coords="259,119,461,159"/>
+<area shape="poly" title=" " alt="" coords="496,151,461,150,461,145,496,145"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#a389aeaefca5f99e0c4e522f37cfb5e61" title="Write the versioned manifest alongside an already requested checkpoint." alt="" coords="256,208,464,249"/>
+<area shape="poly" title=" " alt="" coords="548,167,423,210,422,205,546,162"/>
+<area shape="poly" title=" " alt="" coords="401,16,386,10,360,8,336,10,321,15,315,21,318,28,312,29,310,19,318,10,335,5,360,3,387,5,403,11"/>
+<area shape="poly" title=" " alt="" coords="477,127,512,127,512,133,477,133"/>
+<area shape="poly" title=" " alt="" coords="401,106,386,100,360,97,336,99,321,104,315,110,318,117,312,119,310,109,318,100,335,94,360,92,387,94,403,101"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#ac3b2f9b636963a9a0b4d19d92116f859" title="Restore primary solution fields from a checkpoint." alt="" coords="5,119,208,159"/>
+<area shape="poly" title=" " alt="" coords="243,142,208,142,208,136,243,136"/>
+<area shape="poly" title=" " alt="" coords="148,106,133,100,106,97,82,99,67,104,62,110,64,117,59,119,57,109,65,100,81,94,107,92,134,94,150,101"/>
+<area shape="poly" title=" " alt="" coords="401,195,386,189,360,187,336,189,321,193,315,199,318,207,312,208,310,198,318,189,335,183,360,181,387,184,403,190"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="ac3b2f9b636963a9a0b4d19d92116f859" name="ac3b2f9b636963a9a0b4d19d92116f859"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac3b2f9b636963a9a0b4d19d92116f859">&#9670;&#160;</a></span>restoreSolutionFromCheckpoint()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class SC, class LO, class GO, class NO&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classFEDD_1_1Problem.html">FEDD::Problem</a>&lt; SC, LO, GO, NO &gt;::restoreSolutionFromCheckpoint </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>restartTime</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Restore primary solution fields from a checkpoint. </p>
+<p>Reads each field from <span class="tt">Solution&lt;variable&gt;.h5</span> in the configured restart directory, using std::to_string(restartTime) as the checkpoint key and the allocated solution block's map for the distributed import. The ALE geometry field d_f is skipped; <a class="el" href="classFEDD_1_1FSI.html">FSI</a> restores it separately. Time integration history, the simulation clock and operators are not restored here.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">restartTime</td><td>Physical time used to identify the checkpoint. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section pre"><dt>Precondition</dt><dd><a class="el" href="#a2539bc1576c6627a055905217a5ff16e" title="Allocate solution, RHS and source vectors without reading checkpoint files.">initializeVectors()</a> has allocated all solution blocks and maps. </dd>
+<dd>
+Call before assembly or linking solution blocks to subproblems, since importing replaces the solution block pointers. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Call collectively on the problem communicator. The caller decides whether restart is enabled; this function always reads the files. </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::logic_error</td><td>If the solution vector has not been allocated. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section see"><dt>See also</dt><dd>initializeProblem() </dd></dl>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1Problem_ac3b2f9b636963a9a0b4d19d92116f859_cgraph.png" border="0" usemap="#aclassFEDD_1_1Problem_ac3b2f9b636963a9a0b4d19d92116f859_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1Problem_ac3b2f9b636963a9a0b4d19d92116f859_cgraph" id="aclassFEDD_1_1Problem_ac3b2f9b636963a9a0b4d19d92116f859_cgraph">
+<area shape="rect" title="Restore primary solution fields from a checkpoint." alt="" coords="5,75,208,115"/>
+<area shape="poly" title=" " alt="" coords="60,75,57,65,65,56,81,50,107,48,133,50,149,57,148,62,132,56,106,53,83,55,68,60,62,66,65,73"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#af7292b74445ef574132d6bff7fe13278" title="Stage and load primary fields after the caller has validated their compatibility." alt="" coords="264,29,450,70"/>
+<area shape="poly" title=" " alt="" coords="208,74,248,67,249,72,209,79"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#a95105baee5a367b53492795aca220f85" title="Validate an explicitly selected checkpoint, once per time, before loading values." alt="" coords="256,119,458,159"/>
+<area shape="poly" title=" " alt="" coords="209,110,241,116,240,121,208,115"/>
+<area shape="poly" title=" " alt="" coords="310,29,308,19,315,10,332,5,357,3,384,5,400,11,398,16,383,10,357,8,333,10,318,15,313,21,315,28"/>
+<area shape="rect" href="classFEDD_1_1HDF5Import.html#a4fec1a47b2a94f70e46b45fcc17a9e6e" title="Reading a variable &#39;varName&#39; from the inputFile with inputFilename of file type HDF5." alt="" coords="506,37,757,62"/>
+<area shape="poly" title=" " alt="" coords="450,47,490,47,490,52,450,52"/>
+<area shape="poly" title=" " alt="" coords="310,119,308,109,315,100,332,94,357,92,384,94,400,101,398,106,383,100,357,97,333,99,318,104,313,110,315,117"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#abf1b53a3bde6ec041d2b6c5334da703b" title="Cache the reference mesh/discretization and validate restart data. Collects field descriptions; core ..." alt="" coords="520,119,743,159"/>
+<area shape="poly" title=" " alt="" coords="458,145,504,145,504,151,458,150"/>
+<area shape="poly" title=" " alt="" coords="519,133,473,133,473,127,519,127"/>
+<area shape="poly" title=" " alt="" coords="580,119,578,109,586,100,604,94,632,92,661,94,679,101,677,106,660,100,632,97,605,99,589,104,583,110,586,117"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1Problem_ac3b2f9b636963a9a0b4d19d92116f859_icgraph.png" border="0" usemap="#aclassFEDD_1_1Problem_ac3b2f9b636963a9a0b4d19d92116f859_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1Problem_ac3b2f9b636963a9a0b4d19d92116f859_icgraph" id="aclassFEDD_1_1Problem_ac3b2f9b636963a9a0b4d19d92116f859_icgraph">
+<area shape="rect" title="Restore primary solution fields from a checkpoint." alt="" coords="5,29,208,70"/>
+<area shape="poly" title=" " alt="" coords="139,16,127,10,106,8,87,10,76,15,71,20,73,28,68,29,66,19,72,10,86,5,107,3,129,5,142,11"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a95105baee5a367b53492795aca220f85" name="a95105baee5a367b53492795aca220f85"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a95105baee5a367b53492795aca220f85">&#9670;&#160;</a></span>validateRestartCheckpoint()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class SC, class LO, class GO, class NO&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classFEDD_1_1Problem.html">FEDD::Problem</a>&lt; SC, LO, GO, NO &gt;::validateRestartCheckpoint </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>restartTime</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Validate an explicitly selected checkpoint, once per time, before loading values. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1Problem_a95105baee5a367b53492795aca220f85_cgraph.png" border="0" usemap="#aclassFEDD_1_1Problem_a95105baee5a367b53492795aca220f85_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1Problem_a95105baee5a367b53492795aca220f85_cgraph" id="aclassFEDD_1_1Problem_a95105baee5a367b53492795aca220f85_cgraph">
+<area shape="rect" title="Validate an explicitly selected checkpoint, once per time, before loading values." alt="" coords="5,29,208,70"/>
+<area shape="poly" title=" " alt="" coords="58,29,55,19,63,10,80,5,107,3,135,5,151,11,149,16,133,10,106,8,81,10,66,15,60,21,63,28"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#abf1b53a3bde6ec041d2b6c5334da703b" title="Cache the reference mesh/discretization and validate restart data. Collects field descriptions; core ..." alt="" coords="256,29,479,70"/>
+<area shape="poly" title=" " alt="" coords="208,56,240,56,240,61,208,61"/>
+<area shape="poly" title=" " alt="" coords="255,43,223,43,223,38,255,38"/>
+<area shape="poly" title=" " alt="" coords="319,29,316,19,324,10,341,5,367,3,395,5,412,11,410,16,394,10,367,8,342,10,327,15,321,21,324,28"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1Problem_a95105baee5a367b53492795aca220f85_icgraph.png" border="0" usemap="#aclassFEDD_1_1Problem_a95105baee5a367b53492795aca220f85_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1Problem_a95105baee5a367b53492795aca220f85_icgraph" id="aclassFEDD_1_1Problem_a95105baee5a367b53492795aca220f85_icgraph">
+<area shape="rect" title="Validate an explicitly selected checkpoint, once per time, before loading values." alt="" coords="533,73,735,114"/>
+<area shape="poly" title=" " alt="" coords="677,60,661,54,634,52,609,54,594,59,588,65,591,72,585,73,583,63,591,54,608,49,634,47,662,49,679,55"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#abf1b53a3bde6ec041d2b6c5334da703b" title="Cache the reference mesh/discretization and validate restart data. Collects field descriptions; core ..." alt="" coords="262,73,485,114"/>
+<area shape="poly" title=" " alt="" coords="518,105,486,105,486,100,518,100"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#ac3b2f9b636963a9a0b4d19d92116f859" title="Restore primary solution fields from a checkpoint." alt="" coords="272,163,474,203"/>
+<area shape="poly" title=" " alt="" coords="559,122,436,165,434,160,557,117"/>
+<area shape="poly" title=" " alt="" coords="501,82,533,82,533,88,501,87"/>
+<area shape="poly" title=" " alt="" coords="416,60,400,54,373,52,348,54,333,59,327,65,330,72,325,73,322,63,330,54,347,49,373,47,401,49,418,55"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#a3209162c053b177a77de5a31426c6836" title="Load Navier–Stokes velocity and pressure as a new initial condition. Validates mesh/discretization me..." alt="" coords="28,29,191,70"/>
+<area shape="poly" title=" " alt="" coords="246,75,191,66,192,61,247,70"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#a389aeaefca5f99e0c4e522f37cfb5e61" title="Write the versioned manifest alongside an already requested checkpoint." alt="" coords="5,119,214,159"/>
+<area shape="poly" title=" " alt="" coords="247,118,215,124,214,118,246,113"/>
+<area shape="poly" title=" " alt="" coords="153,16,137,10,109,8,84,10,69,15,63,21,65,28,60,29,58,19,66,10,83,5,110,3,138,5,155,11"/>
+<area shape="poly" title=" " alt="" coords="153,106,137,100,109,97,84,99,69,104,63,110,65,117,60,119,58,109,66,100,83,94,110,92,138,94,155,101"/>
+<area shape="poly" title=" " alt="" coords="416,150,400,144,373,141,348,143,333,148,327,154,330,161,325,163,322,153,330,144,347,138,373,136,401,138,418,145"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a389aeaefca5f99e0c4e522f37cfb5e61" name="a389aeaefca5f99e0c4e522f37cfb5e61"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a389aeaefca5f99e0c4e522f37cfb5e61">&#9670;&#160;</a></span>writeCheckpointMetadata()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class SC, class LO, class GO, class NO&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classFEDD_1_1Problem.html">FEDD::Problem</a>&lt; SC, LO, GO, NO &gt;::writeCheckpointMetadata </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>time</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Write the versioned manifest alongside an already requested checkpoint. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1Problem_a389aeaefca5f99e0c4e522f37cfb5e61_cgraph.png" border="0" usemap="#aclassFEDD_1_1Problem_a389aeaefca5f99e0c4e522f37cfb5e61_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1Problem_a389aeaefca5f99e0c4e522f37cfb5e61_cgraph" id="aclassFEDD_1_1Problem_a389aeaefca5f99e0c4e522f37cfb5e61_cgraph">
+<area shape="rect" title="Write the versioned manifest alongside an already requested checkpoint." alt="" coords="5,29,214,70"/>
+<area shape="poly" title=" " alt="" coords="60,29,58,19,66,10,83,5,110,3,138,5,155,11,153,16,137,10,109,8,84,10,69,15,63,21,65,28"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#abf1b53a3bde6ec041d2b6c5334da703b" title="Cache the reference mesh/discretization and validate restart data. Collects field descriptions; core ..." alt="" coords="262,29,485,70"/>
+<area shape="poly" title=" " alt="" coords="214,47,246,47,246,52,214,52"/>
+<area shape="poly" title=" " alt="" coords="325,29,322,19,330,10,347,5,373,3,401,5,418,11,416,16,400,10,373,8,348,10,333,15,327,21,330,28"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#a95105baee5a367b53492795aca220f85" title="Validate an explicitly selected checkpoint, once per time, before loading values." alt="" coords="533,29,735,70"/>
+<area shape="poly" title=" " alt="" coords="486,56,517,56,517,61,486,61"/>
+<area shape="poly" title=" " alt="" coords="533,44,501,43,501,38,533,38"/>
+<area shape="poly" title=" " alt="" coords="585,29,583,19,591,10,608,5,634,3,662,5,679,11,677,16,661,10,634,8,609,10,594,15,588,21,591,28"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1Problem_a389aeaefca5f99e0c4e522f37cfb5e61_icgraph.png" border="0" usemap="#aclassFEDD_1_1Problem_a389aeaefca5f99e0c4e522f37cfb5e61_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1Problem_a389aeaefca5f99e0c4e522f37cfb5e61_icgraph" id="aclassFEDD_1_1Problem_a389aeaefca5f99e0c4e522f37cfb5e61_icgraph">
+<area shape="rect" title="Write the versioned manifest alongside an already requested checkpoint." alt="" coords="5,29,214,70"/>
+<area shape="poly" title=" " alt="" coords="143,16,131,10,109,8,90,10,78,15,73,20,75,28,70,29,68,19,75,10,88,5,110,3,132,5,146,11"/>
+</map>
+</div>
 
 </div>
 </div>

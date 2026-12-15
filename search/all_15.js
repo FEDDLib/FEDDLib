@@ -1,7 +1,9 @@
 var searchData=
 [
-  ['write_0',['write',['../classFEDD_1_1HDF5Toolbox.html#aaf35dcf7ee0d1a18b9a35795de277eb2',1,'FEDD::HDF5Toolbox']]],
-  ['writemm_1',['writeMM',['../classFEDD_1_1Matrix.html#aa55f99367fe4a2fe17abee2a331fcfb5',1,'FEDD::Matrix']]],
-  ['writerefinementinfo_2',['writeRefinementInfo',['../classFEDD_1_1AdaptiveMeshRefinement.html#a7103d3aaea99021774a69bb80a6b0044',1,'FEDD::AdaptiveMeshRefinement']]],
-  ['writevariableshdf5_3',['writeVariablesHDF5',['../classFEDD_1_1HDF5Export.html#ab216301a0c8fb6e836b3ab283b6f68e8',1,'FEDD::HDF5Export']]]
+  ['validate_0',['validate',['../classFEDD_1_1checkpoint_1_1RecoveryCheckpointSnapshot.html#abe5d0a47d1bb0ec736713a1af7d52f4e',1,'FEDD::checkpoint::RecoveryCheckpointSnapshot::validate()'],['../CheckpointMetadata_8hpp.html#a0d2920b475995a2c9f28a1145b4b7a72',1,'FEDD::checkpoint::validate(const Teuchos::ParameterList &amp;schema, const ParameterListPtr_Type &amp;parameters, double time, const Teuchos::Comm&lt; int &gt; &amp;comm)']]],
+  ['validatedataset_1',['validateDataset',['../CheckpointMetadata_8hpp.html#ab10150bde2316c4f73df2b0b6e67a837',1,'FEDD::checkpoint']]],
+  ['validateinitialsolution_2',['validateInitialSolution',['../CheckpointMetadata_8hpp.html#a1842233b5a86f9b6dc1462ecd2f36392',1,'FEDD::checkpoint']]],
+  ['validaterestartcheckpoint_3',['validateRestartCheckpoint',['../classFEDD_1_1Problem.html#a95105baee5a367b53492795aca220f85',1,'FEDD::Problem']]],
+  ['validaterestartoutputdirectory_4',['validateRestartOutputDirectory',['../CheckpointMetadata_8hpp.html#a0e1bda5fc17dcd1b560eda91b0e9f591',1,'FEDD::checkpoint']]],
+  ['vartype_5',['VarType',['../classFEDD_1_1Helper.html#a9cb6017aaedca354e0402b8ff3b70844',1,'FEDD::Helper']]]
 ];

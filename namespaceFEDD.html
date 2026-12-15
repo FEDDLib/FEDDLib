@@ -165,6 +165,8 @@ Classes</h2></td></tr>
 <tr class="memitem:FindDataset_5Ft" id="r_FindDataset_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structFEDD_1_1FindDataset__t.html">FindDataset_t</a></td></tr>
 <tr class="memitem:FiniteElement" id="r_FiniteElement"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classFEDD_1_1FiniteElement.html">FiniteElement</a></td></tr>
 <tr class="memitem:FSI" id="r_FSI"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classFEDD_1_1FSI.html">FSI</a></td></tr>
+<tr class="memitem:FSIOutletState" id="r_FSIOutletState"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structFEDD_1_1FSIOutletState.html">FSIOutletState</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persistent pressure-boundary history at the start of an <a class="el" href="classFEDD_1_1FSI.html">FSI</a> timestep. The previous flow rate is the value retained by the last pressure evaluation, not the flow computed from the checkpoint's current velocity. Only Absorbing Paper captures an area at its steady/unsteady transition; the normal Absorbing model uses its initial area without a transition. Captured areas retain their original capture time across restarts. Zero areas are allowed only while the corresponding initialization/capture flag is false. The previous flow rate is required by all models when flow-rate averaging is enabled. Transition history is required only by the paper variant.  <a href="structFEDD_1_1FSIOutletState.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Geometry" id="r_Geometry"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classFEDD_1_1Geometry.html">Geometry</a></td></tr>
 <tr class="memitem:HDF5Export" id="r_HDF5Export"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classFEDD_1_1HDF5Export.html">HDF5Export</a></td></tr>
 <tr class="memitem:HDF5Import" id="r_HDF5Import"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classFEDD_1_1HDF5Import.html">HDF5Import</a></td></tr>
@@ -195,6 +197,8 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Navier-Stokes.  <a href="classFEDD_1_1NavierStokesAssFE.html#details">More...</a><br /></td></tr>
 <tr class="memitem:NonLinearProblem" id="r_NonLinearProblem"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classFEDD_1_1NonLinearProblem.html">NonLinearProblem</a></td></tr>
 <tr class="memitem:NonLinearSolver" id="r_NonLinearSolver"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classFEDD_1_1NonLinearSolver.html">NonLinearSolver</a></td></tr>
+<tr class="memitem:NonlinearSolveReport" id="r_NonlinearSolveReport"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structFEDD_1_1NonlinearSolveReport.html">NonlinearSolveReport</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Outcome of one nonlinear solve, independently of cancellation policy.  <a href="structFEDD_1_1NonlinearSolveReport.html#details">More...</a><br /></td></tr>
 <tr class="memitem:NonLinElasAssFE" id="r_NonLinElasAssFE"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classFEDD_1_1NonLinElasAssFE.html">NonLinElasAssFE</a></td></tr>
 <tr class="memitem:NonLinElasticity" id="r_NonLinElasticity"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classFEDD_1_1NonLinElasticity.html">NonLinElasticity</a></td></tr>
 <tr class="memitem:NonLinLaplace" id="r_NonLinLaplace"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classFEDD_1_1NonLinLaplace.html">NonLinLaplace</a></td></tr>
@@ -336,6 +340,14 @@ Functions</h2></td></tr>
 void&#160;</td><td class="memItemRight"><b>dummyFuncSol</b> (double *x, double *res)</td></tr>
 <tr class="memitem:ad575f69248172a8447e6814b01eec819" id="r_ad575f69248172a8447e6814b01eec819"><td class="memItemLeft"><a id="ad575f69248172a8447e6814b01eec819" name="ad575f69248172a8447e6814b01eec819"></a>
 void&#160;</td><td class="memItemRight"><b>rhsFunc</b> (double *x, double *res, double *parameters)</td></tr>
+<tr class="memitem:a657dbda5bef51d0bc09ddbe0ebf70e94" id="r_a657dbda5bef51d0bc09ddbe0ebf70e94"><td class="memItemLeft"><a id="a657dbda5bef51d0bc09ddbe0ebf70e94" name="a657dbda5bef51d0bc09ddbe0ebf70e94"></a>
+std::string&#160;</td><td class="memItemRight"><b>joinPath</b> (const std::string &amp;directory, const std::string &amp;file)</td></tr>
+<tr class="memitem:a0855877ae43cdc452c2028add287b1ba" id="r_a0855877ae43cdc452c2028add287b1ba"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a0855877ae43cdc452c2028add287b1ba">checkpointFile</a> (const ParameterListPtr_Type &amp;parameters, const std::string &amp;file)</td></tr>
+<tr class="memdesc:a0855877ae43cdc452c2028add287b1ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Path of the checkpoint file 'file' a run writes.  <br /></td></tr>
+<tr class="memitem:a9ecef777dbba459acb11dd447abadc6b" id="r_a9ecef777dbba459acb11dd447abadc6b"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a9ecef777dbba459acb11dd447abadc6b">restartFile</a> (const ParameterListPtr_Type &amp;parameters, const std::string &amp;file)</td></tr>
+<tr class="memdesc:a9ecef777dbba459acb11dd447abadc6b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Path of the checkpoint file 'file' a restart reads.  <br /></td></tr>
+<tr class="memitem:a0636181b08d7065b51bc54d158dbba4d" id="r_a0636181b08d7065b51bc54d158dbba4d"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a0636181b08d7065b51bc54d158dbba4d">initialSolutionFile</a> (const ParameterListPtr_Type &amp;parameters, const std::string &amp;file)</td></tr>
+<tr class="memdesc:a0636181b08d7065b51bc54d158dbba4d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Path of a field checkpoint used as the initial condition of a new simulation.  <br /></td></tr>
 <tr class="memitem:a3e0871da8a28ea618adc6dc0fe51e537" id="r_a3e0871da8a28ea618adc6dc0fe51e537"><td class="memItemLeft"><a id="a3e0871da8a28ea618adc6dc0fe51e537" name="a3e0871da8a28ea618adc6dc0fe51e537"></a>
 char&#160;</td><td class="memItemRight"><b>ch_cap</b> (char ch)</td></tr>
 <tr class="memitem:a51f9d76eb627d7e245eb4e24e8f3016f" id="r_a51f9d76eb627d7e245eb4e24e8f3016f"><td class="memItemLeft"><a id="a51f9d76eb627d7e245eb4e24e8f3016f" name="a51f9d76eb627d7e245eb4e24e8f3016f"></a>
@@ -458,6 +470,8 @@ template&lt;typename T&gt; </td></tr>
 <tr class="memitem:a5b8cfd7b0684282f3a30ff07ff537389" id="r_a5b8cfd7b0684282f3a30ff07ff537389"><td class="memTemplParams" colspan="2"><a id="a5b8cfd7b0684282f3a30ff07ff537389" name="a5b8cfd7b0684282f3a30ff07ff537389"></a>
 template&lt;typename T&gt; </td></tr>
 <tr class="memitem:a5b8cfd7b0684282f3a30ff07ff537389 template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><b>make_unique</b> (std::vector&lt; T &gt; &amp;in)</td></tr>
+<tr class="memitem:a89e216551b679db6b35faf89c382383a" id="r_a89e216551b679db6b35faf89c382383a"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a89e216551b679db6b35faf89c382383a">configuredLinearIterationLimit</a> (const Teuchos::ParameterList &amp;parameters)</td></tr>
+<tr class="memdesc:a89e216551b679db6b35faf89c382383a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the iteration limit of the selected Belos method, not another solver's limit.  <br /></td></tr>
 <tr class="memitem:ae8f5ffdb4b3d327391c626609d7b4ca0" id="r_ae8f5ffdb4b3d327391c626609d7b4ca0"><td class="memItemLeft"><a id="ae8f5ffdb4b3d327391c626609d7b4ca0" name="ae8f5ffdb4b3d327391c626609d7b4ca0"></a>
 void&#160;</td><td class="memItemRight"><b>ZeroDirichlet</b> (double *x, double *res, double t, double *parameters)</td></tr>
 <tr class="memitem:a00e3cae725505671a5319407353f4f16" id="r_a00e3cae725505671a5319407353f4f16"><td class="memItemLeft"><a id="a00e3cae725505671a5319407353f4f16" name="a00e3cae725505671a5319407353f4f16"></a>
@@ -550,6 +564,9 @@ double&#160;</td><td class="memItemRight"><b>OneFunction</b> (double *x, int *pa
 <dl class="section author"><dt>Author</dt><dd>Lea Saßmannshausen </dd></dl>
 <dl class="section version"><dt>Version</dt><dd>1.0 </dd></dl>
 <dl class="section copyright"><dt>Copyright</dt><dd>CH</dd></dl>
+<p>Paths of the HDF5 checkpoint files of time-dependent problems.</p>
+<p>With "Checkpointing" (sublist "Timestepping Parameter") a run writes, at every checkpoint time t, the files Solution&lt;variable&gt;, SolutionNewmark&lt;variable&gt;, ds_Velocity, ds_Acceleration, Rhs&lt;variable&gt; and Solutiond_f, whose variables are named by t. With "Restart" a run reads them back at the time "Time step".</p>
+<p>The files are written to "Checkpoint directory" and read from "Restart directory" (both in "Timestepping Parameter"; by default the run directory), so a restart can read the checkpoints of another run in place.</p>
 <p>Declaration of <a class="el" href="classFEDD_1_1Domain.html">Domain</a></p>
 <dl class="section author"><dt>Author</dt><dd>Christian Hochmuth </dd></dl>
 <dl class="section version"><dt>Version</dt><dd>1.0 </dd></dl>
@@ -918,7 +935,209 @@ double&#160;</td><td class="memItemRight"><b>OneFunction</b> (double *x, int *pa
 <dl class="section author"><dt>Author</dt><dd>Christian Hochmuth </dd></dl>
 <dl class="section version"><dt>Version</dt><dd>1.0 </dd></dl>
 <dl class="section copyright"><dt>Copyright</dt><dd>CH </dd></dl>
-</div></div><!-- contents -->
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a0855877ae43cdc452c2028add287b1ba" name="a0855877ae43cdc452c2028add287b1ba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0855877ae43cdc452c2028add287b1ba">&#9670;&#160;</a></span>checkpointFile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string FEDD::checkpointFile </td>
+          <td>(</td>
+          <td class="paramtype">const ParameterListPtr_Type &amp;</td>          <td class="paramname"><span class="paramname"><em>parameters</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>file</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Path of the checkpoint file 'file' a run writes. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespaceFEDD_a0855877ae43cdc452c2028add287b1ba_cgraph.png" border="0" usemap="#anamespaceFEDD_a0855877ae43cdc452c2028add287b1ba_cgraph" loading="lazy" alt=""/></div>
+<map name="anamespaceFEDD_a0855877ae43cdc452c2028add287b1ba_cgraph" id="anamespaceFEDD_a0855877ae43cdc452c2028add287b1ba_cgraph">
+<area shape="rect" title="Path of the checkpoint file &#39;file&#39; a run writes." alt="" coords="5,29,151,55"/>
+<area shape="poly" title=" " alt="" coords="53,30,48,21,51,11,61,5,78,3,96,5,105,12,102,16,94,10,78,8,63,10,55,14,53,20,58,28"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespaceFEDD_a0855877ae43cdc452c2028add287b1ba_icgraph.png" border="0" usemap="#anamespaceFEDD_a0855877ae43cdc452c2028add287b1ba_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespaceFEDD_a0855877ae43cdc452c2028add287b1ba_icgraph" id="anamespaceFEDD_a0855877ae43cdc452c2028add287b1ba_icgraph">
+<area shape="rect" title="Path of the checkpoint file &#39;file&#39; a run writes." alt="" coords="231,66,376,92"/>
+<area shape="poly" title=" " alt="" coords="340,54,327,47,303,45,281,47,269,52,267,57,273,64,268,67,262,58,266,48,280,42,303,40,329,42,342,49"/>
+<area shape="rect" href="classFEDD_1_1FSI.html#ad35a106fae34c83bf74c8e9cc18af06c" title="Write additional problem&#45;specific state at a checkpoint. Nothing by default." alt="" coords="5,29,183,70"/>
+<area shape="poly" title=" " alt="" coords="215,69,183,65,184,60,215,64"/>
+<area shape="rect" href="CheckpointMetadata_8hpp.html#adcc36d505666f3a37cfb3a042fb3b841" title="Write descriptive metadata; this is not an atomic checkpoint completion marker." alt="" coords="15,94,173,120"/>
+<area shape="poly" title=" " alt="" coords="216,93,174,99,173,94,215,88"/>
+<area shape="poly" title=" " alt="" coords="128,16,115,10,94,8,74,10,62,15,58,20,60,28,54,29,52,19,59,10,73,5,94,3,117,5,130,11"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a89e216551b679db6b35faf89c382383a" name="a89e216551b679db6b35faf89c382383a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a89e216551b679db6b35faf89c382383a">&#9670;&#160;</a></span>configuredLinearIterationLimit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int FEDD::configuredLinearIterationLimit </td>
+          <td>(</td>
+          <td class="paramtype">const Teuchos::ParameterList &amp;</td>          <td class="paramname"><span class="paramname"><em>parameters</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Read the iteration limit of the selected Belos method, not another solver's limit. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespaceFEDD_a89e216551b679db6b35faf89c382383a_cgraph.png" border="0" usemap="#anamespaceFEDD_a89e216551b679db6b35faf89c382383a_cgraph" loading="lazy" alt=""/></div>
+<map name="anamespaceFEDD_a89e216551b679db6b35faf89c382383a_cgraph" id="anamespaceFEDD_a89e216551b679db6b35faf89c382383a_cgraph">
+<area shape="rect" title="Read the iteration limit of the selected Belos method, not another solver&#39;s limit." alt="" coords="5,29,209,70"/>
+<area shape="poly" title=" " alt="" coords="68,29,66,19,73,10,86,5,107,3,129,5,142,11,140,16,128,10,107,8,88,10,76,15,72,20,74,28"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespaceFEDD_a89e216551b679db6b35faf89c382383a_icgraph.png" border="0" usemap="#anamespaceFEDD_a89e216551b679db6b35faf89c382383a_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespaceFEDD_a89e216551b679db6b35faf89c382383a_icgraph" id="anamespaceFEDD_a89e216551b679db6b35faf89c382383a_icgraph">
+<area shape="rect" title="Read the iteration limit of the selected Belos method, not another solver&#39;s limit." alt="" coords="5,29,209,70"/>
+<area shape="poly" title=" " alt="" coords="140,16,128,10,107,8,88,10,76,15,72,20,74,28,68,29,66,19,73,10,86,5,107,3,129,5,142,11"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a0636181b08d7065b51bc54d158dbba4d" name="a0636181b08d7065b51bc54d158dbba4d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0636181b08d7065b51bc54d158dbba4d">&#9670;&#160;</a></span>initialSolutionFile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string FEDD::initialSolutionFile </td>
+          <td>(</td>
+          <td class="paramtype">const ParameterListPtr_Type &amp;</td>          <td class="paramname"><span class="paramname"><em>parameters</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>file</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Path of a field checkpoint used as the initial condition of a new simulation. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespaceFEDD_a0636181b08d7065b51bc54d158dbba4d_cgraph.png" border="0" usemap="#anamespaceFEDD_a0636181b08d7065b51bc54d158dbba4d_cgraph" loading="lazy" alt=""/></div>
+<map name="anamespaceFEDD_a0636181b08d7065b51bc54d158dbba4d_cgraph" id="anamespaceFEDD_a0636181b08d7065b51bc54d158dbba4d_cgraph">
+<area shape="rect" title="Path of a field checkpoint used as the initial condition of a new simulation." alt="" coords="5,29,165,55"/>
+<area shape="poly" title=" " alt="" coords="58,30,53,21,56,11,67,5,85,3,104,5,115,12,112,16,103,10,85,8,68,10,60,15,58,20,62,28"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespaceFEDD_a0636181b08d7065b51bc54d158dbba4d_icgraph.png" border="0" usemap="#anamespaceFEDD_a0636181b08d7065b51bc54d158dbba4d_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespaceFEDD_a0636181b08d7065b51bc54d158dbba4d_icgraph" id="anamespaceFEDD_a0636181b08d7065b51bc54d158dbba4d_icgraph">
+<area shape="rect" title="Path of a field checkpoint used as the initial condition of a new simulation." alt="" coords="229,29,388,55"/>
+<area shape="poly" title=" " alt="" coords="346,17,333,10,308,8,286,10,273,15,271,20,277,27,273,31,265,21,270,11,284,5,308,3,335,5,348,12"/>
+<area shape="rect" href="CheckpointMetadata_8hpp.html#a1842233b5a86f9b6dc1462ecd2f36392" title="Validate primary Navier–Stokes fields for a new simulation at time zero. Requires versioned mesh/disc..." alt="" coords="5,22,181,62"/>
+<area shape="poly" title=" " alt="" coords="213,45,181,45,181,40,213,40"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a9ecef777dbba459acb11dd447abadc6b" name="a9ecef777dbba459acb11dd447abadc6b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9ecef777dbba459acb11dd447abadc6b">&#9670;&#160;</a></span>restartFile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string FEDD::restartFile </td>
+          <td>(</td>
+          <td class="paramtype">const ParameterListPtr_Type &amp;</td>          <td class="paramname"><span class="paramname"><em>parameters</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>file</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Path of the checkpoint file 'file' a restart reads. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespaceFEDD_a9ecef777dbba459acb11dd447abadc6b_cgraph.png" border="0" usemap="#anamespaceFEDD_a9ecef777dbba459acb11dd447abadc6b_cgraph" loading="lazy" alt=""/></div>
+<map name="anamespaceFEDD_a9ecef777dbba459acb11dd447abadc6b_cgraph" id="anamespaceFEDD_a9ecef777dbba459acb11dd447abadc6b_cgraph">
+<area shape="rect" title="Path of the checkpoint file &#39;file&#39; a restart reads." alt="" coords="5,29,125,55"/>
+<area shape="poly" title=" " alt="" coords="44,30,40,21,42,11,51,5,65,3,80,5,88,12,84,16,78,10,65,8,53,10,47,14,45,20,49,28"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespaceFEDD_a9ecef777dbba459acb11dd447abadc6b_icgraph.png" border="0" usemap="#anamespaceFEDD_a9ecef777dbba459acb11dd447abadc6b_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespaceFEDD_a9ecef777dbba459acb11dd447abadc6b_icgraph" id="anamespaceFEDD_a9ecef777dbba459acb11dd447abadc6b_icgraph">
+<area shape="rect" title="Path of the checkpoint file &#39;file&#39; a restart reads." alt="" coords="229,29,348,55"/>
+<area shape="poly" title=" " alt="" coords="322,17,311,10,288,8,268,10,257,15,254,20,260,27,256,30,249,21,253,11,266,5,288,3,312,5,325,12"/>
+<area shape="rect" href="CheckpointMetadata_8hpp.html#a0d2920b475995a2c9f28a1145b4b7a72" title="Validate a manifest and every required dataset before simulation values change. Missing manifests are..." alt="" coords="5,29,181,55"/>
+<area shape="poly" title=" " alt="" coords="213,45,181,45,181,40,213,40"/>
+</map>
+</div>
+
+</div>
+</div>
+</div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>

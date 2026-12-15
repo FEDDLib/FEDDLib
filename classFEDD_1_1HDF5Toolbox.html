@@ -141,10 +141,9 @@ typedef Teuchos::RCP&lt; const Map_Type &gt;&#160;</td><td class="memItemRight">
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a02c2eac56fc52afd9cf52bc22b16bab3" id="r_a02c2eac56fc52afd9cf52bc22b16bab3"><td class="memItemLeft"><a id="a02c2eac56fc52afd9cf52bc22b16bab3" name="a02c2eac56fc52afd9cf52bc22b16bab3"></a>
-&#160;</td><td class="memItemRight"><b>HDF5Toolbox</b> (CommConstPtr_Type Comm)</td></tr>
-<tr class="memitem:aaf35dcf7ee0d1a18b9a35795de277eb2" id="r_aaf35dcf7ee0d1a18b9a35795de277eb2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aaf35dcf7ee0d1a18b9a35795de277eb2">write</a> (const std::string &amp;GroupName, const MultiVectorConstPtr_Type X, bool writeTranspose=false)</td></tr>
-<tr class="memdesc:aaf35dcf7ee0d1a18b9a35795de277eb2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write/export a vector X to the HDF5 file under the group name GroupName.  <br /></td></tr>
+<tr class="memitem:a60aad99c692dbcaec2a4a1f3e5bf5be1" id="r_a60aad99c692dbcaec2a4a1f3e5bf5be1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a60aad99c692dbcaec2a4a1f3e5bf5be1">HDF5Toolbox</a> (CommConstPtr_Type Comm, Teuchos::RCP&lt; Teuchos::ParameterList &gt; parameters=Teuchos::null)</td></tr>
+<tr class="memitem:a0ba689bed3e42fcd786c91ebdd6f5f3d" id="r_a0ba689bed3e42fcd786c91ebdd6f5f3d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0ba689bed3e42fcd786c91ebdd6f5f3d">write</a> (const std::string &amp;GroupName, const MultiVectorConstPtr_Type X, bool writeTranspose=false, bool flushAfterWrite=true)</td></tr>
+<tr class="memdesc:a0ba689bed3e42fcd786c91ebdd6f5f3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write/export a vector X to the HDF5 file under the group name GroupName.  <br /></td></tr>
 <tr class="memitem:a8b1113ac9d058c6903d312347b1391b2" id="r_a8b1113ac9d058c6903d312347b1391b2"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a8b1113ac9d058c6903d312347b1391b2">isContained</a> (std::string Name, std::string GroupName=&quot;&quot;)</td></tr>
 <tr class="memdesc:a8b1113ac9d058c6903d312347b1391b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checking if the dataset Name is contained in the group GroupName.  <br /></td></tr>
 <tr class="memitem:a7c2d3641836037eab8f90328e0158f80" id="r_a7c2d3641836037eab8f90328e0158f80"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7c2d3641836037eab8f90328e0158f80">createGroup</a> (const std::string &amp;GroupName)</td></tr>
@@ -183,7 +182,37 @@ void&#160;</td><td class="memItemRight"><b>flush</b> ()</td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;class SC = default_sc, class LO = default_lo, class GO = default_go, class NO = default_no&gt;<br />
 class FEDD::HDF5Toolbox&lt; SC, LO, GO, NO &gt;</div><p>This class contains the features we use from EpteraExt::HDF5, but we transition it to Tpetra. </p>
-</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a60aad99c692dbcaec2a4a1f3e5bf5be1" name="a60aad99c692dbcaec2a4a1f3e5bf5be1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a60aad99c692dbcaec2a4a1f3e5bf5be1">&#9670;&#160;</a></span>HDF5Toolbox()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class SC, class LO, class GO, class NO&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classFEDD_1_1HDF5Toolbox.html">FEDD::HDF5Toolbox</a>&lt; SC, LO, GO, NO &gt;::HDF5Toolbox </td>
+          <td>(</td>
+          <td class="paramtype">CommConstPtr_Type</td>          <td class="paramname"><span class="paramname"><em>Comm</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Teuchos::RCP&lt; Teuchos::ParameterList &gt;</td>          <td class="paramname"><span class="paramname"><em>parameters</em></span><span class="paramdefsep"> = </span><span class="paramdefval">Teuchos::null</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">parameters</td><td>Optional checkpoint timing settings for writes, creation, flush and closure. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a57851a52ab23da3634dc983eb66c6201" name="a57851a52ab23da3634dc983eb66c6201"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a57851a52ab23da3634dc983eb66c6201">&#9670;&#160;</a></span>create()</h2>
 
@@ -239,7 +268,7 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classFEDD_1_1HDF5Toolbox_a7c2d3641836037eab8f90328e0158f80_icgraph.png" border="0" usemap="#aclassFEDD_1_1HDF5Toolbox_a7c2d3641836037eab8f90328e0158f80_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassFEDD_1_1HDF5Toolbox_a7c2d3641836037eab8f90328e0158f80_icgraph" id="aclassFEDD_1_1HDF5Toolbox_a7c2d3641836037eab8f90328e0158f80_icgraph">
 <area shape="rect" title="Create group GroupName." alt="" coords="200,29,346,70"/>
-<area shape="rect" href="classFEDD_1_1HDF5Toolbox.html#aaf35dcf7ee0d1a18b9a35795de277eb2" title="Write/export a vector X to the HDF5 file under the group name GroupName." alt="" coords="5,29,152,70"/>
+<area shape="rect" href="classFEDD_1_1HDF5Toolbox.html#a0ba689bed3e42fcd786c91ebdd6f5f3d" title="Write/export a vector X to the HDF5 file under the group name GroupName." alt="" coords="5,29,152,70"/>
 <area shape="poly" title=" " alt="" coords="184,52,152,52,152,47,184,47"/>
 <area shape="poly" title=" " alt="" coords="110,16,98,10,78,8,60,10,49,15,45,20,47,28,41,29,40,19,46,10,59,5,79,3,100,5,112,11"/>
 </map>
@@ -287,7 +316,7 @@ Here is the caller graph for this function:</div>
 <map name="aclassFEDD_1_1HDF5Toolbox_a8b1113ac9d058c6903d312347b1391b2_icgraph" id="aclassFEDD_1_1HDF5Toolbox_a8b1113ac9d058c6903d312347b1391b2_icgraph">
 <area shape="rect" title="Checking if the dataset Name is contained in the group GroupName." alt="" coords="200,29,346,70"/>
 <area shape="poly" title=" " alt="" coords="304,16,293,10,273,8,254,10,243,15,239,20,241,28,236,29,234,19,240,10,253,5,273,3,294,5,307,11"/>
-<area shape="rect" href="classFEDD_1_1HDF5Toolbox.html#aaf35dcf7ee0d1a18b9a35795de277eb2" title="Write/export a vector X to the HDF5 file under the group name GroupName." alt="" coords="5,29,152,70"/>
+<area shape="rect" href="classFEDD_1_1HDF5Toolbox.html#a0ba689bed3e42fcd786c91ebdd6f5f3d" title="Write/export a vector X to the HDF5 file under the group name GroupName." alt="" coords="5,29,152,70"/>
 <area shape="poly" title=" " alt="" coords="184,52,152,52,152,47,184,47"/>
 <area shape="poly" title=" " alt="" coords="110,16,98,10,78,8,60,10,49,15,45,20,47,28,41,29,40,19,46,10,59,5,79,3,100,5,112,11"/>
 </map>
@@ -331,7 +360,7 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="455,116,416,88,373,61,347,49,349,44,375,57,419,84,458,112"/>
 <area shape="rect" href="classFEDD_1_1HDF5Toolbox.html#a8b1113ac9d058c6903d312347b1391b2" title="Checking if the dataset Name is contained in the group GroupName." alt="" coords="214,95,360,135"/>
 <area shape="poly" title=" " alt="" coords="407,135,360,128,361,123,408,129"/>
-<area shape="rect" href="classFEDD_1_1HDF5Toolbox.html#aaf35dcf7ee0d1a18b9a35795de277eb2" title="Write/export a vector X to the HDF5 file under the group name GroupName." alt="" coords="5,124,152,165"/>
+<area shape="rect" href="classFEDD_1_1HDF5Toolbox.html#a0ba689bed3e42fcd786c91ebdd6f5f3d" title="Write/export a vector X to the HDF5 file under the group name GroupName." alt="" coords="5,124,152,165"/>
 <area shape="poly" title=" " alt="" coords="406,149,374,150,200,150,152,149,152,144,200,144,374,144,406,144"/>
 <area shape="rect" href="classFEDD_1_1HDF5Toolbox.html#a289fc0d7a14ac9219ec6e98070e67053" title="Open specified file with given access type." alt="" coords="200,210,374,236"/>
 <area shape="poly" title=" " alt="" coords="428,173,375,193,325,212,324,207,373,189,426,168"/>
@@ -378,8 +407,8 @@ Here is the call graph for this function:</div>
 
 </div>
 </div>
-<a id="aaf35dcf7ee0d1a18b9a35795de277eb2" name="aaf35dcf7ee0d1a18b9a35795de277eb2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aaf35dcf7ee0d1a18b9a35795de277eb2">&#9670;&#160;</a></span>write()</h2>
+<a id="a0ba689bed3e42fcd786c91ebdd6f5f3d" name="a0ba689bed3e42fcd786c91ebdd6f5f3d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0ba689bed3e42fcd786c91ebdd6f5f3d">&#9670;&#160;</a></span>write()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -399,7 +428,12 @@ template&lt;class SC, class LO, class GO, class NO&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>writeTranspose</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>writeTranspose</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>flushAfterWrite</em></span><span class="paramdefsep"> = </span><span class="paramdefval">true</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -412,11 +446,17 @@ template&lt;class SC, class LO, class GO, class NO&gt; </div>
   </table>
   </dd>
 </dl>
+<p>With General/Checkpoint timings enabled, separate counters measure redistribution, dataset creation, vector transfer, vector-property records and the final flush. File creation and explicit flush calls have their own counters. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">flushAfterWrite</td><td>Flush before returning; when false the caller must collectively flush the file before publishing checkpoint metadata. </td></tr>
+  </table>
+  </dd>
+</dl>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classFEDD_1_1HDF5Toolbox_aaf35dcf7ee0d1a18b9a35795de277eb2_cgraph.png" border="0" usemap="#aclassFEDD_1_1HDF5Toolbox_aaf35dcf7ee0d1a18b9a35795de277eb2_cgraph" loading="lazy" alt=""/></div>
-<map name="aclassFEDD_1_1HDF5Toolbox_aaf35dcf7ee0d1a18b9a35795de277eb2_cgraph" id="aclassFEDD_1_1HDF5Toolbox_aaf35dcf7ee0d1a18b9a35795de277eb2_cgraph">
+<div class="center"><img src="classFEDD_1_1HDF5Toolbox_a0ba689bed3e42fcd786c91ebdd6f5f3d_cgraph.png" border="0" usemap="#aclassFEDD_1_1HDF5Toolbox_a0ba689bed3e42fcd786c91ebdd6f5f3d_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1HDF5Toolbox_a0ba689bed3e42fcd786c91ebdd6f5f3d_cgraph" id="aclassFEDD_1_1HDF5Toolbox_a0ba689bed3e42fcd786c91ebdd6f5f3d_cgraph">
 <area shape="rect" title="Write/export a vector X to the HDF5 file under the group name GroupName." alt="" coords="5,95,152,135"/>
 <area shape="poly" title=" " alt="" coords="41,95,40,85,46,76,59,70,79,68,100,70,112,77,110,81,98,76,78,73,60,75,49,80,45,86,47,93"/>
 <area shape="rect" href="classFEDD_1_1HDF5Toolbox.html#a7c2d3641836037eab8f90328e0158f80" title="Create group GroupName." alt="" coords="200,5,346,46"/>
@@ -432,8 +472,8 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classFEDD_1_1HDF5Toolbox_aaf35dcf7ee0d1a18b9a35795de277eb2_icgraph.png" border="0" usemap="#aclassFEDD_1_1HDF5Toolbox_aaf35dcf7ee0d1a18b9a35795de277eb2_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassFEDD_1_1HDF5Toolbox_aaf35dcf7ee0d1a18b9a35795de277eb2_icgraph" id="aclassFEDD_1_1HDF5Toolbox_aaf35dcf7ee0d1a18b9a35795de277eb2_icgraph">
+<div class="center"><img src="classFEDD_1_1HDF5Toolbox_a0ba689bed3e42fcd786c91ebdd6f5f3d_icgraph.png" border="0" usemap="#aclassFEDD_1_1HDF5Toolbox_a0ba689bed3e42fcd786c91ebdd6f5f3d_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1HDF5Toolbox_a0ba689bed3e42fcd786c91ebdd6f5f3d_icgraph" id="aclassFEDD_1_1HDF5Toolbox_a0ba689bed3e42fcd786c91ebdd6f5f3d_icgraph">
 <area shape="rect" title="Write/export a vector X to the HDF5 file under the group name GroupName." alt="" coords="5,29,152,70"/>
 <area shape="poly" title=" " alt="" coords="102,16,93,10,78,8,65,10,57,14,54,20,55,28,50,29,49,20,53,11,63,5,79,3,95,5,105,12"/>
 </map>

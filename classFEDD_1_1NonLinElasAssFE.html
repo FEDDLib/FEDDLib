@@ -306,6 +306,10 @@ typedef Teuchos::RCP&lt; Thyra::PreconditionerBase&lt; default_sc &gt; &gt;&#160
 using&#160;</td><td class="memItemRight"><b>ThyraTypes</b></td></tr>
 <tr class="memitem:a92eb28ca815ba0ec1b0e867fa9c65112 pub_types_classFEDD_1_1Problem" id="r_a92eb28ca815ba0ec1b0e867fa9c65112"><td class="memItemLeft">
 using&#160;</td><td class="memItemRight"><b>ThyraLinOpPtr_Type</b></td></tr>
+<tr class="memitem:a03e5f5214eebe99515ea7220cfeb1aaf pub_types_classFEDD_1_1Problem" id="r_a03e5f5214eebe99515ea7220cfeb1aaf"><td class="memItemLeft">
+using&#160;</td><td class="memItemRight"><b>RecoverySnapshot</b></td></tr>
+<tr class="memitem:a609126f6123a0a280e40685527b679a1 pub_types_classFEDD_1_1Problem" id="r_a609126f6123a0a280e40685527b679a1"><td class="memItemLeft">
+using&#160;</td><td class="memItemRight"><b>RecoverySnapshotPtr</b></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-member-group" class="groupheader"><a id="member-group" name="member-group"></a>
 Constructor/Destructor</h2></td></tr>
@@ -431,6 +435,20 @@ void&#160;</td><td class="memItemRight"><b>setBoundariesSystem</b> () const</td>
 void&#160;</td><td class="memItemRight"><b>initializeProblem</b> (int nmbVectors=1)</td></tr>
 <tr class="memitem:a2539bc1576c6627a055905217a5ff16e pub_methods_classFEDD_1_1Problem" id="r_a2539bc1576c6627a055905217a5ff16e"><td class="memItemLeft">
 void&#160;</td><td class="memItemRight"><b>initializeVectors</b> (int nmbVectors=1)</td></tr>
+<tr class="memdesc:a2539bc1576c6627a055905217a5ff16e pub_methods_classFEDD_1_1Problem"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocate solution, RHS and source vectors without reading checkpoint files. <br /></td></tr>
+<tr class="memitem:ac3b2f9b636963a9a0b4d19d92116f859 pub_methods_classFEDD_1_1Problem" id="r_ac3b2f9b636963a9a0b4d19d92116f859"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classFEDD_1_1Problem.html#ac3b2f9b636963a9a0b4d19d92116f859">restoreSolutionFromCheckpoint</a> (double restartTime)</td></tr>
+<tr class="memdesc:ac3b2f9b636963a9a0b4d19d92116f859 pub_methods_classFEDD_1_1Problem"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restore primary solution fields from a checkpoint.  <br /></td></tr>
+<tr class="memitem:a3209162c053b177a77de5a31426c6836 pub_methods_classFEDD_1_1Problem" id="r_a3209162c053b177a77de5a31426c6836"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classFEDD_1_1Problem.html#a3209162c053b177a77de5a31426c6836">initializeSolutionFromCheckpoint</a> (double sourceTime)</td></tr>
+<tr class="memdesc:a3209162c053b177a77de5a31426c6836 pub_methods_classFEDD_1_1Problem"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load Navier–Stokes velocity and pressure as a new initial condition. Validates mesh/discretization metadata and stages all fields before changing solution blocks. Reads "Initial solution directory" at sourceTime; does not restore history, alter the simulation clock, assemble, or solve a timestep.  <br /></td></tr>
+<tr class="memitem:abf1b53a3bde6ec041d2b6c5334da703b pub_methods_classFEDD_1_1Problem" id="r_abf1b53a3bde6ec041d2b6c5334da703b"><td class="memItemLeft">
+void&#160;</td><td class="memItemRight"><b>prepareCheckpointMetadata</b> (const std::string &amp;role=&quot;&quot;)</td></tr>
+<tr class="memdesc:abf1b53a3bde6ec041d2b6c5334da703b pub_methods_classFEDD_1_1Problem"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cache the reference mesh/discretization and validate restart data. Collects field descriptions; core checkpoint helpers construct the schema and compute mesh identity independently of the <a class="el" href="classFEDD_1_1Problem.html">Problem</a> class. Call collectively before the first restore or initial solution load, including <a class="el" href="classFEDD_1_1FSI.html">FSI</a> constructor reads. Initial solution mode requires the field schema but validates primary fields separately from restart history. A component role selects <a class="el" href="classFEDD_1_1FSI.html">FSI</a> fluid mass history or structure Newmark history. Cached mesh identity is retained when ALE subsequently moves the coordinates. <br /></td></tr>
+<tr class="memitem:a95105baee5a367b53492795aca220f85 pub_methods_classFEDD_1_1Problem" id="r_a95105baee5a367b53492795aca220f85"><td class="memItemLeft">
+void&#160;</td><td class="memItemRight"><b>validateRestartCheckpoint</b> (double restartTime)</td></tr>
+<tr class="memdesc:a95105baee5a367b53492795aca220f85 pub_methods_classFEDD_1_1Problem"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validate an explicitly selected checkpoint, once per time, before loading values. <br /></td></tr>
+<tr class="memitem:a389aeaefca5f99e0c4e522f37cfb5e61 pub_methods_classFEDD_1_1Problem" id="r_a389aeaefca5f99e0c4e522f37cfb5e61"><td class="memItemLeft">
+void&#160;</td><td class="memItemRight"><b>writeCheckpointMetadata</b> (double time)</td></tr>
+<tr class="memdesc:a389aeaefca5f99e0c4e522f37cfb5e61 pub_methods_classFEDD_1_1Problem"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write the versioned manifest alongside an already requested checkpoint. <br /></td></tr>
 <tr class="memitem:add4191b24f4b13efea9d8d91882020b5 pub_methods_classFEDD_1_1Problem" id="r_add4191b24f4b13efea9d8d91882020b5"><td class="memItemLeft">
 BlockMultiVectorPtr_Type&#160;</td><td class="memItemRight"><b>getRhs</b> ()</td></tr>
 <tr class="memitem:ae5b6e23cffa4571916f8f849d8d7a2f8 pub_methods_classFEDD_1_1Problem" id="r_ae5b6e23cffa4571916f8f849d8d7a2f8"><td class="memItemLeft">
@@ -473,6 +491,22 @@ void&#160;</td><td class="memItemRight"><b>initSolutionWithVector</b> (MultiVect
 LinSolverBuilderPtr_Type&#160;</td><td class="memItemRight"><b>getLinearSolverBuilder</b> () const</td></tr>
 <tr class="memitem:a7c4c7f737672da8b112187cf0b5db6aa pub_methods_classFEDD_1_1Problem" id="r_a7c4c7f737672da8b112187cf0b5db6aa"><td class="memItemLeft">
 CommConstPtr_Type&#160;</td><td class="memItemRight"><b>getComm</b> () const</td></tr>
+<tr class="memitem:a1e3e6b1be1b2115ba5aa36d0da0baf50 pub_methods_classFEDD_1_1Problem" id="r_a1e3e6b1be1b2115ba5aa36d0da0baf50"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classFEDD_1_1Problem.html#a1e3e6b1be1b2115ba5aa36d0da0baf50">exportValuesOfInterest</a> (double time)</td></tr>
+<tr class="memdesc:a1e3e6b1be1b2115ba5aa36d0da0baf50 pub_methods_classFEDD_1_1Problem"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write additional problem-specific state at a checkpoint. Nothing by default.  <br /></td></tr>
+<tr class="memitem:af7d0d31556501772c33756501c31ac72 pub_methods_classFEDD_1_1Problem" id="r_af7d0d31556501772c33756501c31ac72"><td class="memItemLeft">
+virtual void&#160;</td><td class="memItemRight"><b>importValuesOfInterest</b> (double time)</td></tr>
+<tr class="memdesc:af7d0d31556501772c33756501c31ac72 pub_methods_classFEDD_1_1Problem"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restore additional problem-specific state at the restart time. Nothing by default. <br /></td></tr>
+<tr class="memitem:aa1b6b124b669bbfa5b3c7e161a8a724a pub_methods_classFEDD_1_1Problem" id="r_aa1b6b124b669bbfa5b3c7e161a8a724a"><td class="memItemLeft">
+virtual void&#160;</td><td class="memItemRight"><b>setRecoverySnapshot</b> (RecoverySnapshotPtr snapshot)</td></tr>
+<tr class="memdesc:aa1b6b124b669bbfa5b3c7e161a8a724a pub_methods_classFEDD_1_1Problem"><td class="mdescLeft">&#160;</td><td class="mdescRight">Attach the current independent recovery capture; <a class="el" href="classFEDD_1_1FSI.html">FSI</a> also attaches its components. <br /></td></tr>
+<tr class="memitem:abb001a55863d6de89bb5e94b88b220aa pub_methods_classFEDD_1_1Problem" id="r_abb001a55863d6de89bb5e94b88b220aa"><td class="memItemLeft">
+RecoverySnapshotPtr&#160;</td><td class="memItemRight"><b>getRecoverySnapshot</b> () const</td></tr>
+<tr class="memitem:a519ffec6ce9cfd7b71cf6e142ddca85e pub_methods_classFEDD_1_1Problem" id="r_a519ffec6ce9cfd7b71cf6e142ddca85e"><td class="memItemLeft">
+virtual void&#160;</td><td class="memItemRight"><b>captureAdditionalRecoveryState</b> (double time)</td></tr>
+<tr class="memdesc:a519ffec6ce9cfd7b71cf6e142ddca85e pub_methods_classFEDD_1_1Problem"><td class="mdescLeft">&#160;</td><td class="mdescRight">Capture model-specific state without exporting or modifying it. <br /></td></tr>
+<tr class="memitem:a45f7b426ddeb399f5ccc5b80e7b5e1e4 pub_methods_classFEDD_1_1Problem" id="r_a45f7b426ddeb399f5ccc5b80e7b5e1e4"><td class="memItemLeft">
+void&#160;</td><td class="memItemRight"><b>captureRecoveryMetadata</b> ()</td></tr>
+<tr class="memdesc:a45f7b426ddeb399f5ccc5b80e7b5e1e4 pub_methods_classFEDD_1_1Problem"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add this problem's compatibility manifest to the attached recovery capture. <br /></td></tr>
 <tr class="memitem:a87cfbc850d4c35465f89c5f5353ccaec pub_methods_classFEDD_1_1Problem" id="r_a87cfbc850d4c35465f89c5f5353ccaec"><td class="memItemLeft">
 void&#160;</td><td class="memItemRight"><b>addParemeterRhs</b> (double para)</td></tr>
 <tr class="memitem:a81e50f6131a46d47c6194693518ef554 pub_methods_classFEDD_1_1Problem" id="r_a81e50f6131a46d47c6194693518ef554"><td class="memItemLeft">
@@ -513,9 +547,22 @@ bool&#160;</td><td class="memItemRight"><b>verbose_</b></td></tr>
 std::vector&lt; RhsFunc_Type &gt;&#160;</td><td class="memItemRight"><b>rhsFuncVec_</b></td></tr>
 <tr class="memitem:a81b83397e6eb6c5b03855597785d6890 pub_attribs_classFEDD_1_1Problem" id="r_a81b83397e6eb6c5b03855597785d6890"><td class="memItemLeft">
 vec_dbl_Type&#160;</td><td class="memItemRight"><b>parasSourceFunc_</b></td></tr>
+<tr class="inherit_header pro_methods_classFEDD_1_1Problem"><td colspan="2">Protected Member Functions inherited from <a class="el" href="classFEDD_1_1Problem.html">FEDD::Problem&lt; default_sc, default_lo, default_go, default_no &gt;</a></td></tr>
+<tr class="memitem:af7292b74445ef574132d6bff7fe13278 pro_methods_classFEDD_1_1Problem" id="r_af7292b74445ef574132d6bff7fe13278"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classFEDD_1_1Problem.html#af7292b74445ef574132d6bff7fe13278">loadSolutionFields</a> (const std::string &amp;directory, double sourceTime)</td></tr>
+<tr class="memdesc:af7292b74445ef574132d6bff7fe13278 pro_methods_classFEDD_1_1Problem"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stage and load primary fields after the caller has validated their compatibility.  <br /></td></tr>
 <tr class="inherit_header pro_attribs_classFEDD_1_1Problem"><td colspan="2">Protected Attributes inherited from <a class="el" href="classFEDD_1_1Problem.html">FEDD::Problem&lt; default_sc, default_lo, default_go, default_no &gt;</a></td></tr>
+<tr class="memitem:a52070a3c1fd7a58e2ba897f4da16db81 pro_attribs_classFEDD_1_1Problem" id="r_a52070a3c1fd7a58e2ba897f4da16db81"><td class="memItemLeft">
+Teuchos::ParameterList&#160;</td><td class="memItemRight"><b>checkpointSchema_</b></td></tr>
+<tr class="memitem:a9e2ebf4cf08c913582aaa976dc762728 pro_attribs_classFEDD_1_1Problem" id="r_a9e2ebf4cf08c913582aaa976dc762728"><td class="memItemLeft">
+bool&#160;</td><td class="memItemRight"><b>checkpointSchemaPrepared_</b></td></tr>
+<tr class="memitem:adb85e42855a65b263ecd921433605386 pro_attribs_classFEDD_1_1Problem" id="r_adb85e42855a65b263ecd921433605386"><td class="memItemLeft">
+bool&#160;</td><td class="memItemRight"><b>checkpointValidated_</b></td></tr>
+<tr class="memitem:afca305d8695fb94f3c5eddb3b7d39ce7 pro_attribs_classFEDD_1_1Problem" id="r_afca305d8695fb94f3c5eddb3b7d39ce7"><td class="memItemLeft">
+double&#160;</td><td class="memItemRight"><b>checkpointValidatedTime_</b></td></tr>
 <tr class="memitem:ac3f0317fbaa4a242274dbd96a96a9300 pro_attribs_classFEDD_1_1Problem" id="r_ac3f0317fbaa4a242274dbd96a96a9300"><td class="memItemLeft">
 ParameterListPtr_Type&#160;</td><td class="memItemRight"><b>parameterList_</b></td></tr>
+<tr class="memitem:a3d6c72ddfbcbb6ab31aeaa76c0536b39 pro_attribs_classFEDD_1_1Problem" id="r_a3d6c72ddfbcbb6ab31aeaa76c0536b39"><td class="memItemLeft">
+RecoverySnapshotPtr&#160;</td><td class="memItemRight"><b>recoverySnapshot_</b></td></tr>
 <tr class="memitem:a49bff89894e2a044a57045726fa5ceb6 pro_attribs_classFEDD_1_1Problem" id="r_a49bff89894e2a044a57045726fa5ceb6"><td class="memItemLeft">
 DomainConstPtr_vec_Type&#160;</td><td class="memItemRight"><b>domainPtr_vec_</b></td></tr>
 <tr class="memitem:a17a7b63d54e66a4b2e81815069126a45 pro_attribs_classFEDD_1_1Problem" id="r_a17a7b63d54e66a4b2e81815069126a45"><td class="memItemLeft">

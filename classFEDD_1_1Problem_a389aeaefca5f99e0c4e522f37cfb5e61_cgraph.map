@@ -1,0 +1,11 @@
+<map id="FEDD::Problem::writeCheckpointMetadata" name="FEDD::Problem::writeCheckpointMetadata">
+<area shape="rect" id="Node000001" title="Write the versioned manifest alongside an already requested checkpoint." alt="" coords="5,29,214,70"/>
+<area shape="poly" id="edge6_Node000001_Node000001" title=" " alt="" coords="60,29,58,19,66,10,83,5,110,3,138,5,155,11,153,16,137,10,109,8,84,10,69,15,63,21,65,28"/>
+<area shape="rect" id="Node000002" href="$classFEDD_1_1Problem.html#abf1b53a3bde6ec041d2b6c5334da703b" title="Cache the reference mesh/discretization and validate restart data. Collects field descriptions; core ..." alt="" coords="262,29,485,70"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="214,47,246,47,246,52,214,52"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="325,29,322,19,330,10,347,5,373,3,401,5,418,11,416,16,400,10,373,8,348,10,333,15,327,21,330,28"/>
+<area shape="rect" id="Node000003" href="$classFEDD_1_1Problem.html#a95105baee5a367b53492795aca220f85" title="Validate an explicitly selected checkpoint, once per time, before loading values." alt="" coords="533,29,735,70"/>
+<area shape="poly" id="edge3_Node000002_Node000003" title=" " alt="" coords="486,56,517,56,517,61,486,61"/>
+<area shape="poly" id="edge4_Node000003_Node000002" title=" " alt="" coords="533,44,501,43,501,38,533,38"/>
+<area shape="poly" id="edge5_Node000003_Node000003" title=" " alt="" coords="585,29,583,19,591,10,608,5,634,3,662,5,679,11,677,16,661,10,634,8,609,10,594,15,588,21,591,28"/>
+</map>

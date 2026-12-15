@@ -4353,42 +4353,37 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('MeshStructured
 <div class="line"><a id="l04217" name="l04217"></a><span class="lineno"> 4217</span><span class="keyword">template</span> &lt;<span class="keyword">class</span> SC, <span class="keyword">class</span> LO, <span class="keyword">class</span> GO, <span class="keyword">class</span> NO&gt;</div>
 <div class="line"><a id="l04218" name="l04218"></a><span class="lineno"> 4218</span><span class="keywordtype">void</span> MeshStructured&lt;SC,LO,GO,NO&gt;::flipSurface(vec_int_Type &amp;surfaceElements_vec){</div>
 <div class="line"><a id="l04219" name="l04219"></a><span class="lineno"> 4219</span> </div>
-<div class="line"><a id="l04220" name="l04220"></a><span class="lineno"> 4220</span>    LO id1,id2,id3,id4,id5,id6;</div>
-<div class="line"><a id="l04221" name="l04221"></a><span class="lineno"> 4221</span>    id1= surfaceElements_vec[0];</div>
-<div class="line"><a id="l04222" name="l04222"></a><span class="lineno"> 4222</span>    id2= surfaceElements_vec[1];</div>
-<div class="line"><a id="l04223" name="l04223"></a><span class="lineno"> 4223</span>    id3= surfaceElements_vec[2];</div>
-<div class="line"><a id="l04224" name="l04224"></a><span class="lineno"> 4224</span>    id4= surfaceElements_vec[3];</div>
-<div class="line"><a id="l04225" name="l04225"></a><span class="lineno"> 4225</span>    id5= surfaceElements_vec[4];</div>
-<div class="line"><a id="l04226" name="l04226"></a><span class="lineno"> 4226</span>    id6= surfaceElements_vec[5];</div>
-<div class="line"><a id="l04227" name="l04227"></a><span class="lineno"> 4227</span> </div>
-<div class="line"><a id="l04228" name="l04228"></a><span class="lineno"> 4228</span>    surfaceElements_vec[0] = id1;</div>
-<div class="line"><a id="l04229" name="l04229"></a><span class="lineno"> 4229</span>    surfaceElements_vec[1] = id3;</div>
-<div class="line"><a id="l04230" name="l04230"></a><span class="lineno"> 4230</span>    surfaceElements_vec[2] = id2;</div>
-<div class="line"><a id="l04231" name="l04231"></a><span class="lineno"> 4231</span>    surfaceElements_vec[3] = id6;</div>
-<div class="line"><a id="l04232" name="l04232"></a><span class="lineno"> 4232</span>    surfaceElements_vec[4] = id5;</div>
-<div class="line"><a id="l04233" name="l04233"></a><span class="lineno"> 4233</span>    surfaceElements_vec[5] = id4;</div>
-<div class="line"><a id="l04234" name="l04234"></a><span class="lineno"> 4234</span>}</div>
-<div class="line"><a id="l04235" name="l04235"></a><span class="lineno"> 4235</span> </div>
-<div class="line"><a id="l04236" name="l04236"></a><span class="lineno"> 4236</span><span class="keyword">template</span> &lt;<span class="keyword">class</span> SC, <span class="keyword">class</span> LO, <span class="keyword">class</span> GO, <span class="keyword">class</span> NO&gt;</div>
-<div class="foldopen" id="foldopen04237" data-start="{" data-end="}">
-<div class="line"><a id="l04237" name="l04237"></a><span class="lineno"><a class="line" href="classFEDD_1_1MeshStructured.html#a318f05b0369b47d972f125f9a8d307ab"> 4237</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classFEDD_1_1MeshStructured.html#a318f05b0369b47d972f125f9a8d307ab">MeshStructured&lt;SC,LO,GO,NO&gt;::buildElementMap</a>(){</div>
+<div class="line"><a id="l04220" name="l04220"></a><span class="lineno"> 4220</span>    TEUCHOS_TEST_FOR_EXCEPTION(surfaceElements_vec.size() != 3 &amp;&amp; surfaceElements_vec.size() != 6,</div>
+<div class="line"><a id="l04221" name="l04221"></a><span class="lineno"> 4221</span>                               std::logic_error, <span class="stringliteral">&quot;flipSurface requires a P1 or P2 triangle.&quot;</span>);</div>
+<div class="line"><a id="l04222" name="l04222"></a><span class="lineno"> 4222</span> </div>
+<div class="line"><a id="l04223" name="l04223"></a><span class="lineno"> 4223</span>    <span class="comment">// Reverse the normal by exchanging two vertices for both P1 and P2 faces.</span></div>
+<div class="line"><a id="l04224" name="l04224"></a><span class="lineno"> 4224</span>    std::swap(surfaceElements_vec[1], surfaceElements_vec[2]);</div>
+<div class="line"><a id="l04225" name="l04225"></a><span class="lineno"> 4225</span>    <span class="keywordflow">if</span> (surfaceElements_vec.size() == 6) {</div>
+<div class="line"><a id="l04226" name="l04226"></a><span class="lineno"> 4226</span>        <span class="comment">// P2 edge nodes follow (0,1), (1,2), (0,2); exchange the affected edges.</span></div>
+<div class="line"><a id="l04227" name="l04227"></a><span class="lineno"> 4227</span>        std::swap(surfaceElements_vec[3], surfaceElements_vec[5]);</div>
+<div class="line"><a id="l04228" name="l04228"></a><span class="lineno"> 4228</span>    }</div>
+<div class="line"><a id="l04229" name="l04229"></a><span class="lineno"> 4229</span>}</div>
+<div class="line"><a id="l04230" name="l04230"></a><span class="lineno"> 4230</span> </div>
+<div class="line"><a id="l04231" name="l04231"></a><span class="lineno"> 4231</span><span class="keyword">template</span> &lt;<span class="keyword">class</span> SC, <span class="keyword">class</span> LO, <span class="keyword">class</span> GO, <span class="keyword">class</span> NO&gt;</div>
+<div class="foldopen" id="foldopen04232" data-start="{" data-end="}">
+<div class="line"><a id="l04232" name="l04232"></a><span class="lineno"><a class="line" href="classFEDD_1_1MeshStructured.html#a318f05b0369b47d972f125f9a8d307ab"> 4232</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classFEDD_1_1MeshStructured.html#a318f05b0369b47d972f125f9a8d307ab">MeshStructured&lt;SC,LO,GO,NO&gt;::buildElementMap</a>(){</div>
+<div class="line"><a id="l04233" name="l04233"></a><span class="lineno"> 4233</span> </div>
+<div class="line"><a id="l04234" name="l04234"></a><span class="lineno"> 4234</span>    Teuchos::Array&lt;GO&gt; elementsGlobalMapping( this-&gt;elementsC_-&gt;numberElements() );</div>
+<div class="line"><a id="l04235" name="l04235"></a><span class="lineno"> 4235</span>    LO offset = this-&gt;comm_-&gt;getRank() * elementsGlobalMapping.size();</div>
+<div class="line"><a id="l04236" name="l04236"></a><span class="lineno"> 4236</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i=0; i&lt;elementsGlobalMapping.size(); i++)</div>
+<div class="line"><a id="l04237" name="l04237"></a><span class="lineno"> 4237</span>        elementsGlobalMapping[i] = i + offset;</div>
 <div class="line"><a id="l04238" name="l04238"></a><span class="lineno"> 4238</span> </div>
-<div class="line"><a id="l04239" name="l04239"></a><span class="lineno"> 4239</span>    Teuchos::Array&lt;GO&gt; elementsGlobalMapping( this-&gt;elementsC_-&gt;numberElements() );</div>
-<div class="line"><a id="l04240" name="l04240"></a><span class="lineno"> 4240</span>    LO offset = this-&gt;comm_-&gt;getRank() * elementsGlobalMapping.size();</div>
-<div class="line"><a id="l04241" name="l04241"></a><span class="lineno"> 4241</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i=0; i&lt;elementsGlobalMapping.size(); i++)</div>
-<div class="line"><a id="l04242" name="l04242"></a><span class="lineno"> 4242</span>        elementsGlobalMapping[i] = i + offset;</div>
-<div class="line"><a id="l04243" name="l04243"></a><span class="lineno"> 4243</span> </div>
-<div class="line"><a id="l04244" name="l04244"></a><span class="lineno"> 4244</span>    this-&gt;elementMap_.reset(<span class="keyword">new</span> <a class="code hl_class" href="classFEDD_1_1Map.html">Map&lt;LO,GO,NO&gt;</a>(  (GO) -1, elementsGlobalMapping(), 0, this-&gt;comm_) );</div>
-<div class="line"><a id="l04245" name="l04245"></a><span class="lineno"> 4245</span> </div>
-<div class="line"><a id="l04246" name="l04246"></a><span class="lineno"> 4246</span>}</div>
+<div class="line"><a id="l04239" name="l04239"></a><span class="lineno"> 4239</span>    this-&gt;elementMap_.reset(<span class="keyword">new</span> <a class="code hl_class" href="classFEDD_1_1Map.html">Map&lt;LO,GO,NO&gt;</a>(  (GO) -1, elementsGlobalMapping(), 0, this-&gt;comm_) );</div>
+<div class="line"><a id="l04240" name="l04240"></a><span class="lineno"> 4240</span> </div>
+<div class="line"><a id="l04241" name="l04241"></a><span class="lineno"> 4241</span>}</div>
 </div>
-<div class="line"><a id="l04247" name="l04247"></a><span class="lineno"> 4247</span> </div>
-<div class="line"><a id="l04248" name="l04248"></a><span class="lineno"> 4248</span>}</div>
-<div class="line"><a id="l04249" name="l04249"></a><span class="lineno"> 4249</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l04242" name="l04242"></a><span class="lineno"> 4242</span> </div>
+<div class="line"><a id="l04243" name="l04243"></a><span class="lineno"> 4243</span>}</div>
+<div class="line"><a id="l04244" name="l04244"></a><span class="lineno"> 4244</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="aclassFEDD_1_1FiniteElement_html"><div class="ttname"><a href="classFEDD_1_1FiniteElement.html">FEDD::FiniteElement</a></div><div class="ttdef"><b>Definition</b> FiniteElement.hpp:17</div></div>
 <div class="ttc" id="aclassFEDD_1_1Map_html"><div class="ttname"><a href="classFEDD_1_1Map.html">FEDD::Map</a></div><div class="ttdef"><b>Definition</b> Map_decl.hpp:30</div></div>
 <div class="ttc" id="aclassFEDD_1_1MeshStructured_html_a1cedb8514e7617671800f411e657a947"><div class="ttname"><a href="classFEDD_1_1MeshStructured.html#a1cedb8514e7617671800f411e657a947">FEDD::MeshStructured::buildMesh3DBFS</a></div><div class="ttdeci">void buildMesh3DBFS(std::string FEType, int N, int M, int numProcsCoarseSolve=0)</div><div class="ttdoc">Building general 3D backward facing step with length, width and height as defines by &#39;setGeometry3DBo...</div><div class="ttdef"><b>Definition</b> MeshStructured_def.hpp:2456</div></div>
-<div class="ttc" id="aclassFEDD_1_1MeshStructured_html_a318f05b0369b47d972f125f9a8d307ab"><div class="ttname"><a href="classFEDD_1_1MeshStructured.html#a318f05b0369b47d972f125f9a8d307ab">FEDD::MeshStructured::buildElementMap</a></div><div class="ttdeci">void buildElementMap()</div><div class="ttdoc">Building element map.</div><div class="ttdef"><b>Definition</b> MeshStructured_def.hpp:4237</div></div>
+<div class="ttc" id="aclassFEDD_1_1MeshStructured_html_a318f05b0369b47d972f125f9a8d307ab"><div class="ttname"><a href="classFEDD_1_1MeshStructured.html#a318f05b0369b47d972f125f9a8d307ab">FEDD::MeshStructured::buildElementMap</a></div><div class="ttdeci">void buildElementMap()</div><div class="ttdoc">Building element map.</div><div class="ttdef"><b>Definition</b> MeshStructured_def.hpp:4232</div></div>
 <div class="ttc" id="aclassFEDD_1_1MeshStructured_html_a6398f43a533819deebebdcbc582628df"><div class="ttname"><a href="classFEDD_1_1MeshStructured.html#a6398f43a533819deebebdcbc582628df">FEDD::MeshStructured::build3DQ1BFS</a></div><div class="ttdeci">void build3DQ1BFS(int N, int M, int numProcsCoarseSolve)</div><div class="ttdoc">Building general 3D backward facing step with length, width and height as defines by &#39;setGeometry3DBo...</div><div class="ttdef"><b>Definition</b> MeshStructured_def.hpp:1627</div></div>
 <div class="ttc" id="aclassFEDD_1_1MeshStructured_html_a6779a52e8bb7816efab84e46c2d64080"><div class="ttname"><a href="classFEDD_1_1MeshStructured.html#a6779a52e8bb7816efab84e46c2d64080">FEDD::MeshStructured::buildMesh3D</a></div><div class="ttdeci">void buildMesh3D(std::string FEType, int N, int M, int numProcsCoarseSolve=0)</div><div class="ttdoc">Building general 3D cuboid with length, width and height as defines by &#39;setGeometry3DBox&#39;....</div><div class="ttdef"><b>Definition</b> MeshStructured_def.hpp:575</div></div>
 <div class="ttc" id="aclassFEDD_1_1MeshStructured_html_a6ea09221e3395d19a493583a886f6deb"><div class="ttname"><a href="classFEDD_1_1MeshStructured.html#a6ea09221e3395d19a493583a886f6deb">FEDD::MeshStructured::buildP1_Disc_Q2_3DCube</a></div><div class="ttdeci">void buildP1_Disc_Q2_3DCube(int N, int M, int numProcsCoarseSolve)</div><div class="ttdoc">Building general 3D cuboid with length, width and height as defines by &#39;setGeometry3DBox&#39; with Q2-P1 ...</div><div class="ttdef"><b>Definition</b> MeshStructured_def.hpp:964</div></div>

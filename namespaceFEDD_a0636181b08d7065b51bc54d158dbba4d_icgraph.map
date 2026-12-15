@@ -1,0 +1,6 @@
+<map id="FEDD::initialSolutionFile" name="FEDD::initialSolutionFile">
+<area shape="rect" id="Node000001" title="Path of a field checkpoint used as the initial condition of a new simulation." alt="" coords="229,29,388,55"/>
+<area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="346,17,333,10,308,8,286,10,273,15,271,20,277,27,273,31,265,21,270,11,284,5,308,3,335,5,348,12"/>
+<area shape="rect" id="Node000002" href="$CheckpointMetadata_8hpp.html#a1842233b5a86f9b6dc1462ecd2f36392" title="Validate primary Navier–Stokes fields for a new simulation at time zero. Requires versioned mesh/disc..." alt="" coords="5,22,181,62"/>
+<area shape="poly" id="edge2_Node000001_Node000002" title=" " alt="" coords="213,45,181,45,181,40,213,40"/>
+</map>

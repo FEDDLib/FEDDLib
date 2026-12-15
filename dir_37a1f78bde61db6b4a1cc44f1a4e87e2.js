@@ -20,8 +20,10 @@ var dir_37a1f78bde61db6b4a1cc44f1a4e87e2 =
     [ "HDF5Toolbox.hpp", "HDF5Toolbox_8hpp_source.html", null ],
     [ "HDF5Toolbox_decl.hpp", "HDF5Toolbox__decl_8hpp_source.html", null ],
     [ "HDF5Toolbox_def.hpp", "HDF5Toolbox__def_8hpp_source.html", null ],
+    [ "HDF5VectorInfo.hpp", "HDF5VectorInfo_8hpp_source.html", null ],
     [ "InputToOutputMappingClass.hpp", "InputToOutputMappingClass_8hpp_source.html", null ],
     [ "InputToOutputMappingClass_decl.hpp", "InputToOutputMappingClass__decl_8hpp_source.html", null ],
     [ "InputToOutputMappingClass_def.hpp", "InputToOutputMappingClass__def_8hpp_source.html", null ],
+    [ "OutputHistory.hpp", "OutputHistory_8hpp_source.html", null ],
     [ "SmallMatrix.hpp", "SmallMatrix_8hpp_source.html", null ]
 ];

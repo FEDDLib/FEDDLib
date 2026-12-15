@@ -115,12 +115,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classFEDD_1_1T
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
-<tr class="memitem:a75d7190d5bca0c33b31914a978c9db84" id="r_a75d7190d5bca0c33b31914a978c9db84"><td class="memItemLeft"><a id="a75d7190d5bca0c33b31914a978c9db84" name="a75d7190d5bca0c33b31914a978c9db84"></a>enum &#160;</td><td class="memItemRight"><b>timeSteppingType</b> { <b>NON_ADAPTIVE</b>
-, <b>ADAPTIVE</b>
- }</td></tr>
-<tr class="memitem:a32c19c9f7ec6e495c873d44bb86a81c8" id="r_a32c19c9f7ec6e495c873d44bb86a81c8"><td class="memItemLeft"><a id="a32c19c9f7ec6e495c873d44bb86a81c8" name="a32c19c9f7ec6e495c873d44bb86a81c8"></a>enum &#160;</td><td class="memItemRight"><b>errorType</b> { <b>EUCLIDIAN</b>
-, <b>L2</b>
- }</td></tr>
 <tr class="memitem:ab3ddfeae08152219a5af3b7eb1c01213" id="r_ab3ddfeae08152219a5af3b7eb1c01213"><td class="memItemLeft"><a id="ab3ddfeae08152219a5af3b7eb1c01213" name="ab3ddfeae08152219a5af3b7eb1c01213"></a>
 typedef default_sc&#160;</td><td class="memItemRight"><b>SC</b></td></tr>
 <tr class="memitem:a562af2b05c8d6b096cd12f3d76d693e2" id="r_a562af2b05c8d6b096cd12f3d76d693e2"><td class="memItemLeft"><a id="a562af2b05c8d6b096cd12f3d76d693e2" name="a562af2b05c8d6b096cd12f3d76d693e2"></a>
@@ -151,10 +145,6 @@ typedef <a class="el" href="classFEDD_1_1BlockMultiVector.html">BlockMultiVector
 typedef Teuchos::RCP&lt; BlockMultiVector_Type &gt;&#160;</td><td class="memItemRight"><b>BlockMultiVectorPtr_Type</b></td></tr>
 <tr class="memitem:a45ea20b2e06976f32ad7a4316ab7712e" id="r_a45ea20b2e06976f32ad7a4316ab7712e"><td class="memItemLeft"><a id="a45ea20b2e06976f32ad7a4316ab7712e" name="a45ea20b2e06976f32ad7a4316ab7712e"></a>
 typedef Teuchos::Array&lt; BlockMultiVectorPtr_Type &gt;&#160;</td><td class="memItemRight"><b>BlockMultiVectorPtrArray_Type</b></td></tr>
-<tr class="memitem:a86283af3eda8ecf58db1014f175e88e3" id="r_a86283af3eda8ecf58db1014f175e88e3"><td class="memItemLeft"><a id="a86283af3eda8ecf58db1014f175e88e3" name="a86283af3eda8ecf58db1014f175e88e3"></a>
-typedef <a class="el" href="classFEDD_1_1ExporterTxt.html">ExporterTxt</a>&#160;</td><td class="memItemRight"><b>ExporterTxt_Type</b></td></tr>
-<tr class="memitem:a6d5c8f094a5cb23b8151e71fd2d653b1" id="r_a6d5c8f094a5cb23b8151e71fd2d653b1"><td class="memItemLeft"><a id="a6d5c8f094a5cb23b8151e71fd2d653b1" name="a6d5c8f094a5cb23b8151e71fd2d653b1"></a>
-typedef Teuchos::RCP&lt; ExporterTxt_Type &gt;&#160;</td><td class="memItemRight"><b>ExporterTxtPtr_Type</b></td></tr>
 <tr class="memitem:aa7c5e3f22549cddee3a0cf6f28be9cdf" id="r_aa7c5e3f22549cddee3a0cf6f28be9cdf"><td class="memItemLeft"><a id="aa7c5e3f22549cddee3a0cf6f28be9cdf" name="aa7c5e3f22549cddee3a0cf6f28be9cdf"></a>
 typedef Matrix_Type::CommConstPtr_Type&#160;</td><td class="memItemRight"><b>CommConstPtr_Type</b></td></tr>
 </table><table class="memberdecls">
@@ -164,42 +154,28 @@ Public Member Functions</h2></td></tr>
 &#160;</td><td class="memItemRight"><b>TimeSteppingTools</b> (ParameterListPtr_Type parameterList, CommConstPtr_Type comm)</td></tr>
 <tr class="memitem:a4ed75c653c063e4f0222aaf3aa12afd2" id="r_a4ed75c653c063e4f0222aaf3aa12afd2"><td class="memItemLeft"><a id="a4ed75c653c063e4f0222aaf3aa12afd2" name="a4ed75c653c063e4f0222aaf3aa12afd2"></a>
 void&#160;</td><td class="memItemRight"><b>setParameter</b> ()</td></tr>
-<tr class="memitem:a22fe6502f6d781e92da4b645720d453c" id="r_a22fe6502f6d781e92da4b645720d453c"><td class="memItemLeft"><a id="a22fe6502f6d781e92da4b645720d453c" name="a22fe6502f6d781e92da4b645720d453c"></a>
-void&#160;</td><td class="memItemRight"><b>setTableInformationRK</b> ()</td></tr>
+<tr class="memitem:a5c2bab0d571c93590fd495a9a9a10c34" id="r_a5c2bab0d571c93590fd495a9a9a10c34"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5c2bab0d571c93590fd495a9a9a10c34">prepareStep</a> ()</td></tr>
+<tr class="memdesc:a5c2bab0d571c93590fd495a9a9a10c34"><td class="mdescLeft">&#160;</td><td class="mdescRight">Select the upcoming increment before constructing a system. Apply prescribed intervals, land on interval/final boundaries, restore the incoming checkpoint increment once and refresh variable-step BDF coefficients.  <br /></td></tr>
+<tr class="memitem:a97417e8dc70f5afe300cbe378a189085" id="r_a97417e8dc70f5afe300cbe378a189085"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a97417e8dc70f5afe300cbe378a189085">publishClock</a> ()</td></tr>
+<tr class="memdesc:a97417e8dc70f5afe300cbe378a189085"><td class="mdescLeft">&#160;</td><td class="mdescRight">Publish the current clock and actual history times to checkpoint writers.  <br /></td></tr>
 <tr class="memitem:acc20579254ff2ee0f3f2ce8305ffcb83" id="r_acc20579254ff2ee0f3f2ce8305ffcb83"><td class="memItemLeft"><a id="acc20579254ff2ee0f3f2ce8305ffcb83" name="acc20579254ff2ee0f3f2ce8305ffcb83"></a>
 void&#160;</td><td class="memItemRight"><b>setInformationBDF</b> ()</td></tr>
 <tr class="memitem:a86b6a505c854862e1a38b82c691af0dc" id="r_a86b6a505c854862e1a38b82c691af0dc"><td class="memItemLeft"><a id="a86b6a505c854862e1a38b82c691af0dc" name="a86b6a505c854862e1a38b82c691af0dc"></a>
 double&#160;</td><td class="memItemRight"><b>getInformationBDF</b> (int i)</td></tr>
-<tr class="memitem:a0e5bac2cb2ecc544c1c3ad9e034065a8" id="r_a0e5bac2cb2ecc544c1c3ad9e034065a8"><td class="memItemLeft"><a id="a0e5bac2cb2ecc544c1c3ad9e034065a8" name="a0e5bac2cb2ecc544c1c3ad9e034065a8"></a>
-void&#160;</td><td class="memItemRight"><b>correctPressure</b> (MultiVectorPtr_Type &amp;newP, MultiVectorConstPtr_Type lastP)</td></tr>
 <tr class="memitem:aabc97a645e351072ce909beb5ed13a28" id="r_aabc97a645e351072ce909beb5ed13a28"><td class="memItemLeft"><a id="aabc97a645e351072ce909beb5ed13a28" name="aabc97a645e351072ce909beb5ed13a28"></a>
 int&#160;</td><td class="memItemRight"><b>getBDFNumber</b> ()</td></tr>
 <tr class="memitem:a1f79ee53e6110c203eceef2ea7612fc8" id="r_a1f79ee53e6110c203eceef2ea7612fc8"><td class="memItemLeft"><a id="a1f79ee53e6110c203eceef2ea7612fc8" name="a1f79ee53e6110c203eceef2ea7612fc8"></a>
 double&#160;</td><td class="memItemRight"><b>currentTime</b> ()</td></tr>
 <tr class="memitem:af98b6765bb194b44cc86a9372e1e8f23" id="r_af98b6765bb194b44cc86a9372e1e8f23"><td class="memItemLeft"><a id="af98b6765bb194b44cc86a9372e1e8f23" name="af98b6765bb194b44cc86a9372e1e8f23"></a>
 bool&#160;</td><td class="memItemRight"><b>continueTimeStepping</b> ()</td></tr>
-<tr class="memitem:adb8dd17a879da81486bf655078d35bc9" id="r_adb8dd17a879da81486bf655078d35bc9"><td class="memItemLeft"><a id="adb8dd17a879da81486bf655078d35bc9" name="adb8dd17a879da81486bf655078d35bc9"></a>
-void&#160;</td><td class="memItemRight"><b>calculateSolution</b> (BlockMultiVectorPtr_Type &amp;sol, BlockMultiVectorPtrArray_Type &amp;rkSolVec, BlockMatrixPtr_Type massSystem, BlockMultiVectorPtr_Type solShort=Teuchos::null)</td></tr>
-<tr class="memitem:a493769f257293a9011213e785b94d01c" id="r_a493769f257293a9011213e785b94d01c"><td class="memItemLeft"><a id="a493769f257293a9011213e785b94d01c" name="a493769f257293a9011213e785b94d01c"></a>
-void&#160;</td><td class="memItemRight"><b>adaptiveTimestep</b> (BlockMultiVectorPtr_Type &amp;sol, BlockMultiVectorPtrArray_Type &amp;rkSolVec, BlockMatrixPtr_Type massSystem, BlockMultiVectorPtr_Type solShort)</td></tr>
-<tr class="memitem:a431c92cea027d03ace8b8a51dbae2798" id="r_a431c92cea027d03ace8b8a51dbae2798"><td class="memItemLeft"><a id="a431c92cea027d03ace8b8a51dbae2798" name="a431c92cea027d03ace8b8a51dbae2798"></a>
-void&#160;</td><td class="memItemRight"><b>calculateNewDt</b> (BlockMultiVectorPtr_Type &amp;solDiff, BlockMatrixPtr_Type massSystem)</td></tr>
 <tr class="memitem:aeb47547cd2f507d521dd91454cf0b2dd" id="r_aeb47547cd2f507d521dd91454cf0b2dd"><td class="memItemLeft"><a id="aeb47547cd2f507d521dd91454cf0b2dd" name="aeb47547cd2f507d521dd91454cf0b2dd"></a>
 void&#160;</td><td class="memItemRight"><b>advanceTime</b> (bool printInfo=false)</td></tr>
 <tr class="memitem:a2e2ae22e789c392a76f7436354b24ea6" id="r_a2e2ae22e789c392a76f7436354b24ea6"><td class="memItemLeft"><a id="a2e2ae22e789c392a76f7436354b24ea6" name="a2e2ae22e789c392a76f7436354b24ea6"></a>
 void&#160;</td><td class="memItemRight"><b>printInfo</b> ()</td></tr>
-<tr class="memitem:a4c7b1e46804d74dd80579d31ac4a79b5" id="r_a4c7b1e46804d74dd80579d31ac4a79b5"><td class="memItemLeft"><a id="a4c7b1e46804d74dd80579d31ac4a79b5" name="a4c7b1e46804d74dd80579d31ac4a79b5"></a>
-int&#160;</td><td class="memItemRight"><b>getNmbStages</b> ()</td></tr>
-<tr class="memitem:ad651239f61840e50179ebf5b9f11e251" id="r_ad651239f61840e50179ebf5b9f11e251"><td class="memItemLeft"><a id="ad651239f61840e50179ebf5b9f11e251" name="ad651239f61840e50179ebf5b9f11e251"></a>
-double&#160;</td><td class="memItemRight"><b>getButcherTableCoefficient</b> (int row, int col)</td></tr>
-<tr class="memitem:abca1fa8f1a487fab8b3e422494886ecf" id="r_abca1fa8f1a487fab8b3e422494886ecf"><td class="memItemLeft"><a id="abca1fa8f1a487fab8b3e422494886ecf" name="abca1fa8f1a487fab8b3e422494886ecf"></a>
-double&#160;</td><td class="memItemRight"><b>getButcherTableC</b> (int row)</td></tr>
 <tr class="memitem:a18805794a16f09e425d5593ac74dbff0" id="r_a18805794a16f09e425d5593ac74dbff0"><td class="memItemLeft"><a id="a18805794a16f09e425d5593ac74dbff0" name="a18805794a16f09e425d5593ac74dbff0"></a>
 double&#160;</td><td class="memItemRight"><b>get_dt</b> ()</td></tr>
 <tr class="memitem:a5667e2570eff1f0f01e47c6eb3173c97" id="r_a5667e2570eff1f0f01e47c6eb3173c97"><td class="memItemLeft"><a id="a5667e2570eff1f0f01e47c6eb3173c97" name="a5667e2570eff1f0f01e47c6eb3173c97"></a>
 double&#160;</td><td class="memItemRight"><b>get_dt_prev</b> ()</td></tr>
-<tr class="memitem:a6afafadabdd72519e8233031494eb924" id="r_a6afafadabdd72519e8233031494eb924"><td class="memItemLeft"><a id="a6afafadabdd72519e8233031494eb924" name="a6afafadabdd72519e8233031494eb924"></a>
-void&#160;</td><td class="memItemRight"><b>setupTxtExporter</b> ()</td></tr>
 <tr class="memitem:a488cb0326e886e9f34003882f1e2d185" id="r_a488cb0326e886e9f34003882f1e2d185"><td class="memItemLeft"><a id="a488cb0326e886e9f34003882f1e2d185" name="a488cb0326e886e9f34003882f1e2d185"></a>
 double&#160;</td><td class="memItemRight"><b>get_beta</b> ()</td></tr>
 <tr class="memitem:af41aa75a67e6b1b5162e66fd8c1dfc01" id="r_af41aa75a67e6b1b5162e66fd8c1dfc01"><td class="memItemLeft"><a id="af41aa75a67e6b1b5162e66fd8c1dfc01" name="af41aa75a67e6b1b5162e66fd8c1dfc01"></a>
@@ -211,12 +187,8 @@ Public Attributes</h2></td></tr>
 CommConstPtr_Type&#160;</td><td class="memItemRight"><b>comm_</b></td></tr>
 <tr class="memitem:a3502b26d875c8c7f0cc6985c400d9229" id="r_a3502b26d875c8c7f0cc6985c400d9229"><td class="memItemLeft"><a id="a3502b26d875c8c7f0cc6985c400d9229" name="a3502b26d875c8c7f0cc6985c400d9229"></a>
 ParameterListPtr_Type&#160;</td><td class="memItemRight"><b>parameterList_</b></td></tr>
-<tr class="memitem:a45300fd401a6b71d3704d4714cfbfdac" id="r_a45300fd401a6b71d3704d4714cfbfdac"><td class="memItemLeft"><a id="a45300fd401a6b71d3704d4714cfbfdac" name="a45300fd401a6b71d3704d4714cfbfdac"></a>
-int&#160;</td><td class="memItemRight"><b>butcherTableNmb_</b></td></tr>
 <tr class="memitem:a6f30d516463902205ecdf983be9e1df0" id="r_a6f30d516463902205ecdf983be9e1df0"><td class="memItemLeft"><a id="a6f30d516463902205ecdf983be9e1df0" name="a6f30d516463902205ecdf983be9e1df0"></a>
 int&#160;</td><td class="memItemRight"><b>BDFNmb_</b></td></tr>
-<tr class="memitem:a555a82e588964532bfe089639817546c" id="r_a555a82e588964532bfe089639817546c"><td class="memItemLeft"><a id="a555a82e588964532bfe089639817546c" name="a555a82e588964532bfe089639817546c"></a>
-timeSteppingType&#160;</td><td class="memItemRight"><b>tsType_</b></td></tr>
 <tr class="memitem:a3b98381f0f53ccc0c32262e0c106e4b9" id="r_a3b98381f0f53ccc0c32262e0c106e4b9"><td class="memItemLeft"><a id="a3b98381f0f53ccc0c32262e0c106e4b9" name="a3b98381f0f53ccc0c32262e0c106e4b9"></a>
 double&#160;</td><td class="memItemRight"><b>tEnd_</b></td></tr>
 <tr class="memitem:a586355159d2dfe0a5454c62036623420" id="r_a586355159d2dfe0a5454c62036623420"><td class="memItemLeft"><a id="a586355159d2dfe0a5454c62036623420" name="a586355159d2dfe0a5454c62036623420"></a>
@@ -225,55 +197,104 @@ double&#160;</td><td class="memItemRight"><b>dt_</b></td></tr>
 double&#160;</td><td class="memItemRight"><b>t_</b></td></tr>
 <tr class="memitem:a39c1a796fc7db7e57b38470276f00011" id="r_a39c1a796fc7db7e57b38470276f00011"><td class="memItemLeft"><a id="a39c1a796fc7db7e57b38470276f00011" name="a39c1a796fc7db7e57b38470276f00011"></a>
 double&#160;</td><td class="memItemRight"><b>dt_prev_</b></td></tr>
-<tr class="memitem:ac44c808adcb84b9a4c53a8c7505b4176" id="r_ac44c808adcb84b9a4c53a8c7505b4176"><td class="memItemLeft"><a id="ac44c808adcb84b9a4c53a8c7505b4176" name="ac44c808adcb84b9a4c53a8c7505b4176"></a>
-double&#160;</td><td class="memItemRight"><b>dt_adaptive_</b></td></tr>
-<tr class="memitem:afde50efac7615b0443852e0d0c567406" id="r_afde50efac7615b0443852e0d0c567406"><td class="memItemLeft"><a id="afde50efac7615b0443852e0d0c567406" name="afde50efac7615b0443852e0d0c567406"></a>
-double&#160;</td><td class="memItemRight"><b>rho_</b></td></tr>
-<tr class="memitem:ae27604b9b816d21b12502f5f35eee55c" id="r_ae27604b9b816d21b12502f5f35eee55c"><td class="memItemLeft"><a id="ae27604b9b816d21b12502f5f35eee55c" name="ae27604b9b816d21b12502f5f35eee55c"></a>
-double&#160;</td><td class="memItemRight"><b>tolAdaptive_</b></td></tr>
-<tr class="memitem:a14d4de1c73ea31c64a5831a67909b9f9" id="r_a14d4de1c73ea31c64a5831a67909b9f9"><td class="memItemLeft"><a id="a14d4de1c73ea31c64a5831a67909b9f9" name="a14d4de1c73ea31c64a5831a67909b9f9"></a>
-double&#160;</td><td class="memItemRight"><b>dtmin_</b></td></tr>
-<tr class="memitem:a8db077b9e19fdd19fd0440db428d889f" id="r_a8db077b9e19fdd19fd0440db428d889f"><td class="memItemLeft"><a id="a8db077b9e19fdd19fd0440db428d889f" name="a8db077b9e19fdd19fd0440db428d889f"></a>
-double&#160;</td><td class="memItemRight"><b>dtmax_</b></td></tr>
-<tr class="memitem:a4b50f2011822098efd478d33a7945adc" id="r_a4b50f2011822098efd478d33a7945adc"><td class="memItemLeft"><a id="a4b50f2011822098efd478d33a7945adc" name="a4b50f2011822098efd478d33a7945adc"></a>
-int&#160;</td><td class="memItemRight"><b>convOrder_</b></td></tr>
-<tr class="memitem:adda21725040f9b9311f41013058692ea" id="r_adda21725040f9b9311f41013058692ea"><td class="memItemLeft"><a id="adda21725040f9b9311f41013058692ea" name="adda21725040f9b9311f41013058692ea"></a>
-errorType&#160;</td><td class="memItemRight"><b>adaptiveError_</b></td></tr>
-<tr class="memitem:a9b1213cef7319c42e8ed537306ae10c2" id="r_a9b1213cef7319c42e8ed537306ae10c2"><td class="memItemLeft"><a id="a9b1213cef7319c42e8ed537306ae10c2" name="a9b1213cef7319c42e8ed537306ae10c2"></a>
-int&#160;</td><td class="memItemRight"><b>adaptiveCalculation_</b></td></tr>
-<tr class="memitem:a12b60716fd3c5d8780b90ea4cb920ff9" id="r_a12b60716fd3c5d8780b90ea4cb920ff9"><td class="memItemLeft"><a id="a12b60716fd3c5d8780b90ea4cb920ff9" name="a12b60716fd3c5d8780b90ea4cb920ff9"></a>
-double&#160;</td><td class="memItemRight"><b>error_</b></td></tr>
-<tr class="memitem:a6e68fb3f00bdc71142f36e263c449d61" id="r_a6e68fb3f00bdc71142f36e263c449d61"><td class="memItemLeft"><a id="a6e68fb3f00bdc71142f36e263c449d61" name="a6e68fb3f00bdc71142f36e263c449d61"></a>
-double&#160;</td><td class="memItemRight"><b>error_prev_</b></td></tr>
-<tr class="memitem:a91a5e4f94321fcee67949c28aea0ccc9" id="r_a91a5e4f94321fcee67949c28aea0ccc9"><td class="memItemLeft"><a id="a91a5e4f94321fcee67949c28aea0ccc9" name="a91a5e4f94321fcee67949c28aea0ccc9"></a>
-int&#160;</td><td class="memItemRight"><b>stages_</b></td></tr>
-<tr class="memitem:a99b09cd4c81abc5673adb5bcf3e745f1" id="r_a99b09cd4c81abc5673adb5bcf3e745f1"><td class="memItemLeft"><a id="a99b09cd4c81abc5673adb5bcf3e745f1" name="a99b09cd4c81abc5673adb5bcf3e745f1"></a>
-bool&#160;</td><td class="memItemRight"><b>stifflyAcc_</b></td></tr>
-<tr class="memitem:a2fa35ef38bf8e458f44c63fa3a2e8b9b" id="r_a2fa35ef38bf8e458f44c63fa3a2e8b9b"><td class="memItemLeft"><a id="a2fa35ef38bf8e458f44c63fa3a2e8b9b" name="a2fa35ef38bf8e458f44c63fa3a2e8b9b"></a>
-bool&#160;</td><td class="memItemRight"><b>stifflyAccEmbedded_</b></td></tr>
-<tr class="memitem:a05ef01a070b21e81d948a600d84ed84e" id="r_a05ef01a070b21e81d948a600d84ed84e"><td class="memItemLeft"><a id="a05ef01a070b21e81d948a600d84ed84e" name="a05ef01a070b21e81d948a600d84ed84e"></a>
-vec2D_dbl_ptr_Type&#160;</td><td class="memItemRight"><b>butcherTable_</b></td></tr>
+<tr class="memitem:a4e03b9fff2c653010831952bb678bc00" id="r_a4e03b9fff2c653010831952bb678bc00"><td class="memItemLeft"><a id="a4e03b9fff2c653010831952bb678bc00" name="a4e03b9fff2c653010831952bb678bc00"></a>
+long long&#160;</td><td class="memItemRight"><b>step_</b> = 0</td></tr>
+<tr class="memitem:ac365490fffe4ab1690bac80fc2c0168c" id="r_ac365490fffe4ab1690bac80fc2c0168c"><td class="memItemLeft"><a id="ac365490fffe4ab1690bac80fc2c0168c" name="ac365490fffe4ab1690bac80fc2c0168c"></a>
+std::vector&lt; double &gt;&#160;</td><td class="memItemRight"><b>historyTimes_</b></td></tr>
+<tr class="memitem:a06d6a16820850a0870ec517692ec6e80" id="r_a06d6a16820850a0870ec517692ec6e80"><td class="memItemLeft"><a id="a06d6a16820850a0870ec517692ec6e80" name="a06d6a16820850a0870ec517692ec6e80"></a>
+bool&#160;</td><td class="memItemRight"><b>restartClockRestored_</b> = false</td></tr>
 <tr class="memitem:ad88555f94662fcea636a9af1e888ef83" id="r_ad88555f94662fcea636a9af1e888ef83"><td class="memItemLeft"><a id="ad88555f94662fcea636a9af1e888ef83" name="ad88555f94662fcea636a9af1e888ef83"></a>
 vec_dbl_ptr_Type&#160;</td><td class="memItemRight"><b>BDFInformation_</b></td></tr>
-<tr class="memitem:a6ac8a04de3e8cabb616d1306c10b6911" id="r_a6ac8a04de3e8cabb616d1306c10b6911"><td class="memItemLeft"><a id="a6ac8a04de3e8cabb616d1306c10b6911" name="a6ac8a04de3e8cabb616d1306c10b6911"></a>
-vec_dbl_ptr_Type&#160;</td><td class="memItemRight"><b>b_embedded_</b></td></tr>
-<tr class="memitem:a9837d8c01b3bc995345c84574eaa84f1" id="r_a9837d8c01b3bc995345c84574eaa84f1"><td class="memItemLeft"><a id="a9837d8c01b3bc995345c84574eaa84f1" name="a9837d8c01b3bc995345c84574eaa84f1"></a>
-vec_dbl_ptr_Type&#160;</td><td class="memItemRight"><b>gamma_vec_</b></td></tr>
 <tr class="memitem:ad7440540b1ebb3880feb39a11f61015a" id="r_ad7440540b1ebb3880feb39a11f61015a"><td class="memItemLeft"><a id="ad7440540b1ebb3880feb39a11f61015a" name="ad7440540b1ebb3880feb39a11f61015a"></a>
 bool&#160;</td><td class="memItemRight"><b>verbose_</b></td></tr>
-<tr class="memitem:a9a762ba73dcc0ba1219dc9eeb56ce054" id="r_a9a762ba73dcc0ba1219dc9eeb56ce054"><td class="memItemLeft"><a id="a9a762ba73dcc0ba1219dc9eeb56ce054" name="a9a762ba73dcc0ba1219dc9eeb56ce054"></a>
-ExporterTxtPtr_Type&#160;</td><td class="memItemRight"><b>exporterTxtTime_</b></td></tr>
-<tr class="memitem:a694e738642a4c515982eb3230c6141a9" id="r_a694e738642a4c515982eb3230c6141a9"><td class="memItemLeft"><a id="a694e738642a4c515982eb3230c6141a9" name="a694e738642a4c515982eb3230c6141a9"></a>
-ExporterTxtPtr_Type&#160;</td><td class="memItemRight"><b>exporterTxtDt_</b></td></tr>
-<tr class="memitem:a4000f70ec8b092946a867e4c9c1e7294" id="r_a4000f70ec8b092946a867e4c9c1e7294"><td class="memItemLeft"><a id="a4000f70ec8b092946a867e4c9c1e7294" name="a4000f70ec8b092946a867e4c9c1e7294"></a>
-ExporterTxtPtr_Type&#160;</td><td class="memItemRight"><b>exporterTxtError_</b></td></tr>
-<tr class="memitem:a5d59bc487b2d9ed4c24719c4b0be19c5" id="r_a5d59bc487b2d9ed4c24719c4b0be19c5"><td class="memItemLeft"><a id="a5d59bc487b2d9ed4c24719c4b0be19c5" name="a5d59bc487b2d9ed4c24719c4b0be19c5"></a>
-int&#160;</td><td class="memItemRight"><b>RKType_</b></td></tr>
 <tr class="memitem:a793faa487bd7603041e8bed03eed707b" id="r_a793faa487bd7603041e8bed03eed707b"><td class="memItemLeft"><a id="a793faa487bd7603041e8bed03eed707b" name="a793faa487bd7603041e8bed03eed707b"></a>
 double&#160;</td><td class="memItemRight"><b>beta_</b></td></tr>
 <tr class="memitem:a8753e0f8ae95b74d4c5cb077bb893544" id="r_a8753e0f8ae95b74d4c5cb077bb893544"><td class="memItemLeft"><a id="a8753e0f8ae95b74d4c5cb077bb893544" name="a8753e0f8ae95b74d4c5cb077bb893544"></a>
 double&#160;</td><td class="memItemRight"><b>gamma_</b></td></tr>
+<tr class="memitem:a36436a11f1f5e55ac196069d5a0e6ae0" id="r_a36436a11f1f5e55ac196069d5a0e6ae0"><td class="memItemLeft"><a id="a36436a11f1f5e55ac196069d5a0e6ae0" name="a36436a11f1f5e55ac196069d5a0e6ae0"></a>
+bool&#160;</td><td class="memItemRight"><b>restart_</b></td></tr>
 </table>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a5c2bab0d571c93590fd495a9a9a10c34" name="a5c2bab0d571c93590fd495a9a9a10c34"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5c2bab0d571c93590fd495a9a9a10c34">&#9670;&#160;</a></span>prepareStep()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void FEDD::TimeSteppingTools::prepareStep </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Select the upcoming increment before constructing a system. Apply prescribed intervals, land on interval/final boundaries, restore the incoming checkpoint increment once and refresh variable-step BDF coefficients. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1TimeSteppingTools_a5c2bab0d571c93590fd495a9a9a10c34_cgraph.png" border="0" usemap="#aclassFEDD_1_1TimeSteppingTools_a5c2bab0d571c93590fd495a9a9a10c34_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1TimeSteppingTools_a5c2bab0d571c93590fd495a9a9a10c34_cgraph" id="aclassFEDD_1_1TimeSteppingTools_a5c2bab0d571c93590fd495a9a9a10c34_cgraph">
+<area shape="rect" title="Select the upcoming increment before constructing a system. Apply prescribed intervals,..." alt="" coords="5,29,179,70"/>
+<area shape="poly" title=" " alt="" coords="50,29,48,19,55,10,70,5,92,3,116,5,130,11,128,16,115,10,92,8,71,10,58,15,53,21,55,28"/>
+<area shape="rect" href="classFEDD_1_1TimeSteppingTools.html#a97417e8dc70f5afe300cbe378a189085" title="Publish the current clock and actual history times to checkpoint writers." alt="" coords="227,29,400,70"/>
+<area shape="poly" title=" " alt="" coords="179,47,211,47,211,52,179,52"/>
+<area shape="poly" title=" " alt="" coords="272,29,269,19,276,10,291,5,313,3,337,5,352,11,349,16,336,10,313,8,292,10,279,15,275,21,277,28"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1TimeSteppingTools_a5c2bab0d571c93590fd495a9a9a10c34_icgraph.png" border="0" usemap="#aclassFEDD_1_1TimeSteppingTools_a5c2bab0d571c93590fd495a9a9a10c34_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1TimeSteppingTools_a5c2bab0d571c93590fd495a9a9a10c34_icgraph" id="aclassFEDD_1_1TimeSteppingTools_a5c2bab0d571c93590fd495a9a9a10c34_icgraph">
+<area shape="rect" title="Select the upcoming increment before constructing a system. Apply prescribed intervals,..." alt="" coords="5,29,179,70"/>
+<area shape="poly" title=" " alt="" coords="120,16,109,10,92,8,76,10,66,14,62,20,64,28,59,29,57,19,62,10,74,5,92,3,111,5,122,11"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a97417e8dc70f5afe300cbe378a189085" name="a97417e8dc70f5afe300cbe378a189085"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a97417e8dc70f5afe300cbe378a189085">&#9670;&#160;</a></span>publishClock()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void FEDD::TimeSteppingTools::publishClock </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Publish the current clock and actual history times to checkpoint writers. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1TimeSteppingTools_a97417e8dc70f5afe300cbe378a189085_cgraph.png" border="0" usemap="#aclassFEDD_1_1TimeSteppingTools_a97417e8dc70f5afe300cbe378a189085_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1TimeSteppingTools_a97417e8dc70f5afe300cbe378a189085_cgraph" id="aclassFEDD_1_1TimeSteppingTools_a97417e8dc70f5afe300cbe378a189085_cgraph">
+<area shape="rect" title="Publish the current clock and actual history times to checkpoint writers." alt="" coords="5,29,179,70"/>
+<area shape="poly" title=" " alt="" coords="59,29,57,19,62,10,74,5,92,3,111,5,122,11,120,16,109,10,92,8,76,10,66,14,62,20,64,28"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1TimeSteppingTools_a97417e8dc70f5afe300cbe378a189085_icgraph.png" border="0" usemap="#aclassFEDD_1_1TimeSteppingTools_a97417e8dc70f5afe300cbe378a189085_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1TimeSteppingTools_a97417e8dc70f5afe300cbe378a189085_icgraph" id="aclassFEDD_1_1TimeSteppingTools_a97417e8dc70f5afe300cbe378a189085_icgraph">
+<area shape="rect" title="Publish the current clock and actual history times to checkpoint writers." alt="" coords="227,29,400,70"/>
+<area shape="poly" title=" " alt="" coords="349,16,336,10,313,8,292,10,279,15,275,21,277,28,272,29,269,19,276,10,291,5,313,3,337,5,352,11"/>
+<area shape="rect" href="classFEDD_1_1TimeSteppingTools.html#a5c2bab0d571c93590fd495a9a9a10c34" title="Select the upcoming increment before constructing a system. Apply prescribed intervals,..." alt="" coords="5,29,179,70"/>
+<area shape="poly" title=" " alt="" coords="211,52,179,52,179,47,211,47"/>
+<area shape="poly" title=" " alt="" coords="128,16,115,10,92,8,71,10,58,15,53,21,55,28,50,29,48,19,55,10,70,5,92,3,116,5,130,11"/>
+</map>
+</div>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following files:<ul>
 <li>feddlib/problems/Solver/<a class="el" href="TimeSteppingTools_8hpp_source.html">TimeSteppingTools.hpp</a></li>
 <li>feddlib/problems/Solver/<b>TimeSteppingTools.cpp</b></li>

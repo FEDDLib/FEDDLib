@@ -713,208 +713,211 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('NavierStokes__
 <div class="line"><a id="l00604" name="l00604"></a><span class="lineno">  604</span> </div>
 <div class="line"><a id="l00605" name="l00605"></a><span class="lineno">  605</span><span class="keyword">template</span>&lt;<span class="keyword">class</span> SC,<span class="keyword">class</span> LO,<span class="keyword">class</span> GO,<span class="keyword">class</span> NO&gt;</div>
 <div class="line"><a id="l00606" name="l00606"></a><span class="lineno">  606</span><span class="keywordtype">void</span> NavierStokes&lt;SC,LO,GO,NO&gt;::reAssemble(std::string type)<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l00607" name="l00607"></a><span class="lineno">  607</span> </div>
-<div class="line"><a id="l00608" name="l00608"></a><span class="lineno">  608</span>   </div>
-<div class="line"><a id="l00609" name="l00609"></a><span class="lineno">  609</span>    <span class="keywordflow">if</span> (this-&gt;verbose_)</div>
-<div class="line"><a id="l00610" name="l00610"></a><span class="lineno">  610</span>        std::cout &lt;&lt; <span class="stringliteral">&quot;-- Reassembly Navier-Stokes (&quot;</span>&lt;&lt; type &lt;&lt;<span class="stringliteral">&quot;) ... &quot;</span> &lt;&lt; std::flush;</div>
-<div class="line"><a id="l00611" name="l00611"></a><span class="lineno">  611</span>    </div>
-<div class="line"><a id="l00612" name="l00612"></a><span class="lineno">  612</span>    <span class="keywordtype">double</span> density = this-&gt;parameterList_-&gt;sublist(<span class="stringliteral">&quot;Parameter&quot;</span>).get(<span class="stringliteral">&quot;Density&quot;</span>,1.);</div>
-<div class="line"><a id="l00613" name="l00613"></a><span class="lineno">  613</span> </div>
-<div class="line"><a id="l00614" name="l00614"></a><span class="lineno">  614</span>    <span class="comment">// If we use augmented lagrange, the matrix fe-stencil increases and we need to allocate more nnz entries</span></div>
-<div class="line"><a id="l00615" name="l00615"></a><span class="lineno">  615</span>    <span class="keywordtype">int</span> allocationFactor = 1;</div>
-<div class="line"><a id="l00616" name="l00616"></a><span class="lineno">  616</span>    <span class="keywordflow">if</span>(augmentedLagrange_)</div>
-<div class="line"><a id="l00617" name="l00617"></a><span class="lineno">  617</span>        allocationFactor = 3;</div>
-<div class="line"><a id="l00618" name="l00618"></a><span class="lineno">  618</span>    MatrixPtr_Type ANW = Teuchos::rcp(<span class="keyword">new</span> Matrix_Type( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), allocationFactor*this-&gt;getDomain(0)-&gt;getDimension() * this-&gt;getDomain(0)-&gt;getApproxEntriesPerRow() ) );</div>
-<div class="line"><a id="l00619" name="l00619"></a><span class="lineno">  619</span>    <span class="keywordflow">if</span> (type==<span class="stringliteral">&quot;FixedPoint&quot;</span>) {</div>
-<div class="line"><a id="l00620" name="l00620"></a><span class="lineno">  620</span>        </div>
-<div class="line"><a id="l00621" name="l00621"></a><span class="lineno">  621</span>        MultiVectorConstPtr_Type u = this-&gt;solution_-&gt;getBlock(0);</div>
-<div class="line"><a id="l00622" name="l00622"></a><span class="lineno">  622</span>        u_rep_-&gt;importFromVector(u, <span class="keyword">true</span>);</div>
-<div class="line"><a id="l00623" name="l00623"></a><span class="lineno">  623</span> </div>
-<div class="line"><a id="l00624" name="l00624"></a><span class="lineno">  624</span>        MatrixPtr_Type N = Teuchos::rcp(<span class="keyword">new</span> Matrix_Type( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getDimension() * this-&gt;getDomain(0)-&gt;getApproxEntriesPerRow() ) );</div>
-<div class="line"><a id="l00625" name="l00625"></a><span class="lineno">  625</span>        this-&gt;feFactory_-&gt;assemblyAdvectionVecField( this-&gt;dim_, this-&gt;domain_FEType_vec_.at(0), N, u_rep_, <span class="keyword">true</span> );</div>
-<div class="line"><a id="l00626" name="l00626"></a><span class="lineno">  626</span>        </div>
-<div class="line"><a id="l00627" name="l00627"></a><span class="lineno">  627</span>        N-&gt;resumeFill();</div>
-<div class="line"><a id="l00628" name="l00628"></a><span class="lineno">  628</span>        N-&gt;scale(density);</div>
-<div class="line"><a id="l00629" name="l00629"></a><span class="lineno">  629</span>        N-&gt;fillComplete( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getMapVecFieldUnique());</div>
-<div class="line"><a id="l00630" name="l00630"></a><span class="lineno">  630</span>        </div>
-<div class="line"><a id="l00631" name="l00631"></a><span class="lineno">  631</span>        A_-&gt;addMatrix(1.,ANW,0.);</div>
-<div class="line"><a id="l00632" name="l00632"></a><span class="lineno">  632</span>        N-&gt;addMatrix(1.,ANW,1.);</div>
-<div class="line"><a id="l00633" name="l00633"></a><span class="lineno">  633</span> </div>
-<div class="line"><a id="l00634" name="l00634"></a><span class="lineno">  634</span>    }</div>
-<div class="line"><a id="l00635" name="l00635"></a><span class="lineno">  635</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span>(type==<span class="stringliteral">&quot;Newton&quot;</span>){ <span class="comment">// We assume that reAssmble(&quot;FixedPoint&quot;) was already called for the current iterate</span></div>
-<div class="line"><a id="l00636" name="l00636"></a><span class="lineno">  636</span>        </div>
-<div class="line"><a id="l00637" name="l00637"></a><span class="lineno">  637</span>        MatrixPtr_Type W = Teuchos::rcp(<span class="keyword">new</span> Matrix_Type( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getDimension() * this-&gt;getDomain(0)-&gt;getApproxEntriesPerRow() ) );</div>
-<div class="line"><a id="l00638" name="l00638"></a><span class="lineno">  638</span>        this-&gt;feFactory_-&gt;assemblyAdvectionInUVecField( this-&gt;dim_, this-&gt;domain_FEType_vec_.at(0), W, u_rep_, <span class="keyword">true</span> );</div>
-<div class="line"><a id="l00639" name="l00639"></a><span class="lineno">  639</span>        W-&gt;resumeFill();</div>
-<div class="line"><a id="l00640" name="l00640"></a><span class="lineno">  640</span>        W-&gt;scale(density);</div>
-<div class="line"><a id="l00641" name="l00641"></a><span class="lineno">  641</span>        W-&gt;fillComplete( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getMapVecFieldUnique());</div>
-<div class="line"><a id="l00642" name="l00642"></a><span class="lineno">  642</span>        this-&gt;system_-&gt;getBlock( 0, 0 )-&gt;addMatrix(1.,ANW,0.);</div>
-<div class="line"><a id="l00643" name="l00643"></a><span class="lineno">  643</span>        W-&gt;addMatrix(1.,ANW,1.);</div>
-<div class="line"><a id="l00644" name="l00644"></a><span class="lineno">  644</span>        </div>
-<div class="line"><a id="l00645" name="l00645"></a><span class="lineno">  645</span>    }</div>
-<div class="line"><a id="l00646" name="l00646"></a><span class="lineno">  646</span>    </div>
-<div class="line"><a id="l00647" name="l00647"></a><span class="lineno">  647</span>    <span class="keywordflow">if</span>(augmentedLagrange_)</div>
-<div class="line"><a id="l00648" name="l00648"></a><span class="lineno">  648</span>        BT_Mp_B_-&gt;addMatrix(1.,ANW,1.);</div>
-<div class="line"><a id="l00649" name="l00649"></a><span class="lineno">  649</span> </div>
-<div class="line"><a id="l00650" name="l00650"></a><span class="lineno">  650</span>    ANW-&gt;fillComplete( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getMapVecFieldUnique() );</div>
-<div class="line"><a id="l00651" name="l00651"></a><span class="lineno">  651</span> </div>
-<div class="line"><a id="l00652" name="l00652"></a><span class="lineno">  652</span>    this-&gt;system_-&gt;addBlock( ANW, 0, 0 );</div>
-<div class="line"><a id="l00653" name="l00653"></a><span class="lineno">  653</span> </div>
-<div class="line"><a id="l00654" name="l00654"></a><span class="lineno">  654</span>    <span class="keywordflow">if</span> (this-&gt;verbose_)</div>
-<div class="line"><a id="l00655" name="l00655"></a><span class="lineno">  655</span>        std::cout &lt;&lt; <span class="stringliteral">&quot;done -- &quot;</span> &lt;&lt; std::endl;</div>
-<div class="line"><a id="l00656" name="l00656"></a><span class="lineno">  656</span>}</div>
-<div class="line"><a id="l00657" name="l00657"></a><span class="lineno">  657</span> </div>
-<div class="line"><a id="l00658" name="l00658"></a><span class="lineno">  658</span><span class="comment">// This function assembles only the non zero pattern of the block (0,0) of the system matrix</span></div>
-<div class="line"><a id="l00659" name="l00659"></a><span class="lineno">  659</span><span class="comment">// This is done by using a zero solution vector zeroVec</span></div>
-<div class="line"><a id="l00660" name="l00660"></a><span class="lineno">  660</span><span class="comment">// Then, the advection matrices are assembled and added to an empty matrix ANW</span></div>
-<div class="line"><a id="l00661" name="l00661"></a><span class="lineno">  661</span><span class="comment">// The resulting matrix ANW contains then the non zero pattern </span></div>
-<div class="line"><a id="l00662" name="l00662"></a><span class="lineno">  662</span><span class="comment">// This is then stored as NNZ_A_</span></div>
-<div class="line"><a id="l00663" name="l00663"></a><span class="lineno">  663</span><span class="keyword">template</span>&lt;<span class="keyword">class</span> SC,<span class="keyword">class</span> LO,<span class="keyword">class</span> GO,<span class="keyword">class</span> NO&gt;</div>
-<div class="line"><a id="l00664" name="l00664"></a><span class="lineno">  664</span><span class="keywordtype">void</span> NavierStokes&lt;SC,LO,GO,NO&gt;::establishNNZPattern()<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l00665" name="l00665"></a><span class="lineno">  665</span> </div>
-<div class="line"><a id="l00666" name="l00666"></a><span class="lineno">  666</span>   </div>
-<div class="line"><a id="l00667" name="l00667"></a><span class="lineno">  667</span>    <span class="keywordflow">if</span> (this-&gt;verbose_)</div>
-<div class="line"><a id="l00668" name="l00668"></a><span class="lineno">  668</span>        std::cout &lt;&lt; <span class="stringliteral">&quot;-- Establish NNZ Pattern Navier-Stokes ... &quot;</span> &lt;&lt; std::flush;</div>
-<div class="line"><a id="l00669" name="l00669"></a><span class="lineno">  669</span>    </div>
-<div class="line"><a id="l00670" name="l00670"></a><span class="lineno">  670</span>    MatrixPtr_Type ANW = Teuchos::rcp(<span class="keyword">new</span> Matrix_Type( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getDimension() * this-&gt;getDomain(0)-&gt;getApproxEntriesPerRow() ) );</div>
-<div class="line"><a id="l00671" name="l00671"></a><span class="lineno">  671</span>        </div>
-<div class="line"><a id="l00672" name="l00672"></a><span class="lineno">  672</span>    MultiVectorPtr_Type zeroVec = Teuchos::rcp( <span class="keyword">new</span> MultiVector_Type( this-&gt;getDomain(0)-&gt;getMapVecFieldRepeated(), 1 ) );</div>
-<div class="line"><a id="l00673" name="l00673"></a><span class="lineno">  673</span>    zeroVec-&gt;putScalar(0.0);</div>
-<div class="line"><a id="l00674" name="l00674"></a><span class="lineno">  674</span> </div>
-<div class="line"><a id="l00675" name="l00675"></a><span class="lineno">  675</span>    MatrixPtr_Type N = Teuchos::rcp(<span class="keyword">new</span> Matrix_Type( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getDimension() * this-&gt;getDomain(0)-&gt;getApproxEntriesPerRow() ) );</div>
-<div class="line"><a id="l00676" name="l00676"></a><span class="lineno">  676</span>    this-&gt;feFactory_-&gt;assemblyAdvectionVecField( this-&gt;dim_, this-&gt;domain_FEType_vec_.at(0), N, zeroVec, <span class="keyword">true</span> );</div>
-<div class="line"><a id="l00677" name="l00677"></a><span class="lineno">  677</span>    </div>
-<div class="line"><a id="l00678" name="l00678"></a><span class="lineno">  678</span>    N-&gt;addMatrix(1.,ANW,0.);</div>
-<div class="line"><a id="l00679" name="l00679"></a><span class="lineno">  679</span>     </div>
-<div class="line"><a id="l00680" name="l00680"></a><span class="lineno">  680</span>    MatrixPtr_Type W = Teuchos::rcp(<span class="keyword">new</span> Matrix_Type( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getDimension() * this-&gt;getDomain(0)-&gt;getApproxEntriesPerRow() ) );</div>
-<div class="line"><a id="l00681" name="l00681"></a><span class="lineno">  681</span>    this-&gt;feFactory_-&gt;assemblyAdvectionInUVecField( this-&gt;dim_, this-&gt;domain_FEType_vec_.at(0), W, zeroVec, <span class="keyword">true</span> );</div>
-<div class="line"><a id="l00682" name="l00682"></a><span class="lineno">  682</span> </div>
-<div class="line"><a id="l00683" name="l00683"></a><span class="lineno">  683</span>    W-&gt;addMatrix(1.,ANW,1.);</div>
-<div class="line"><a id="l00684" name="l00684"></a><span class="lineno">  684</span>    </div>
-<div class="line"><a id="l00685" name="l00685"></a><span class="lineno">  685</span>    ANW-&gt;fillComplete( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getMapVecFieldUnique() );</div>
-<div class="line"><a id="l00686" name="l00686"></a><span class="lineno">  686</span> </div>
-<div class="line"><a id="l00687" name="l00687"></a><span class="lineno">  687</span>    NNZ_A_= ANW;</div>
-<div class="line"><a id="l00688" name="l00688"></a><span class="lineno">  688</span> </div>
-<div class="line"><a id="l00689" name="l00689"></a><span class="lineno">  689</span>    <span class="keywordflow">if</span> (this-&gt;verbose_)</div>
-<div class="line"><a id="l00690" name="l00690"></a><span class="lineno">  690</span>        std::cout &lt;&lt; <span class="stringliteral">&quot;done -- &quot;</span> &lt;&lt; std::endl;</div>
-<div class="line"><a id="l00691" name="l00691"></a><span class="lineno">  691</span>}</div>
-<div class="line"><a id="l00692" name="l00692"></a><span class="lineno">  692</span> </div>
-<div class="line"><a id="l00693" name="l00693"></a><span class="lineno">  693</span><span class="keyword">template</span>&lt;<span class="keyword">class</span> SC,<span class="keyword">class</span> LO,<span class="keyword">class</span> GO,<span class="keyword">class</span> NO&gt;</div>
-<div class="line"><a id="l00694" name="l00694"></a><span class="lineno">  694</span><span class="keywordtype">void</span> NavierStokes&lt;SC,LO,GO,NO&gt;::reAssembleExtrapolation(BlockMultiVectorPtrArray_Type previousSolutions){</div>
-<div class="line"><a id="l00695" name="l00695"></a><span class="lineno">  695</span> </div>
-<div class="line"><a id="l00696" name="l00696"></a><span class="lineno">  696</span>    <span class="keywordflow">if</span> (this-&gt;verbose_)</div>
-<div class="line"><a id="l00697" name="l00697"></a><span class="lineno">  697</span>        std::cout &lt;&lt; <span class="stringliteral">&quot;-- Reassembly Navier-Stokes (Extrapolation) ... &quot;</span> &lt;&lt; std::flush;</div>
+<div class="line"><a id="l00607" name="l00607"></a><span class="lineno">  607</span>    TEUCHOS_TEST_FOR_EXCEPTION(type == <span class="stringliteral">&quot;Extrapolation&quot;</span>, std::invalid_argument,</div>
+<div class="line"><a id="l00608" name="l00608"></a><span class="lineno">  608</span>        <span class="stringliteral">&quot;NavierStokes does not support Extrapolation as a linearization method.&quot;</span>);</div>
+<div class="line"><a id="l00609" name="l00609"></a><span class="lineno">  609</span>   </div>
+<div class="line"><a id="l00610" name="l00610"></a><span class="lineno">  610</span>    <span class="keywordflow">if</span> (this-&gt;verbose_)</div>
+<div class="line"><a id="l00611" name="l00611"></a><span class="lineno">  611</span>        std::cout &lt;&lt; <span class="stringliteral">&quot;-- Reassembly Navier-Stokes (&quot;</span>&lt;&lt; type &lt;&lt;<span class="stringliteral">&quot;) ... &quot;</span> &lt;&lt; std::flush;</div>
+<div class="line"><a id="l00612" name="l00612"></a><span class="lineno">  612</span>    </div>
+<div class="line"><a id="l00613" name="l00613"></a><span class="lineno">  613</span>    <span class="keywordtype">double</span> density = this-&gt;parameterList_-&gt;sublist(<span class="stringliteral">&quot;Parameter&quot;</span>).get(<span class="stringliteral">&quot;Density&quot;</span>,1.);</div>
+<div class="line"><a id="l00614" name="l00614"></a><span class="lineno">  614</span> </div>
+<div class="line"><a id="l00615" name="l00615"></a><span class="lineno">  615</span>    <span class="comment">// If we use augmented lagrange, the matrix fe-stencil increases and we need to allocate more nnz entries</span></div>
+<div class="line"><a id="l00616" name="l00616"></a><span class="lineno">  616</span>    <span class="keywordtype">int</span> allocationFactor = 1;</div>
+<div class="line"><a id="l00617" name="l00617"></a><span class="lineno">  617</span>    <span class="keywordflow">if</span>(augmentedLagrange_)</div>
+<div class="line"><a id="l00618" name="l00618"></a><span class="lineno">  618</span>        allocationFactor = 3;</div>
+<div class="line"><a id="l00619" name="l00619"></a><span class="lineno">  619</span>    MatrixPtr_Type ANW = Teuchos::rcp(<span class="keyword">new</span> Matrix_Type( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), allocationFactor*this-&gt;getDomain(0)-&gt;getDimension() * this-&gt;getDomain(0)-&gt;getApproxEntriesPerRow() ) );</div>
+<div class="line"><a id="l00620" name="l00620"></a><span class="lineno">  620</span>    <span class="keywordflow">if</span> (type==<span class="stringliteral">&quot;FixedPoint&quot;</span>) {</div>
+<div class="line"><a id="l00621" name="l00621"></a><span class="lineno">  621</span>        </div>
+<div class="line"><a id="l00622" name="l00622"></a><span class="lineno">  622</span>        MultiVectorConstPtr_Type u = this-&gt;solution_-&gt;getBlock(0);</div>
+<div class="line"><a id="l00623" name="l00623"></a><span class="lineno">  623</span>        u_rep_-&gt;importFromVector(u, <span class="keyword">true</span>);</div>
+<div class="line"><a id="l00624" name="l00624"></a><span class="lineno">  624</span> </div>
+<div class="line"><a id="l00625" name="l00625"></a><span class="lineno">  625</span>        MatrixPtr_Type N = Teuchos::rcp(<span class="keyword">new</span> Matrix_Type( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getDimension() * this-&gt;getDomain(0)-&gt;getApproxEntriesPerRow() ) );</div>
+<div class="line"><a id="l00626" name="l00626"></a><span class="lineno">  626</span>        this-&gt;feFactory_-&gt;assemblyAdvectionVecField( this-&gt;dim_, this-&gt;domain_FEType_vec_.at(0), N, u_rep_, <span class="keyword">true</span> );</div>
+<div class="line"><a id="l00627" name="l00627"></a><span class="lineno">  627</span>        </div>
+<div class="line"><a id="l00628" name="l00628"></a><span class="lineno">  628</span>        N-&gt;resumeFill();</div>
+<div class="line"><a id="l00629" name="l00629"></a><span class="lineno">  629</span>        N-&gt;scale(density);</div>
+<div class="line"><a id="l00630" name="l00630"></a><span class="lineno">  630</span>        N-&gt;fillComplete( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getMapVecFieldUnique());</div>
+<div class="line"><a id="l00631" name="l00631"></a><span class="lineno">  631</span>        </div>
+<div class="line"><a id="l00632" name="l00632"></a><span class="lineno">  632</span>        A_-&gt;addMatrix(1.,ANW,0.);</div>
+<div class="line"><a id="l00633" name="l00633"></a><span class="lineno">  633</span>        N-&gt;addMatrix(1.,ANW,1.);</div>
+<div class="line"><a id="l00634" name="l00634"></a><span class="lineno">  634</span> </div>
+<div class="line"><a id="l00635" name="l00635"></a><span class="lineno">  635</span>    }</div>
+<div class="line"><a id="l00636" name="l00636"></a><span class="lineno">  636</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span>(type==<span class="stringliteral">&quot;Newton&quot;</span>){ <span class="comment">// We assume that reAssmble(&quot;FixedPoint&quot;) was already called for the current iterate</span></div>
+<div class="line"><a id="l00637" name="l00637"></a><span class="lineno">  637</span>        </div>
+<div class="line"><a id="l00638" name="l00638"></a><span class="lineno">  638</span>        MatrixPtr_Type W = Teuchos::rcp(<span class="keyword">new</span> Matrix_Type( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getDimension() * this-&gt;getDomain(0)-&gt;getApproxEntriesPerRow() ) );</div>
+<div class="line"><a id="l00639" name="l00639"></a><span class="lineno">  639</span>        this-&gt;feFactory_-&gt;assemblyAdvectionInUVecField( this-&gt;dim_, this-&gt;domain_FEType_vec_.at(0), W, u_rep_, <span class="keyword">true</span> );</div>
+<div class="line"><a id="l00640" name="l00640"></a><span class="lineno">  640</span>        W-&gt;resumeFill();</div>
+<div class="line"><a id="l00641" name="l00641"></a><span class="lineno">  641</span>        W-&gt;scale(density);</div>
+<div class="line"><a id="l00642" name="l00642"></a><span class="lineno">  642</span>        W-&gt;fillComplete( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getMapVecFieldUnique());</div>
+<div class="line"><a id="l00643" name="l00643"></a><span class="lineno">  643</span>        this-&gt;system_-&gt;getBlock( 0, 0 )-&gt;addMatrix(1.,ANW,0.);</div>
+<div class="line"><a id="l00644" name="l00644"></a><span class="lineno">  644</span>        W-&gt;addMatrix(1.,ANW,1.);</div>
+<div class="line"><a id="l00645" name="l00645"></a><span class="lineno">  645</span>        </div>
+<div class="line"><a id="l00646" name="l00646"></a><span class="lineno">  646</span>    }</div>
+<div class="line"><a id="l00647" name="l00647"></a><span class="lineno">  647</span>    </div>
+<div class="line"><a id="l00648" name="l00648"></a><span class="lineno">  648</span>    <span class="keywordflow">if</span>(augmentedLagrange_)</div>
+<div class="line"><a id="l00649" name="l00649"></a><span class="lineno">  649</span>        BT_Mp_B_-&gt;addMatrix(1.,ANW,1.);</div>
+<div class="line"><a id="l00650" name="l00650"></a><span class="lineno">  650</span> </div>
+<div class="line"><a id="l00651" name="l00651"></a><span class="lineno">  651</span>    ANW-&gt;fillComplete( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getMapVecFieldUnique() );</div>
+<div class="line"><a id="l00652" name="l00652"></a><span class="lineno">  652</span> </div>
+<div class="line"><a id="l00653" name="l00653"></a><span class="lineno">  653</span>    this-&gt;system_-&gt;addBlock( ANW, 0, 0 );</div>
+<div class="line"><a id="l00654" name="l00654"></a><span class="lineno">  654</span> </div>
+<div class="line"><a id="l00655" name="l00655"></a><span class="lineno">  655</span>    <span class="keywordflow">if</span> (this-&gt;verbose_)</div>
+<div class="line"><a id="l00656" name="l00656"></a><span class="lineno">  656</span>        std::cout &lt;&lt; <span class="stringliteral">&quot;done -- &quot;</span> &lt;&lt; std::endl;</div>
+<div class="line"><a id="l00657" name="l00657"></a><span class="lineno">  657</span>}</div>
+<div class="line"><a id="l00658" name="l00658"></a><span class="lineno">  658</span> </div>
+<div class="line"><a id="l00659" name="l00659"></a><span class="lineno">  659</span><span class="comment">// This function assembles only the non zero pattern of the block (0,0) of the system matrix</span></div>
+<div class="line"><a id="l00660" name="l00660"></a><span class="lineno">  660</span><span class="comment">// This is done by using a zero solution vector zeroVec</span></div>
+<div class="line"><a id="l00661" name="l00661"></a><span class="lineno">  661</span><span class="comment">// Then, the advection matrices are assembled and added to an empty matrix ANW</span></div>
+<div class="line"><a id="l00662" name="l00662"></a><span class="lineno">  662</span><span class="comment">// The resulting matrix ANW contains then the non zero pattern </span></div>
+<div class="line"><a id="l00663" name="l00663"></a><span class="lineno">  663</span><span class="comment">// This is then stored as NNZ_A_</span></div>
+<div class="line"><a id="l00664" name="l00664"></a><span class="lineno">  664</span><span class="keyword">template</span>&lt;<span class="keyword">class</span> SC,<span class="keyword">class</span> LO,<span class="keyword">class</span> GO,<span class="keyword">class</span> NO&gt;</div>
+<div class="line"><a id="l00665" name="l00665"></a><span class="lineno">  665</span><span class="keywordtype">void</span> NavierStokes&lt;SC,LO,GO,NO&gt;::establishNNZPattern()<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l00666" name="l00666"></a><span class="lineno">  666</span> </div>
+<div class="line"><a id="l00667" name="l00667"></a><span class="lineno">  667</span>   </div>
+<div class="line"><a id="l00668" name="l00668"></a><span class="lineno">  668</span>    <span class="keywordflow">if</span> (this-&gt;verbose_)</div>
+<div class="line"><a id="l00669" name="l00669"></a><span class="lineno">  669</span>        std::cout &lt;&lt; <span class="stringliteral">&quot;-- Establish NNZ Pattern Navier-Stokes ... &quot;</span> &lt;&lt; std::flush;</div>
+<div class="line"><a id="l00670" name="l00670"></a><span class="lineno">  670</span>    </div>
+<div class="line"><a id="l00671" name="l00671"></a><span class="lineno">  671</span>    MatrixPtr_Type ANW = Teuchos::rcp(<span class="keyword">new</span> Matrix_Type( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getDimension() * this-&gt;getDomain(0)-&gt;getApproxEntriesPerRow() ) );</div>
+<div class="line"><a id="l00672" name="l00672"></a><span class="lineno">  672</span>        </div>
+<div class="line"><a id="l00673" name="l00673"></a><span class="lineno">  673</span>    MultiVectorPtr_Type zeroVec = Teuchos::rcp( <span class="keyword">new</span> MultiVector_Type( this-&gt;getDomain(0)-&gt;getMapVecFieldRepeated(), 1 ) );</div>
+<div class="line"><a id="l00674" name="l00674"></a><span class="lineno">  674</span>    zeroVec-&gt;putScalar(0.0);</div>
+<div class="line"><a id="l00675" name="l00675"></a><span class="lineno">  675</span> </div>
+<div class="line"><a id="l00676" name="l00676"></a><span class="lineno">  676</span>    MatrixPtr_Type N = Teuchos::rcp(<span class="keyword">new</span> Matrix_Type( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getDimension() * this-&gt;getDomain(0)-&gt;getApproxEntriesPerRow() ) );</div>
+<div class="line"><a id="l00677" name="l00677"></a><span class="lineno">  677</span>    this-&gt;feFactory_-&gt;assemblyAdvectionVecField( this-&gt;dim_, this-&gt;domain_FEType_vec_.at(0), N, zeroVec, <span class="keyword">true</span> );</div>
+<div class="line"><a id="l00678" name="l00678"></a><span class="lineno">  678</span>    </div>
+<div class="line"><a id="l00679" name="l00679"></a><span class="lineno">  679</span>    N-&gt;addMatrix(1.,ANW,0.);</div>
+<div class="line"><a id="l00680" name="l00680"></a><span class="lineno">  680</span>     </div>
+<div class="line"><a id="l00681" name="l00681"></a><span class="lineno">  681</span>    MatrixPtr_Type W = Teuchos::rcp(<span class="keyword">new</span> Matrix_Type( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getDimension() * this-&gt;getDomain(0)-&gt;getApproxEntriesPerRow() ) );</div>
+<div class="line"><a id="l00682" name="l00682"></a><span class="lineno">  682</span>    this-&gt;feFactory_-&gt;assemblyAdvectionInUVecField( this-&gt;dim_, this-&gt;domain_FEType_vec_.at(0), W, zeroVec, <span class="keyword">true</span> );</div>
+<div class="line"><a id="l00683" name="l00683"></a><span class="lineno">  683</span> </div>
+<div class="line"><a id="l00684" name="l00684"></a><span class="lineno">  684</span>    W-&gt;addMatrix(1.,ANW,1.);</div>
+<div class="line"><a id="l00685" name="l00685"></a><span class="lineno">  685</span>    </div>
+<div class="line"><a id="l00686" name="l00686"></a><span class="lineno">  686</span>    ANW-&gt;fillComplete( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getMapVecFieldUnique() );</div>
+<div class="line"><a id="l00687" name="l00687"></a><span class="lineno">  687</span> </div>
+<div class="line"><a id="l00688" name="l00688"></a><span class="lineno">  688</span>    NNZ_A_= ANW;</div>
+<div class="line"><a id="l00689" name="l00689"></a><span class="lineno">  689</span> </div>
+<div class="line"><a id="l00690" name="l00690"></a><span class="lineno">  690</span>    <span class="keywordflow">if</span> (this-&gt;verbose_)</div>
+<div class="line"><a id="l00691" name="l00691"></a><span class="lineno">  691</span>        std::cout &lt;&lt; <span class="stringliteral">&quot;done -- &quot;</span> &lt;&lt; std::endl;</div>
+<div class="line"><a id="l00692" name="l00692"></a><span class="lineno">  692</span>}</div>
+<div class="line"><a id="l00693" name="l00693"></a><span class="lineno">  693</span> </div>
+<div class="line"><a id="l00694" name="l00694"></a><span class="lineno">  694</span><span class="keyword">template</span>&lt;<span class="keyword">class</span> SC,<span class="keyword">class</span> LO,<span class="keyword">class</span> GO,<span class="keyword">class</span> NO&gt;</div>
+<div class="line"><a id="l00695" name="l00695"></a><span class="lineno">  695</span><span class="keywordtype">void</span> NavierStokes&lt;SC,LO,GO,NO&gt;::reAssembleExtrapolation(BlockMultiVectorPtrArray_Type previousSolutions){</div>
+<div class="line"><a id="l00696" name="l00696"></a><span class="lineno">  696</span>    TEUCHOS_TEST_FOR_EXCEPTION(<span class="keyword">true</span>, std::logic_error,</div>
+<div class="line"><a id="l00697" name="l00697"></a><span class="lineno">  697</span>        <span class="stringliteral">&quot;NavierStokes::reAssembleExtrapolation is disabled because it is not connected to the time-stepping solver.&quot;</span>);</div>
 <div class="line"><a id="l00698" name="l00698"></a><span class="lineno">  698</span> </div>
-<div class="line"><a id="l00699" name="l00699"></a><span class="lineno">  699</span>    </div>
-<div class="line"><a id="l00700" name="l00700"></a><span class="lineno">  700</span>    <span class="keywordtype">double</span> density = this-&gt;parameterList_-&gt;sublist(<span class="stringliteral">&quot;Parameter&quot;</span>).get(<span class="stringliteral">&quot;Density&quot;</span>,1.);</div>
+<div class="line"><a id="l00699" name="l00699"></a><span class="lineno">  699</span>    <span class="keywordflow">if</span> (this-&gt;verbose_)</div>
+<div class="line"><a id="l00700" name="l00700"></a><span class="lineno">  700</span>        std::cout &lt;&lt; <span class="stringliteral">&quot;-- Reassembly Navier-Stokes (Extrapolation) ... &quot;</span> &lt;&lt; std::flush;</div>
 <div class="line"><a id="l00701" name="l00701"></a><span class="lineno">  701</span> </div>
-<div class="line"><a id="l00702" name="l00702"></a><span class="lineno">  702</span>    <span class="keywordflow">if</span> (previousSolutions.size()&gt;=2) {</div>
-<div class="line"><a id="l00703" name="l00703"></a><span class="lineno">  703</span> </div>
-<div class="line"><a id="l00704" name="l00704"></a><span class="lineno">  704</span>        MultiVectorPtr_Type extrapolatedVector = Teuchos::rcp( <span class="keyword">new</span> MultiVector_Type( previousSolutions[0]-&gt;getBlock(0) ) );</div>
-<div class="line"><a id="l00705" name="l00705"></a><span class="lineno">  705</span> </div>
-<div class="line"><a id="l00706" name="l00706"></a><span class="lineno">  706</span>        extrapolatedVector-&gt;update( -1., *previousSolutions[1]-&gt;getBlock(0), 2. );</div>
-<div class="line"><a id="l00707" name="l00707"></a><span class="lineno">  707</span> </div>
-<div class="line"><a id="l00708" name="l00708"></a><span class="lineno">  708</span>        u_rep_-&gt;importFromVector(extrapolatedVector, <span class="keyword">true</span>);</div>
-<div class="line"><a id="l00709" name="l00709"></a><span class="lineno">  709</span>    }</div>
-<div class="line"><a id="l00710" name="l00710"></a><span class="lineno">  710</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span>(previousSolutions.size()==1){</div>
-<div class="line"><a id="l00711" name="l00711"></a><span class="lineno">  711</span>        MultiVectorConstPtr_Type u = previousSolutions[0]-&gt;getBlock(0);</div>
-<div class="line"><a id="l00712" name="l00712"></a><span class="lineno">  712</span>        u_rep_-&gt;importFromVector(u, <span class="keyword">true</span>);</div>
-<div class="line"><a id="l00713" name="l00713"></a><span class="lineno">  713</span>    }</div>
-<div class="line"><a id="l00714" name="l00714"></a><span class="lineno">  714</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span> (previousSolutions.size()==0){</div>
-<div class="line"><a id="l00715" name="l00715"></a><span class="lineno">  715</span>        MultiVectorConstPtr_Type u = this-&gt;solution_-&gt;getBlock(0);</div>
-<div class="line"><a id="l00716" name="l00716"></a><span class="lineno">  716</span>        u_rep_-&gt;importFromVector(u, <span class="keyword">true</span>);</div>
-<div class="line"><a id="l00717" name="l00717"></a><span class="lineno">  717</span>    }</div>
-<div class="line"><a id="l00718" name="l00718"></a><span class="lineno">  718</span> </div>
-<div class="line"><a id="l00719" name="l00719"></a><span class="lineno">  719</span>    MatrixPtr_Type ANW = Teuchos::rcp(<span class="keyword">new</span> Matrix_Type( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getDimension() * this-&gt;getDomain(0)-&gt;getApproxEntriesPerRow() ) );</div>
-<div class="line"><a id="l00720" name="l00720"></a><span class="lineno">  720</span> </div>
-<div class="line"><a id="l00721" name="l00721"></a><span class="lineno">  721</span>    MatrixPtr_Type N = Teuchos::rcp(<span class="keyword">new</span> Matrix_Type( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getDimension() * this-&gt;getDomain(0)-&gt;getApproxEntriesPerRow() ) );</div>
-<div class="line"><a id="l00722" name="l00722"></a><span class="lineno">  722</span>    this-&gt;feFactory_-&gt;assemblyAdvectionVecField( this-&gt;dim_, this-&gt;domain_FEType_vec_.at(0), N, u_rep_, <span class="keyword">true</span> );</div>
+<div class="line"><a id="l00702" name="l00702"></a><span class="lineno">  702</span>    </div>
+<div class="line"><a id="l00703" name="l00703"></a><span class="lineno">  703</span>    <span class="keywordtype">double</span> density = this-&gt;parameterList_-&gt;sublist(<span class="stringliteral">&quot;Parameter&quot;</span>).get(<span class="stringliteral">&quot;Density&quot;</span>,1.);</div>
+<div class="line"><a id="l00704" name="l00704"></a><span class="lineno">  704</span> </div>
+<div class="line"><a id="l00705" name="l00705"></a><span class="lineno">  705</span>    <span class="keywordflow">if</span> (previousSolutions.size()&gt;=2) {</div>
+<div class="line"><a id="l00706" name="l00706"></a><span class="lineno">  706</span> </div>
+<div class="line"><a id="l00707" name="l00707"></a><span class="lineno">  707</span>        MultiVectorPtr_Type extrapolatedVector = Teuchos::rcp( <span class="keyword">new</span> MultiVector_Type( previousSolutions[0]-&gt;getBlock(0) ) );</div>
+<div class="line"><a id="l00708" name="l00708"></a><span class="lineno">  708</span> </div>
+<div class="line"><a id="l00709" name="l00709"></a><span class="lineno">  709</span>        extrapolatedVector-&gt;update( -1., *previousSolutions[1]-&gt;getBlock(0), 2. );</div>
+<div class="line"><a id="l00710" name="l00710"></a><span class="lineno">  710</span> </div>
+<div class="line"><a id="l00711" name="l00711"></a><span class="lineno">  711</span>        u_rep_-&gt;importFromVector(extrapolatedVector, <span class="keyword">true</span>);</div>
+<div class="line"><a id="l00712" name="l00712"></a><span class="lineno">  712</span>    }</div>
+<div class="line"><a id="l00713" name="l00713"></a><span class="lineno">  713</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span>(previousSolutions.size()==1){</div>
+<div class="line"><a id="l00714" name="l00714"></a><span class="lineno">  714</span>        MultiVectorConstPtr_Type u = previousSolutions[0]-&gt;getBlock(0);</div>
+<div class="line"><a id="l00715" name="l00715"></a><span class="lineno">  715</span>        u_rep_-&gt;importFromVector(u, <span class="keyword">true</span>);</div>
+<div class="line"><a id="l00716" name="l00716"></a><span class="lineno">  716</span>    }</div>
+<div class="line"><a id="l00717" name="l00717"></a><span class="lineno">  717</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span> (previousSolutions.size()==0){</div>
+<div class="line"><a id="l00718" name="l00718"></a><span class="lineno">  718</span>        MultiVectorConstPtr_Type u = this-&gt;solution_-&gt;getBlock(0);</div>
+<div class="line"><a id="l00719" name="l00719"></a><span class="lineno">  719</span>        u_rep_-&gt;importFromVector(u, <span class="keyword">true</span>);</div>
+<div class="line"><a id="l00720" name="l00720"></a><span class="lineno">  720</span>    }</div>
+<div class="line"><a id="l00721" name="l00721"></a><span class="lineno">  721</span> </div>
+<div class="line"><a id="l00722" name="l00722"></a><span class="lineno">  722</span>    MatrixPtr_Type ANW = Teuchos::rcp(<span class="keyword">new</span> Matrix_Type( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getDimension() * this-&gt;getDomain(0)-&gt;getApproxEntriesPerRow() ) );</div>
 <div class="line"><a id="l00723" name="l00723"></a><span class="lineno">  723</span> </div>
-<div class="line"><a id="l00724" name="l00724"></a><span class="lineno">  724</span>    N-&gt;resumeFill();</div>
-<div class="line"><a id="l00725" name="l00725"></a><span class="lineno">  725</span>    N-&gt;scale(density);</div>
-<div class="line"><a id="l00726" name="l00726"></a><span class="lineno">  726</span>    N-&gt;fillComplete( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getMapVecFieldUnique());</div>
-<div class="line"><a id="l00727" name="l00727"></a><span class="lineno">  727</span> </div>
-<div class="line"><a id="l00728" name="l00728"></a><span class="lineno">  728</span>    A_-&gt;addMatrix(1.,ANW,0.);</div>
-<div class="line"><a id="l00729" name="l00729"></a><span class="lineno">  729</span>    N-&gt;addMatrix(1.,ANW,1.);</div>
+<div class="line"><a id="l00724" name="l00724"></a><span class="lineno">  724</span>    MatrixPtr_Type N = Teuchos::rcp(<span class="keyword">new</span> Matrix_Type( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getDimension() * this-&gt;getDomain(0)-&gt;getApproxEntriesPerRow() ) );</div>
+<div class="line"><a id="l00725" name="l00725"></a><span class="lineno">  725</span>    this-&gt;feFactory_-&gt;assemblyAdvectionVecField( this-&gt;dim_, this-&gt;domain_FEType_vec_.at(0), N, u_rep_, <span class="keyword">true</span> );</div>
+<div class="line"><a id="l00726" name="l00726"></a><span class="lineno">  726</span> </div>
+<div class="line"><a id="l00727" name="l00727"></a><span class="lineno">  727</span>    N-&gt;resumeFill();</div>
+<div class="line"><a id="l00728" name="l00728"></a><span class="lineno">  728</span>    N-&gt;scale(density);</div>
+<div class="line"><a id="l00729" name="l00729"></a><span class="lineno">  729</span>    N-&gt;fillComplete( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getMapVecFieldUnique());</div>
 <div class="line"><a id="l00730" name="l00730"></a><span class="lineno">  730</span> </div>
-<div class="line"><a id="l00731" name="l00731"></a><span class="lineno">  731</span>    ANW-&gt;fillComplete( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getMapVecFieldUnique() );</div>
-<div class="line"><a id="l00732" name="l00732"></a><span class="lineno">  732</span> </div>
-<div class="line"><a id="l00733" name="l00733"></a><span class="lineno">  733</span>    this-&gt;system_-&gt;addBlock( ANW, 0, 0 );</div>
-<div class="line"><a id="l00734" name="l00734"></a><span class="lineno">  734</span>    </div>
-<div class="line"><a id="l00735" name="l00735"></a><span class="lineno">  735</span>    <span class="keywordflow">if</span> (this-&gt;verbose_)</div>
-<div class="line"><a id="l00736" name="l00736"></a><span class="lineno">  736</span>        std::cout &lt;&lt; <span class="stringliteral">&quot;done -- &quot;</span> &lt;&lt; std::endl;</div>
-<div class="line"><a id="l00737" name="l00737"></a><span class="lineno">  737</span>}</div>
-<div class="line"><a id="l00738" name="l00738"></a><span class="lineno">  738</span> </div>
-<div class="line"><a id="l00739" name="l00739"></a><span class="lineno">  739</span><span class="keyword">template</span>&lt;<span class="keyword">class</span> SC,<span class="keyword">class</span> LO,<span class="keyword">class</span> GO,<span class="keyword">class</span> NO&gt;</div>
-<div class="foldopen" id="foldopen00740" data-start="{" data-end="}">
-<div class="line"><a id="l00740" name="l00740"></a><span class="lineno"><a class="line" href="classFEDD_1_1NavierStokes.html#ade0b2fbe57e56350f4285fb43dac06b3">  740</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classFEDD_1_1NavierStokes.html#ade0b2fbe57e56350f4285fb43dac06b3">NavierStokes&lt;SC,LO,GO,NO&gt;::calculateNonLinResidualVec</a>(std::string type, <span class="keywordtype">double</span> time)<span class="keyword"> const</span>{</div>
-<div class="line"><a id="l00741" name="l00741"></a><span class="lineno">  741</span>    </div>
-<div class="line"><a id="l00742" name="l00742"></a><span class="lineno">  742</span>    <span class="keywordflow">if</span> (this-&gt;verbose_)</div>
-<div class="line"><a id="l00743" name="l00743"></a><span class="lineno">  743</span>        std::cout &lt;&lt; <span class="stringliteral">&quot;-- NavierStokes::calculateNonLinResidualVec (&quot;</span>&lt;&lt; type &lt;&lt;<span class="stringliteral">&quot;) ... &quot;</span> &lt;&lt; std::flush;</div>
+<div class="line"><a id="l00731" name="l00731"></a><span class="lineno">  731</span>    A_-&gt;addMatrix(1.,ANW,0.);</div>
+<div class="line"><a id="l00732" name="l00732"></a><span class="lineno">  732</span>    N-&gt;addMatrix(1.,ANW,1.);</div>
+<div class="line"><a id="l00733" name="l00733"></a><span class="lineno">  733</span> </div>
+<div class="line"><a id="l00734" name="l00734"></a><span class="lineno">  734</span>    ANW-&gt;fillComplete( this-&gt;getDomain(0)-&gt;getMapVecFieldUnique(), this-&gt;getDomain(0)-&gt;getMapVecFieldUnique() );</div>
+<div class="line"><a id="l00735" name="l00735"></a><span class="lineno">  735</span> </div>
+<div class="line"><a id="l00736" name="l00736"></a><span class="lineno">  736</span>    this-&gt;system_-&gt;addBlock( ANW, 0, 0 );</div>
+<div class="line"><a id="l00737" name="l00737"></a><span class="lineno">  737</span>    </div>
+<div class="line"><a id="l00738" name="l00738"></a><span class="lineno">  738</span>    <span class="keywordflow">if</span> (this-&gt;verbose_)</div>
+<div class="line"><a id="l00739" name="l00739"></a><span class="lineno">  739</span>        std::cout &lt;&lt; <span class="stringliteral">&quot;done -- &quot;</span> &lt;&lt; std::endl;</div>
+<div class="line"><a id="l00740" name="l00740"></a><span class="lineno">  740</span>}</div>
+<div class="line"><a id="l00741" name="l00741"></a><span class="lineno">  741</span> </div>
+<div class="line"><a id="l00742" name="l00742"></a><span class="lineno">  742</span><span class="keyword">template</span>&lt;<span class="keyword">class</span> SC,<span class="keyword">class</span> LO,<span class="keyword">class</span> GO,<span class="keyword">class</span> NO&gt;</div>
+<div class="foldopen" id="foldopen00743" data-start="{" data-end="}">
+<div class="line"><a id="l00743" name="l00743"></a><span class="lineno"><a class="line" href="classFEDD_1_1NavierStokes.html#ade0b2fbe57e56350f4285fb43dac06b3">  743</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classFEDD_1_1NavierStokes.html#ade0b2fbe57e56350f4285fb43dac06b3">NavierStokes&lt;SC,LO,GO,NO&gt;::calculateNonLinResidualVec</a>(std::string type, <span class="keywordtype">double</span> time)<span class="keyword"> const</span>{</div>
 <div class="line"><a id="l00744" name="l00744"></a><span class="lineno">  744</span>    </div>
-<div class="line"><a id="l00745" name="l00745"></a><span class="lineno">  745</span>    this-&gt;reAssemble(<span class="stringliteral">&quot;FixedPoint&quot;</span>);</div>
-<div class="line"><a id="l00746" name="l00746"></a><span class="lineno">  746</span>    <span class="comment">// We need to account for different parameters of time discretizations here</span></div>
-<div class="line"><a id="l00747" name="l00747"></a><span class="lineno">  747</span>    <span class="comment">// This is ok for bdf with 1.0 scaling of the system. Would be wrong for Crank-Nicolson - might be ok now for CN</span></div>
-<div class="line"><a id="l00748" name="l00748"></a><span class="lineno">  748</span>    <span class="keywordflow">if</span> (this-&gt;coeff_.size() == 0)</div>
-<div class="line"><a id="l00749" name="l00749"></a><span class="lineno">  749</span>        this-&gt;system_-&gt;apply( *this-&gt;solution_, *this-&gt;residualVec_ );</div>
-<div class="line"><a id="l00750" name="l00750"></a><span class="lineno">  750</span>    <span class="keywordflow">else</span></div>
-<div class="line"><a id="l00751" name="l00751"></a><span class="lineno">  751</span>        this-&gt;system_-&gt;apply( *this-&gt;solution_, *this-&gt;residualVec_, this-&gt;coeff_ );</div>
-<div class="line"><a id="l00752" name="l00752"></a><span class="lineno">  752</span>    </div>
-<div class="line"><a id="l00753" name="l00753"></a><span class="lineno">  753</span>    <span class="comment">// The additional component needs to be acconted for in residual as well due to augmented lagrange</span></div>
-<div class="line"><a id="l00754" name="l00754"></a><span class="lineno">  754</span>    <span class="keywordflow">if</span>(augmentedLagrange_){</div>
-<div class="line"><a id="l00755" name="l00755"></a><span class="lineno">  755</span>        MultiVectorPtr_Type rhsAL = Teuchos::rcp( <span class="keyword">new</span> MultiVector_Type( this-&gt;residualVec_-&gt;getBlock(0) ) );</div>
-<div class="line"><a id="l00756" name="l00756"></a><span class="lineno">  756</span>        BT_Mp_-&gt;apply( *this-&gt;residualVec_-&gt;getBlock(1), *rhsAL );</div>
-<div class="line"><a id="l00757" name="l00757"></a><span class="lineno">  757</span>        this-&gt;residualVec_-&gt;getBlockNonConst(0)-&gt;update(1.,*rhsAL,1.);</div>
-<div class="line"><a id="l00758" name="l00758"></a><span class="lineno">  758</span> </div>
-<div class="line"><a id="l00759" name="l00759"></a><span class="lineno">  759</span>    }</div>
-<div class="line"><a id="l00760" name="l00760"></a><span class="lineno">  760</span>    <span class="keywordflow">if</span> (!type.compare(<span class="stringliteral">&quot;standard&quot;</span>)){</div>
-<div class="line"><a id="l00761" name="l00761"></a><span class="lineno">  761</span>        this-&gt;residualVec_-&gt;update(-1.,*this-&gt;rhs_,1.);</div>
-<div class="line"><a id="l00762" name="l00762"></a><span class="lineno">  762</span>        <span class="comment">// this might be set again by the TimeProblem after addition of M*u</span></div>
-<div class="line"><a id="l00763" name="l00763"></a><span class="lineno">  763</span>        this-&gt;bcFactory_-&gt;setVectorMinusBC( this-&gt;residualVec_, this-&gt;solution_, time );</div>
-<div class="line"><a id="l00764" name="l00764"></a><span class="lineno">  764</span>        </div>
-<div class="line"><a id="l00765" name="l00765"></a><span class="lineno">  765</span>    }</div>
-<div class="line"><a id="l00766" name="l00766"></a><span class="lineno">  766</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span>(!type.compare(<span class="stringliteral">&quot;reverse&quot;</span>)){</div>
-<div class="line"><a id="l00767" name="l00767"></a><span class="lineno">  767</span>        this-&gt;residualVec_-&gt;update(1.,*this-&gt;rhs_,-1.); <span class="comment">// this = -1*this + 1*rhs</span></div>
-<div class="line"><a id="l00768" name="l00768"></a><span class="lineno">  768</span>        <span class="comment">// this might be set again by the TimeProblem after addition of M*u</span></div>
-<div class="line"><a id="l00769" name="l00769"></a><span class="lineno">  769</span>        this-&gt;bcFactory_-&gt;setBCMinusVector( this-&gt;residualVec_, this-&gt;solution_, time );    </div>
-<div class="line"><a id="l00770" name="l00770"></a><span class="lineno">  770</span>    }</div>
-<div class="line"><a id="l00771" name="l00771"></a><span class="lineno">  771</span> </div>
-<div class="line"><a id="l00772" name="l00772"></a><span class="lineno">  772</span>}</div>
+<div class="line"><a id="l00745" name="l00745"></a><span class="lineno">  745</span>    <span class="keywordflow">if</span> (this-&gt;verbose_)</div>
+<div class="line"><a id="l00746" name="l00746"></a><span class="lineno">  746</span>        std::cout &lt;&lt; <span class="stringliteral">&quot;-- NavierStokes::calculateNonLinResidualVec (&quot;</span>&lt;&lt; type &lt;&lt;<span class="stringliteral">&quot;) ... &quot;</span> &lt;&lt; std::flush;</div>
+<div class="line"><a id="l00747" name="l00747"></a><span class="lineno">  747</span>    </div>
+<div class="line"><a id="l00748" name="l00748"></a><span class="lineno">  748</span>    this-&gt;reAssemble(<span class="stringliteral">&quot;FixedPoint&quot;</span>);</div>
+<div class="line"><a id="l00749" name="l00749"></a><span class="lineno">  749</span>    <span class="comment">// We need to account for different parameters of time discretizations here</span></div>
+<div class="line"><a id="l00750" name="l00750"></a><span class="lineno">  750</span>    <span class="comment">// This is ok for bdf with 1.0 scaling of the system. Would be wrong for Crank-Nicolson - might be ok now for CN</span></div>
+<div class="line"><a id="l00751" name="l00751"></a><span class="lineno">  751</span>    <span class="keywordflow">if</span> (this-&gt;coeff_.size() == 0)</div>
+<div class="line"><a id="l00752" name="l00752"></a><span class="lineno">  752</span>        this-&gt;system_-&gt;apply( *this-&gt;solution_, *this-&gt;residualVec_ );</div>
+<div class="line"><a id="l00753" name="l00753"></a><span class="lineno">  753</span>    <span class="keywordflow">else</span></div>
+<div class="line"><a id="l00754" name="l00754"></a><span class="lineno">  754</span>        this-&gt;system_-&gt;apply( *this-&gt;solution_, *this-&gt;residualVec_, this-&gt;coeff_ );</div>
+<div class="line"><a id="l00755" name="l00755"></a><span class="lineno">  755</span>    </div>
+<div class="line"><a id="l00756" name="l00756"></a><span class="lineno">  756</span>    <span class="comment">// The additional component needs to be acconted for in residual as well due to augmented lagrange</span></div>
+<div class="line"><a id="l00757" name="l00757"></a><span class="lineno">  757</span>    <span class="keywordflow">if</span>(augmentedLagrange_){</div>
+<div class="line"><a id="l00758" name="l00758"></a><span class="lineno">  758</span>        MultiVectorPtr_Type rhsAL = Teuchos::rcp( <span class="keyword">new</span> MultiVector_Type( this-&gt;residualVec_-&gt;getBlock(0) ) );</div>
+<div class="line"><a id="l00759" name="l00759"></a><span class="lineno">  759</span>        BT_Mp_-&gt;apply( *this-&gt;residualVec_-&gt;getBlock(1), *rhsAL );</div>
+<div class="line"><a id="l00760" name="l00760"></a><span class="lineno">  760</span>        this-&gt;residualVec_-&gt;getBlockNonConst(0)-&gt;update(1.,*rhsAL,1.);</div>
+<div class="line"><a id="l00761" name="l00761"></a><span class="lineno">  761</span> </div>
+<div class="line"><a id="l00762" name="l00762"></a><span class="lineno">  762</span>    }</div>
+<div class="line"><a id="l00763" name="l00763"></a><span class="lineno">  763</span>    <span class="keywordflow">if</span> (!type.compare(<span class="stringliteral">&quot;standard&quot;</span>)){</div>
+<div class="line"><a id="l00764" name="l00764"></a><span class="lineno">  764</span>        this-&gt;residualVec_-&gt;update(-1.,*this-&gt;rhs_,1.);</div>
+<div class="line"><a id="l00765" name="l00765"></a><span class="lineno">  765</span>        <span class="comment">// this might be set again by the TimeProblem after addition of M*u</span></div>
+<div class="line"><a id="l00766" name="l00766"></a><span class="lineno">  766</span>        this-&gt;bcFactory_-&gt;setVectorMinusBC( this-&gt;residualVec_, this-&gt;solution_, time );</div>
+<div class="line"><a id="l00767" name="l00767"></a><span class="lineno">  767</span>        </div>
+<div class="line"><a id="l00768" name="l00768"></a><span class="lineno">  768</span>    }</div>
+<div class="line"><a id="l00769" name="l00769"></a><span class="lineno">  769</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span>(!type.compare(<span class="stringliteral">&quot;reverse&quot;</span>)){</div>
+<div class="line"><a id="l00770" name="l00770"></a><span class="lineno">  770</span>        this-&gt;residualVec_-&gt;update(1.,*this-&gt;rhs_,-1.); <span class="comment">// this = -1*this + 1*rhs</span></div>
+<div class="line"><a id="l00771" name="l00771"></a><span class="lineno">  771</span>        <span class="comment">// this might be set again by the TimeProblem after addition of M*u</span></div>
+<div class="line"><a id="l00772" name="l00772"></a><span class="lineno">  772</span>        this-&gt;bcFactory_-&gt;setBCMinusVector( this-&gt;residualVec_, this-&gt;solution_, time );    </div>
+<div class="line"><a id="l00773" name="l00773"></a><span class="lineno">  773</span>    }</div>
+<div class="line"><a id="l00774" name="l00774"></a><span class="lineno">  774</span> </div>
+<div class="line"><a id="l00775" name="l00775"></a><span class="lineno">  775</span>}</div>
 </div>
-<div class="line"><a id="l00773" name="l00773"></a><span class="lineno">  773</span> </div>
-<div class="line"><a id="l00774" name="l00774"></a><span class="lineno">  774</span><span class="keyword">template</span>&lt;<span class="keyword">class</span> SC,<span class="keyword">class</span> LO,<span class="keyword">class</span> GO,<span class="keyword">class</span> NO&gt;</div>
-<div class="line"><a id="l00775" name="l00775"></a><span class="lineno">  775</span><span class="keywordtype">void</span> NavierStokes&lt;SC,LO,GO,NO&gt;::calculateNonLinResidualVecWithMeshVelo(std::string type, <span class="keywordtype">double</span> time, MultiVectorPtr_Type u_minus_w, MatrixPtr_Type P)<span class="keyword"> const</span>{</div>
 <div class="line"><a id="l00776" name="l00776"></a><span class="lineno">  776</span> </div>
-<div class="line"><a id="l00777" name="l00777"></a><span class="lineno">  777</span> </div>
-<div class="line"><a id="l00778" name="l00778"></a><span class="lineno">  778</span>    this-&gt;reAssembleFSI( <span class="stringliteral">&quot;FixedPoint&quot;</span>, u_minus_w, P );</div>
-<div class="line"><a id="l00779" name="l00779"></a><span class="lineno">  779</span>    </div>
-<div class="line"><a id="l00780" name="l00780"></a><span class="lineno">  780</span>    <span class="comment">// We need to account for different parameters of time discretizations here</span></div>
-<div class="line"><a id="l00781" name="l00781"></a><span class="lineno">  781</span>    <span class="comment">// This is ok for bdf with 1.0 scaling of the system. Would be wrong for Crank-Nicolson</span></div>
+<div class="line"><a id="l00777" name="l00777"></a><span class="lineno">  777</span><span class="keyword">template</span>&lt;<span class="keyword">class</span> SC,<span class="keyword">class</span> LO,<span class="keyword">class</span> GO,<span class="keyword">class</span> NO&gt;</div>
+<div class="line"><a id="l00778" name="l00778"></a><span class="lineno">  778</span><span class="keywordtype">void</span> NavierStokes&lt;SC,LO,GO,NO&gt;::calculateNonLinResidualVecWithMeshVelo(std::string type, <span class="keywordtype">double</span> time, MultiVectorPtr_Type u_minus_w, MatrixPtr_Type P)<span class="keyword"> const</span>{</div>
+<div class="line"><a id="l00779" name="l00779"></a><span class="lineno">  779</span> </div>
+<div class="line"><a id="l00780" name="l00780"></a><span class="lineno">  780</span> </div>
+<div class="line"><a id="l00781" name="l00781"></a><span class="lineno">  781</span>    this-&gt;reAssembleFSI( <span class="stringliteral">&quot;FixedPoint&quot;</span>, u_minus_w, P );</div>
 <div class="line"><a id="l00782" name="l00782"></a><span class="lineno">  782</span>    </div>
-<div class="line"><a id="l00783" name="l00783"></a><span class="lineno">  783</span>    this-&gt;system_-&gt;apply( *this-&gt;solution_, *this-&gt;residualVec_ );</div>
-<div class="line"><a id="l00784" name="l00784"></a><span class="lineno">  784</span> </div>
-<div class="line"><a id="l00785" name="l00785"></a><span class="lineno">  785</span>    <span class="keywordflow">if</span> (!type.compare(<span class="stringliteral">&quot;standard&quot;</span>)){</div>
-<div class="line"><a id="l00786" name="l00786"></a><span class="lineno">  786</span>        this-&gt;residualVec_-&gt;update(-1.,*this-&gt;rhs_,1.);</div>
-<div class="line"><a id="l00787" name="l00787"></a><span class="lineno">  787</span>        <span class="keywordflow">if</span> ( !this-&gt;sourceTerm_.is_null() )</div>
-<div class="line"><a id="l00788" name="l00788"></a><span class="lineno">  788</span>            this-&gt;residualVec_-&gt;update(-1.,*this-&gt;sourceTerm_,1.);</div>
-<div class="line"><a id="l00789" name="l00789"></a><span class="lineno">  789</span>    }</div>
-<div class="line"><a id="l00790" name="l00790"></a><span class="lineno">  790</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span>(!type.compare(<span class="stringliteral">&quot;reverse&quot;</span>)){</div>
-<div class="line"><a id="l00791" name="l00791"></a><span class="lineno">  791</span>        this-&gt;residualVec_-&gt;update(1.,*this-&gt;rhs_,-1.); <span class="comment">// this = -1*this + 1*rhs</span></div>
-<div class="line"><a id="l00792" name="l00792"></a><span class="lineno">  792</span>        <span class="keywordflow">if</span> ( !this-&gt;sourceTerm_.is_null() )</div>
-<div class="line"><a id="l00793" name="l00793"></a><span class="lineno">  793</span>            this-&gt;residualVec_-&gt;update(1.,*this-&gt;sourceTerm_,1.);</div>
-<div class="line"><a id="l00794" name="l00794"></a><span class="lineno">  794</span>    }</div>
-<div class="line"><a id="l00795" name="l00795"></a><span class="lineno">  795</span>    </div>
-<div class="line"><a id="l00796" name="l00796"></a><span class="lineno">  796</span>    <span class="comment">// this might be set again by the TimeProblem after addition of M*u</span></div>
-<div class="line"><a id="l00797" name="l00797"></a><span class="lineno">  797</span>    this-&gt;bcFactory_-&gt;setBCMinusVector( this-&gt;residualVec_, this-&gt;solution_, time );</div>
-<div class="line"><a id="l00798" name="l00798"></a><span class="lineno">  798</span>        </div>
-<div class="line"><a id="l00799" name="l00799"></a><span class="lineno">  799</span>}</div>
-<div class="line"><a id="l00800" name="l00800"></a><span class="lineno">  800</span> </div>
-<div class="line"><a id="l00801" name="l00801"></a><span class="lineno">  801</span>}</div>
-<div class="line"><a id="l00802" name="l00802"></a><span class="lineno">  802</span> </div>
-<div class="line"><a id="l00803" name="l00803"></a><span class="lineno">  803</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00783" name="l00783"></a><span class="lineno">  783</span>    <span class="comment">// We need to account for different parameters of time discretizations here</span></div>
+<div class="line"><a id="l00784" name="l00784"></a><span class="lineno">  784</span>    <span class="comment">// This is ok for bdf with 1.0 scaling of the system. Would be wrong for Crank-Nicolson</span></div>
+<div class="line"><a id="l00785" name="l00785"></a><span class="lineno">  785</span>    </div>
+<div class="line"><a id="l00786" name="l00786"></a><span class="lineno">  786</span>    this-&gt;system_-&gt;apply( *this-&gt;solution_, *this-&gt;residualVec_ );</div>
+<div class="line"><a id="l00787" name="l00787"></a><span class="lineno">  787</span> </div>
+<div class="line"><a id="l00788" name="l00788"></a><span class="lineno">  788</span>    <span class="keywordflow">if</span> (!type.compare(<span class="stringliteral">&quot;standard&quot;</span>)){</div>
+<div class="line"><a id="l00789" name="l00789"></a><span class="lineno">  789</span>        this-&gt;residualVec_-&gt;update(-1.,*this-&gt;rhs_,1.);</div>
+<div class="line"><a id="l00790" name="l00790"></a><span class="lineno">  790</span>        <span class="keywordflow">if</span> ( !this-&gt;sourceTerm_.is_null() )</div>
+<div class="line"><a id="l00791" name="l00791"></a><span class="lineno">  791</span>            this-&gt;residualVec_-&gt;update(-1.,*this-&gt;sourceTerm_,1.);</div>
+<div class="line"><a id="l00792" name="l00792"></a><span class="lineno">  792</span>    }</div>
+<div class="line"><a id="l00793" name="l00793"></a><span class="lineno">  793</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span>(!type.compare(<span class="stringliteral">&quot;reverse&quot;</span>)){</div>
+<div class="line"><a id="l00794" name="l00794"></a><span class="lineno">  794</span>        this-&gt;residualVec_-&gt;update(1.,*this-&gt;rhs_,-1.); <span class="comment">// this = -1*this + 1*rhs</span></div>
+<div class="line"><a id="l00795" name="l00795"></a><span class="lineno">  795</span>        <span class="keywordflow">if</span> ( !this-&gt;sourceTerm_.is_null() )</div>
+<div class="line"><a id="l00796" name="l00796"></a><span class="lineno">  796</span>            this-&gt;residualVec_-&gt;update(1.,*this-&gt;sourceTerm_,1.);</div>
+<div class="line"><a id="l00797" name="l00797"></a><span class="lineno">  797</span>    }</div>
+<div class="line"><a id="l00798" name="l00798"></a><span class="lineno">  798</span>    </div>
+<div class="line"><a id="l00799" name="l00799"></a><span class="lineno">  799</span>    <span class="comment">// this might be set again by the TimeProblem after addition of M*u</span></div>
+<div class="line"><a id="l00800" name="l00800"></a><span class="lineno">  800</span>    this-&gt;bcFactory_-&gt;setBCMinusVector( this-&gt;residualVec_, this-&gt;solution_, time );</div>
+<div class="line"><a id="l00801" name="l00801"></a><span class="lineno">  801</span>        </div>
+<div class="line"><a id="l00802" name="l00802"></a><span class="lineno">  802</span>}</div>
+<div class="line"><a id="l00803" name="l00803"></a><span class="lineno">  803</span> </div>
+<div class="line"><a id="l00804" name="l00804"></a><span class="lineno">  804</span>}</div>
+<div class="line"><a id="l00805" name="l00805"></a><span class="lineno">  805</span> </div>
+<div class="line"><a id="l00806" name="l00806"></a><span class="lineno">  806</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="aclassFEDD_1_1NavierStokes_html_a0fce4c4a70d3fb5833f3f3100346718c"><div class="ttname"><a href="classFEDD_1_1NavierStokes.html#a0fce4c4a70d3fb5833f3f3100346718c">FEDD::NavierStokes::assemble</a></div><div class="ttdeci">virtual void assemble(std::string type=&quot;&quot;) const</div><div class="ttdoc">assemble of type exectuted by the derived specific non-linear problem classes</div><div class="ttdef"><b>Definition</b> NavierStokes_def.hpp:165</div></div>
 <div class="ttc" id="aclassFEDD_1_1NavierStokes_html_a659358f44434479e3debb13022f6ff9b"><div class="ttname"><a href="classFEDD_1_1NavierStokes.html#a659358f44434479e3debb13022f6ff9b">FEDD::NavierStokes::updateConvectionDiffusionOperator</a></div><div class="ttdeci">void updateConvectionDiffusionOperator() const</div><div class="ttdef"><b>Definition</b> NavierStokes_def.hpp:413</div></div>
-<div class="ttc" id="aclassFEDD_1_1NavierStokes_html_ade0b2fbe57e56350f4285fb43dac06b3"><div class="ttname"><a href="classFEDD_1_1NavierStokes.html#ade0b2fbe57e56350f4285fb43dac06b3">FEDD::NavierStokes::calculateNonLinResidualVec</a></div><div class="ttdeci">virtual void calculateNonLinResidualVec(std::string type=&quot;standard&quot;, double time=0.) const</div><div class="ttdoc">Virtual function which is implemented in the specific non-linear problem classes to calculate the non...</div><div class="ttdef"><b>Definition</b> NavierStokes_def.hpp:740</div></div>
+<div class="ttc" id="aclassFEDD_1_1NavierStokes_html_ade0b2fbe57e56350f4285fb43dac06b3"><div class="ttname"><a href="classFEDD_1_1NavierStokes.html#ade0b2fbe57e56350f4285fb43dac06b3">FEDD::NavierStokes::calculateNonLinResidualVec</a></div><div class="ttdeci">virtual void calculateNonLinResidualVec(std::string type=&quot;standard&quot;, double time=0.) const</div><div class="ttdoc">Virtual function which is implemented in the specific non-linear problem classes to calculate the non...</div><div class="ttdef"><b>Definition</b> NavierStokes_def.hpp:743</div></div>
 <div class="ttc" id="aclassFEDD_1_1NonLinearProblem_html"><div class="ttname"><a href="classFEDD_1_1NonLinearProblem.html">FEDD::NonLinearProblem</a></div><div class="ttdef"><b>Definition</b> NonLinearProblem_decl.hpp:28</div></div>
 <div class="ttc" id="anamespaceFEDD_html"><div class="ttname"><a href="namespaceFEDD.html">FEDD</a></div><div class="ttdoc">Adaptive Mesh Refinement.</div><div class="ttdef"><b>Definition</b> AdaptiveMeshRefinement_decl.hpp:36</div></div>
 </div><!-- fragment --></div><!-- contents -->

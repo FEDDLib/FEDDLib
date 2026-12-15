@@ -207,7 +207,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('Stokes__def_8h
 <div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    </div>
 <div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span><span class="comment">//    this-&gt;initializeVectors();</span></div>
 <div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    </div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    <span class="keywordflow">if</span> ( !this-&gt;getFEType(0).compare(<span class="stringliteral">&quot;P1&quot;</span>) ) {</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    <span class="keywordflow">if</span> ( !this-&gt;getFEType(0).<a class="code hl_function" href="CheckpointMetadata_8hpp.html#a8d29e504b30f3ac63bb2ef9cf4fa6100">compare</a>(<span class="stringliteral">&quot;P1&quot;</span>) ) {</div>
 <div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>        C.reset(<span class="keyword">new</span> Matrix_Type( this-&gt;getDomain(1)-&gt;getMapUnique(), this-&gt;getDomain(1)-&gt;getApproxEntriesPerRow() ) );</div>
 <div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>        this-&gt;feFactory_-&gt;assemblyBDStabilization( this-&gt;dim_, <span class="stringliteral">&quot;P1&quot;</span>, C, <span class="keyword">true</span>);</div>
 <div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>        C-&gt;resumeFill();</div>
@@ -254,7 +254,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('Stokes__def_8h
 <div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span> </div>
 <div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>}</div>
 <div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span><span class="preprocessor">#endif</span></div>
-<div class="ttc" id="aclassFEDD_1_1Problem_html"><div class="ttname"><a href="classFEDD_1_1Problem.html">FEDD::Problem</a></div><div class="ttdef"><b>Definition</b> Problem_decl.hpp:42</div></div>
+<div class="ttc" id="aCheckpointMetadata_8hpp_html_a8d29e504b30f3ac63bb2ef9cf4fa6100"><div class="ttname"><a href="CheckpointMetadata_8hpp.html#a8d29e504b30f3ac63bb2ef9cf4fa6100">FEDD::checkpoint::compare</a></div><div class="ttdeci">void compare(const Teuchos::ParameterList &amp;saved, const Teuchos::ParameterList &amp;expected, const std::string &amp;path=&quot;&quot;)</div><div class="ttdoc">Compare only compatibility information, deliberately excluding solver/output settings.</div><div class="ttdef"><b>Definition</b> CheckpointMetadata.hpp:251</div></div>
+<div class="ttc" id="aclassFEDD_1_1Problem_html"><div class="ttname"><a href="classFEDD_1_1Problem.html">FEDD::Problem</a></div><div class="ttdef"><b>Definition</b> Problem_decl.hpp:44</div></div>
 <div class="ttc" id="anamespaceFEDD_html"><div class="ttname"><a href="namespaceFEDD.html">FEDD</a></div><div class="ttdoc">Adaptive Mesh Refinement.</div><div class="ttdef"><b>Definition</b> AdaptiveMeshRefinement_decl.hpp:36</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

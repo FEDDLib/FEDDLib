@@ -1,0 +1,9 @@
+<map id="FEDD::checkpointFile" name="FEDD::checkpointFile">
+<area shape="rect" id="Node000001" title="Path of the checkpoint file &#39;file&#39; a run writes." alt="" coords="231,66,376,92"/>
+<area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="340,54,327,47,303,45,281,47,269,52,267,57,273,64,268,67,262,58,266,48,280,42,303,40,329,42,342,49"/>
+<area shape="rect" id="Node000002" href="$classFEDD_1_1FSI.html#ad35a106fae34c83bf74c8e9cc18af06c" title="Write additional problem&#45;specific state at a checkpoint. Nothing by default." alt="" coords="5,29,183,70"/>
+<area shape="poly" id="edge2_Node000001_Node000002" title=" " alt="" coords="215,69,183,65,184,60,215,64"/>
+<area shape="rect" id="Node000003" href="$CheckpointMetadata_8hpp.html#adcc36d505666f3a37cfb3a042fb3b841" title="Write descriptive metadata; this is not an atomic checkpoint completion marker." alt="" coords="15,94,173,120"/>
+<area shape="poly" id="edge4_Node000001_Node000003" title=" " alt="" coords="216,93,174,99,173,94,215,88"/>
+<area shape="poly" id="edge3_Node000002_Node000002" title=" " alt="" coords="128,16,115,10,94,8,74,10,62,15,58,20,60,28,54,29,52,19,59,10,73,5,94,3,117,5,130,11"/>
+</map>

@@ -1,0 +1,18 @@
+<map id="FEDD::FE::assemblyAbsorbingBoundaryPaper" name="FEDD::FE::assemblyAbsorbingBoundaryPaper">
+<area shape="rect" id="Node000001" title="Evaluate the paper model at physical time, including its steady/unsteady transition...." alt="" coords="5,172,202,213"/>
+<area shape="rect" id="Node000002" href="$classFEDD_1_1Helper.html#a1c1108e8459c220c4e96d81bf19142c0" title="Transformation of a surface to the reference element." alt="" coords="250,5,469,46"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="120,170,173,113,209,82,248,55,258,50,260,55,251,60,212,86,177,117,124,173"/>
+<area shape="rect" id="Node000003" href="$classFEDD_1_1Helper.html#a85dd0118ef667862aaa595a41542b2f1" title="Determine polynomial degree of a finite element basis function or its gradient that is required to se..." alt="" coords="258,70,461,96"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="133,169,185,136,249,105,268,98,270,103,251,109,188,141,135,174"/>
+<area shape="rect" id="Node000004" href="$classFEDD_1_1FE__ElementAssembly.html#a01770eae270dba10c6bdece8a081c93a" title=" " alt="" coords="265,120,454,190"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="202,175,249,168,250,174,202,181"/>
+<area shape="rect" id="Node000005" href="$classFEDD_1_1Helper.html#ac15451b565dee93fa08b63c7a2957480" title="Get basisfunction phi per quadrature point." alt="" coords="288,266,430,292"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="158,211,251,244,296,259,294,264,249,250,157,216"/>
+<area shape="rect" id="Node000006" href="$classFEDD_1_1Helper.html#afed2032e131e00f658402817f66d9cfd" title="Get quadrature formula." alt="" coords="517,208,704,249"/>
+<area shape="poly" id="edge7_Node000001_Node000006" title=" " alt="" coords="202,197,502,218,501,223,202,202"/>
+<area shape="rect" id="Node000008" href="$classFEDD_1_1FE__ElementAssembly.html#a7f2982c015f382d7fb3917ef008636f5" title=" " alt="" coords="265,316,454,386"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="130,211,184,256,251,302,258,306,255,310,248,307,180,260,126,215"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="426,263,501,248,502,253,427,268"/>
+<area shape="rect" id="Node000007" href="$classFEDD_1_1Helper.html#aca7380d78c4202232789905290c682a3" title="Get phi i." alt="" coords="550,273,672,298"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="431,278,534,281,534,286,431,284"/>
+</map>

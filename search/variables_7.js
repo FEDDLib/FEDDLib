@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['u_5fimport_5ftpetra_5f_0',['u_import_Tpetra_',['../classFEDD_1_1HDF5Import.html#a95425675a08aef7f2da9333576411a8c',1,'FEDD::HDF5Import']]]
+  ['sourceterm_5f_0',['sourceTerm_',['../classFEDD_1_1Problem.html#a8ab364ed3f0be15fcd70cb39c36f169e',1,'FEDD::Problem']]]
 ];

@@ -144,6 +144,9 @@ typedef Teuchos::RCP&lt; BlockMultiVector_Type &gt;&#160;</td><td class="memItem
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:a4a4f31b6c1e104a2888fb89af5faff06" id="r_a4a4f31b6c1e104a2888fb89af5faff06"><td class="memItemLeft"><a id="a4a4f31b6c1e104a2888fb89af5faff06" name="a4a4f31b6c1e104a2888fb89af5faff06"></a>
+bool&#160;</td><td class="memItemRight"><b>lastSolveConverged</b> () const</td></tr>
+<tr class="memdesc:a4a4f31b6c1e104a2888fb89af5faff06"><td class="mdescLeft">&#160;</td><td class="mdescRight">Thyra convergence status of the last solve, independent of iteration count. <br /></td></tr>
 <tr class="memitem:adb86ac28d97d3db35faae29751a9e662" id="r_adb86ac28d97d3db35faae29751a9e662"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#adb86ac28d97d3db35faae29751a9e662">solve</a> (Problem_Type *problem, BlockMultiVectorPtr_Type rhs, std::string type=&quot;Monolithic&quot;)</td></tr>
 <tr class="memdesc:adb86ac28d97d3db35faae29751a9e662"><td class="mdescLeft">&#160;</td><td class="mdescRight">Call to solve a linear/linearized problem with right-hand side rhs. Depending on 'type' solveMonolithic, solveTeko, solveBlock is called.  <br /></td></tr>
 <tr class="memitem:ae07f03b75143261839ad2ed8d040dba8" id="r_ae07f03b75143261839ad2ed8d040dba8"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#ae07f03b75143261839ad2ed8d040dba8">solve</a> (TimeProblem_Type *timeProblem, BlockMultiVectorPtr_Type rhs, std::string type=&quot;Monolithic&quot;)</td></tr>
@@ -205,6 +208,16 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="141,68,173,74,172,79,140,73"/>
 <area shape="rect" href="classFEDD_1_1Problem.html#a17a5d14f9282d9cee69b4e2fef021ad2" title=" " alt="" coords="370,71,558,111"/>
 <area shape="poly" title=" " alt="" coords="322,88,355,88,355,94,322,94"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1LinearSolver_adb86ac28d97d3db35faae29751a9e662_icgraph.png" border="0" usemap="#aclassFEDD_1_1LinearSolver_adb86ac28d97d3db35faae29751a9e662_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1LinearSolver_adb86ac28d97d3db35faae29751a9e662_icgraph" id="aclassFEDD_1_1LinearSolver_adb86ac28d97d3db35faae29751a9e662_icgraph">
+<area shape="rect" title="Call to solve a linear/linearized problem with right&#45;hand side rhs. Depending on &#39;type&#39; solveMonolith..." alt="" coords="251,20,385,61"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#af7292b74445ef574132d6bff7fe13278" title=" " alt="" coords="5,5,203,76"/>
+<area shape="poly" title=" " alt="" coords="235,43,203,43,203,38,235,38"/>
 </map>
 </div>
 
@@ -302,11 +315,13 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classFEDD_1_1LinearSolver_accdc269bebb9df38a3233c7db61eacbc_icgraph.png" border="0" usemap="#aclassFEDD_1_1LinearSolver_accdc269bebb9df38a3233c7db61eacbc_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassFEDD_1_1LinearSolver_accdc269bebb9df38a3233c7db61eacbc_icgraph" id="aclassFEDD_1_1LinearSolver_accdc269bebb9df38a3233c7db61eacbc_icgraph">
-<area shape="rect" title="In case of a block system, solve block is called. It works also for teko." alt="" coords="188,39,322,79"/>
-<area shape="rect" href="classFEDD_1_1LinearSolver.html#adb86ac28d97d3db35faae29751a9e662" title="Call to solve a linear/linearized problem with right&#45;hand side rhs. Depending on &#39;type&#39; solveMonolith..." alt="" coords="5,5,140,46"/>
-<area shape="poly" title=" " alt="" coords="172,47,139,41,140,35,173,41"/>
-<area shape="rect" href="classFEDD_1_1LinearSolver.html#ae07f03b75143261839ad2ed8d040dba8" title="Call to solve a linear/linearized problem with right&#45;hand side rhs. Depending on &#39;type&#39; solveMonolith..." alt="" coords="5,71,140,111"/>
-<area shape="poly" title=" " alt="" coords="173,76,140,82,139,77,172,71"/>
+<area shape="rect" title="In case of a block system, solve block is called. It works also for teko." alt="" coords="433,54,567,94"/>
+<area shape="rect" href="classFEDD_1_1LinearSolver.html#adb86ac28d97d3db35faae29751a9e662" title="Call to solve a linear/linearized problem with right&#45;hand side rhs. Depending on &#39;type&#39; solveMonolith..." alt="" coords="251,20,385,61"/>
+<area shape="poly" title=" " alt="" coords="417,62,385,56,386,50,418,56"/>
+<area shape="rect" href="classFEDD_1_1LinearSolver.html#ae07f03b75143261839ad2ed8d040dba8" title="Call to solve a linear/linearized problem with right&#45;hand side rhs. Depending on &#39;type&#39; solveMonolith..." alt="" coords="251,86,385,126"/>
+<area shape="poly" title=" " alt="" coords="418,91,386,97,385,92,417,86"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#af7292b74445ef574132d6bff7fe13278" title=" " alt="" coords="5,5,203,76"/>
+<area shape="poly" title=" " alt="" coords="235,43,203,43,203,38,235,38"/>
 </map>
 </div>
 
@@ -400,11 +415,13 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classFEDD_1_1LinearSolver_a6b1be3b3f5eee893ef83e11d5b935e78_icgraph.png" border="0" usemap="#aclassFEDD_1_1LinearSolver_a6b1be3b3f5eee893ef83e11d5b935e78_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassFEDD_1_1LinearSolver_a6b1be3b3f5eee893ef83e11d5b935e78_icgraph" id="aclassFEDD_1_1LinearSolver_a6b1be3b3f5eee893ef83e11d5b935e78_icgraph">
-<area shape="rect" title="Solve linear/linearized problem monolithicly." alt="" coords="188,39,322,79"/>
-<area shape="rect" href="classFEDD_1_1LinearSolver.html#adb86ac28d97d3db35faae29751a9e662" title="Call to solve a linear/linearized problem with right&#45;hand side rhs. Depending on &#39;type&#39; solveMonolith..." alt="" coords="5,5,140,46"/>
-<area shape="poly" title=" " alt="" coords="172,47,139,41,140,35,173,41"/>
-<area shape="rect" href="classFEDD_1_1LinearSolver.html#ae07f03b75143261839ad2ed8d040dba8" title="Call to solve a linear/linearized problem with right&#45;hand side rhs. Depending on &#39;type&#39; solveMonolith..." alt="" coords="5,71,140,111"/>
-<area shape="poly" title=" " alt="" coords="173,76,140,82,139,77,172,71"/>
+<area shape="rect" title="Solve linear/linearized problem monolithicly." alt="" coords="433,54,567,94"/>
+<area shape="rect" href="classFEDD_1_1LinearSolver.html#adb86ac28d97d3db35faae29751a9e662" title="Call to solve a linear/linearized problem with right&#45;hand side rhs. Depending on &#39;type&#39; solveMonolith..." alt="" coords="251,20,385,61"/>
+<area shape="poly" title=" " alt="" coords="417,62,385,56,386,50,418,56"/>
+<area shape="rect" href="classFEDD_1_1LinearSolver.html#ae07f03b75143261839ad2ed8d040dba8" title="Call to solve a linear/linearized problem with right&#45;hand side rhs. Depending on &#39;type&#39; solveMonolith..." alt="" coords="251,86,385,126"/>
+<area shape="poly" title=" " alt="" coords="418,91,386,97,385,92,417,86"/>
+<area shape="rect" href="classFEDD_1_1Problem.html#af7292b74445ef574132d6bff7fe13278" title=" " alt="" coords="5,5,203,76"/>
+<area shape="poly" title=" " alt="" coords="235,43,203,43,203,38,235,38"/>
 </map>
 </div>
 

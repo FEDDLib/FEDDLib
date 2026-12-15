@@ -1,0 +1,5 @@
+<map id="FEDD::checkpoint::RecoveryCheckpointManager::acceptedState" name="FEDD::checkpoint::RecoveryCheckpointManager::acceptedState">
+<area shape="rect" id="Node000001" title="Publish an accepted&#45;step BDF state immediately after completing the step." alt="" coords="5,5,232,46"/>
+<area shape="rect" id="Node000002" href="$classFEDD_1_1checkpoint_1_1RecoveryCheckpointManager.html#a6ae6ef0b52128a948901b1779fdfaf5e" title="Register a complete snapshot of the state preceding the next attempted solve." alt="" coords="280,5,491,46"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="232,23,264,23,264,28,232,28"/>
+</map>

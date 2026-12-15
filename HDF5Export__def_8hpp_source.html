@@ -119,48 +119,69 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('HDF5Export__de
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="keyword">template</span>&lt;<span class="keyword">class</span> SC,<span class="keyword">class</span> LO,<span class="keyword">class</span> GO,<span class="keyword">class</span> NO&gt;</div>
 <div class="foldopen" id="foldopen00007" data-start="{" data-end="}">
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno"><a class="line" href="classFEDD_1_1HDF5Export.html#a930642a3940d7b40549b9e15fb1daf28">    7</a></span><a class="code hl_function" href="classFEDD_1_1HDF5Export.html#a930642a3940d7b40549b9e15fb1daf28">HDF5Export&lt;SC,LO,GO,NO&gt;::HDF5Export</a>(MapConstPtr_Type writeMap, std::string outputFilename):</div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span>hdf5exporter_(),</div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span>comm_()</div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span>{</div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span> </div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span>    Teuchos::RCP&lt;const Teuchos::MpiComm&lt;int&gt; &gt; mpiComm = Teuchos::rcp_dynamic_cast&lt;const Teuchos::MpiComm&lt;int&gt; &gt;( writeMap-&gt;getComm() );</div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno"><a class="line" href="classFEDD_1_1HDF5Export.html#a6d7784c3c4b3e94296e99a34dfbef617">    7</a></span><a class="code hl_function" href="classFEDD_1_1HDF5Export.html#a6d7784c3c4b3e94296e99a34dfbef617">HDF5Export&lt;SC,LO,GO,NO&gt;::HDF5Export</a>(MapConstPtr_Type writeMap, std::string outputFilename,</div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span>                                Teuchos::RCP&lt;Teuchos::ParameterList&gt; parameters):</div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span>hdf5exporter_(),</div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span>comm_(),</div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span>pendingWrites_(false)</div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span>{</div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span> </div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>    hdf5exporter_.reset( <span class="keyword">new</span> HDF5_Type(mpiComm) ); <span class="comment">// Building HDF5 Exporter</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>    Teuchos::RCP&lt;const Teuchos::MpiComm&lt;int&gt; &gt; mpiComm = Teuchos::rcp_dynamic_cast&lt;const Teuchos::MpiComm&lt;int&gt; &gt;( writeMap-&gt;getComm() );</div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>    hdf5exporter_-&gt;create(outputFilename+<span class="stringliteral">&quot;.h5&quot;</span>); <span class="comment">// Creating output file with the &#39;outoutFilename&#39;</span></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>    hdf5exporter_.reset( <span class="keyword">new</span> HDF5_Type(mpiComm, parameters) ); <span class="comment">// Building HDF5 Exporter</span></div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    outputFilename_ = outputFilename; </div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>}</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    <span class="comment">// The output file may lie in a (checkpoint) directory: create it first</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    std::string::size_type slash = outputFilename.rfind(<span class="charliteral">&#39;/&#39;</span>);</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    <span class="keywordflow">if</span> (slash != std::string::npos) {</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>        <span class="keywordflow">if</span> (mpiComm-&gt;getRank() == 0)</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>            mkdir(outputFilename.substr(0, slash).c_str(), 0777);</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>        mpiComm-&gt;barrier();</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    }</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    hdf5exporter_-&gt;create(outputFilename+<span class="stringliteral">&quot;.h5&quot;</span>); <span class="comment">// Creating output file with the &#39;outoutFilename&#39;</span></div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span> </div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    outputFilename_ = outputFilename; </div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>}</div>
 </div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="keyword">template</span>&lt;<span class="keyword">class</span> SC,<span class="keyword">class</span> LO,<span class="keyword">class</span> GO,<span class="keyword">class</span> NO&gt;</div>
-<div class="foldopen" id="foldopen00022" data-start="{" data-end="}">
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno"><a class="line" href="classFEDD_1_1HDF5Export.html#ab216301a0c8fb6e836b3ab283b6f68e8">   22</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classFEDD_1_1HDF5Export.html#ab216301a0c8fb6e836b3ab283b6f68e8">HDF5Export&lt;SC,LO,GO,NO&gt;::writeVariablesHDF5</a>(std::string varName, <span class="keyword">const</span> MultiVectorConstPtr_Type writeVector){</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    hdf5exporter_-&gt;write(varName,writeVector); <span class="comment">// Writing u_export as variable &#39;varName&#39; in file</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    </div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <span class="keywordflow">if</span>(writeVector-&gt;getMap()-&gt;getComm()-&gt;getRank() == 0 )</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>        std::cout &lt;&lt; <span class="stringliteral">&quot; HDF5_Export:: Exporting to file &quot;</span> &lt;&lt; outputFilename_ &lt;&lt; <span class="stringliteral">&quot; with variable name &quot;</span> &lt;&lt; varName &lt;&lt; std::endl;</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    hdf5exporter_-&gt;flush();</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    </div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>}</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="keyword">template</span>&lt;<span class="keyword">class</span> SC,<span class="keyword">class</span> LO,<span class="keyword">class</span> GO,<span class="keyword">class</span> NO&gt;</div>
+<div class="foldopen" id="foldopen00032" data-start="{" data-end="}">
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno"><a class="line" href="classFEDD_1_1HDF5Export.html#a4419f5b1852d843dfd18c7c9994592cd">   32</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classFEDD_1_1HDF5Export.html#a4419f5b1852d843dfd18c7c9994592cd">HDF5Export&lt;SC,LO,GO,NO&gt;::writeVariablesHDF5</a>(std::string varName,</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    <span class="keyword">const</span> MultiVectorConstPtr_Type writeVector, <span class="keywordtype">bool</span> flushAfterWrite){</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span> </div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    hdf5exporter_-&gt;write(varName, writeVector, <span class="keyword">false</span>, flushAfterWrite);</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    pendingWrites_ = !flushAfterWrite;</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    </div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    <span class="keywordflow">if</span>(writeVector-&gt;getMap()-&gt;getComm()-&gt;getRank() == 0 )</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>        std::cout &lt;&lt; <span class="stringliteral">&quot; HDF5_Export:: Exporting to file &quot;</span> &lt;&lt; outputFilename_ &lt;&lt; <span class="stringliteral">&quot; with variable name &quot;</span> &lt;&lt; varName &lt;&lt; std::endl;</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span> </div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>}</div>
 </div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span> </div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="keyword">template</span>&lt;<span class="keyword">class</span> SC,<span class="keyword">class</span> LO,<span class="keyword">class</span> GO,<span class="keyword">class</span> NO&gt;</div>
-<div class="foldopen" id="foldopen00034" data-start="{" data-end="}">
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno"><a class="line" href="classFEDD_1_1HDF5Export.html#a1dfc6b8fa995e6affdce32569a292919">   34</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classFEDD_1_1HDF5Export.html#a1dfc6b8fa995e6affdce32569a292919">HDF5Export&lt;SC,LO,GO,NO&gt;::closeExporter</a>(){</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    hdf5exporter_-&gt;close();</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>}</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span> </div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="keyword">template</span>&lt;<span class="keyword">class</span> SC,<span class="keyword">class</span> LO,<span class="keyword">class</span> GO,<span class="keyword">class</span> NO&gt;</div>
+<div class="foldopen" id="foldopen00044" data-start="{" data-end="}">
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno"><a class="line" href="classFEDD_1_1HDF5Export.html#ad8ea43ff21078deaa393ef0b756e8d8e">   44</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classFEDD_1_1HDF5Export.html#ad8ea43ff21078deaa393ef0b756e8d8e">HDF5Export&lt;SC,LO,GO,NO&gt;::flush</a>(){</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    hdf5exporter_-&gt;flush();</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    pendingWrites_ = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>}</div>
 </div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span> </div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>}</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="preprocessor">#endif</span></div>
-<div class="ttc" id="aclassFEDD_1_1HDF5Export_html_a1dfc6b8fa995e6affdce32569a292919"><div class="ttname"><a href="classFEDD_1_1HDF5Export.html#a1dfc6b8fa995e6affdce32569a292919">FEDD::HDF5Export::closeExporter</a></div><div class="ttdeci">void closeExporter()</div><div class="ttdoc">Closing Exporter.</div><div class="ttdef"><b>Definition</b> HDF5Export_def.hpp:34</div></div>
-<div class="ttc" id="aclassFEDD_1_1HDF5Export_html_a930642a3940d7b40549b9e15fb1daf28"><div class="ttname"><a href="classFEDD_1_1HDF5Export.html#a930642a3940d7b40549b9e15fb1daf28">FEDD::HDF5Export::HDF5Export</a></div><div class="ttdeci">HDF5Export(MapConstPtr_Type writeMap, std::string outputFilename)</div><div class="ttdoc">Constructor for HDF5 Exporter.</div><div class="ttdef"><b>Definition</b> HDF5Export_def.hpp:7</div></div>
-<div class="ttc" id="aclassFEDD_1_1HDF5Export_html_ab216301a0c8fb6e836b3ab283b6f68e8"><div class="ttname"><a href="classFEDD_1_1HDF5Export.html#ab216301a0c8fb6e836b3ab283b6f68e8">FEDD::HDF5Export::writeVariablesHDF5</a></div><div class="ttdeci">void writeVariablesHDF5(std::string varName, const MultiVectorConstPtr_Type writeVector)</div><div class="ttdoc">Exporting MultiVector writeVector as HDF5 File with the variable name varName.</div><div class="ttdef"><b>Definition</b> HDF5Export_def.hpp:22</div></div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="keyword">template</span>&lt;<span class="keyword">class</span> SC,<span class="keyword">class</span> LO,<span class="keyword">class</span> GO,<span class="keyword">class</span> NO&gt;</div>
+<div class="foldopen" id="foldopen00050" data-start="{" data-end="}">
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno"><a class="line" href="classFEDD_1_1HDF5Export.html#a1dfc6b8fa995e6affdce32569a292919">   50</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classFEDD_1_1HDF5Export.html#a1dfc6b8fa995e6affdce32569a292919">HDF5Export&lt;SC,LO,GO,NO&gt;::closeExporter</a>(){</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    <span class="keywordflow">if</span> (pendingWrites_)</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>        <a class="code hl_function" href="classFEDD_1_1HDF5Export.html#ad8ea43ff21078deaa393ef0b756e8d8e">flush</a>();</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    hdf5exporter_-&gt;close();</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>}</div>
+</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span> </div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span> </div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>}</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="preprocessor">#endif</span></div>
+<div class="ttc" id="aclassFEDD_1_1HDF5Export_html_a1dfc6b8fa995e6affdce32569a292919"><div class="ttname"><a href="classFEDD_1_1HDF5Export.html#a1dfc6b8fa995e6affdce32569a292919">FEDD::HDF5Export::closeExporter</a></div><div class="ttdeci">void closeExporter()</div><div class="ttdoc">Closing Exporter.</div><div class="ttdef"><b>Definition</b> HDF5Export_def.hpp:50</div></div>
+<div class="ttc" id="aclassFEDD_1_1HDF5Export_html_a4419f5b1852d843dfd18c7c9994592cd"><div class="ttname"><a href="classFEDD_1_1HDF5Export.html#a4419f5b1852d843dfd18c7c9994592cd">FEDD::HDF5Export::writeVariablesHDF5</a></div><div class="ttdeci">void writeVariablesHDF5(std::string varName, const MultiVectorConstPtr_Type writeVector, bool flushAfterWrite=true)</div><div class="ttdoc">Exporting MultiVector writeVector as HDF5 File with the variable name varName.</div><div class="ttdef"><b>Definition</b> HDF5Export_def.hpp:32</div></div>
+<div class="ttc" id="aclassFEDD_1_1HDF5Export_html_a6d7784c3c4b3e94296e99a34dfbef617"><div class="ttname"><a href="classFEDD_1_1HDF5Export.html#a6d7784c3c4b3e94296e99a34dfbef617">FEDD::HDF5Export::HDF5Export</a></div><div class="ttdeci">HDF5Export(MapConstPtr_Type writeMap, std::string outputFilename, Teuchos::RCP&lt; Teuchos::ParameterList &gt; parameters=Teuchos::null)</div><div class="ttdoc">Constructor for HDF5 Exporter.</div><div class="ttdef"><b>Definition</b> HDF5Export_def.hpp:7</div></div>
+<div class="ttc" id="aclassFEDD_1_1HDF5Export_html_ad8ea43ff21078deaa393ef0b756e8d8e"><div class="ttname"><a href="classFEDD_1_1HDF5Export.html#ad8ea43ff21078deaa393ef0b756e8d8e">FEDD::HDF5Export::flush</a></div><div class="ttdeci">void flush()</div><div class="ttdoc">Collectively flush pending data and report failures on every rank.</div><div class="ttdef"><b>Definition</b> HDF5Export_def.hpp:44</div></div>
 <div class="ttc" id="anamespaceFEDD_html"><div class="ttname"><a href="namespaceFEDD.html">FEDD</a></div><div class="ttdoc">Adaptive Mesh Refinement.</div><div class="ttdef"><b>Definition</b> AdaptiveMeshRefinement_decl.hpp:36</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

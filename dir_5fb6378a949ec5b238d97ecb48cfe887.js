@@ -9,6 +9,7 @@ var dir_5fb6378a949ec5b238d97ecb48cfe887 =
     [ "NonLinearSolver.hpp", "NonLinearSolver_8hpp_source.html", null ],
     [ "NonLinearSolver_decl.hpp", "NonLinearSolver__decl_8hpp_source.html", null ],
     [ "NonLinearSolver_def.hpp", "NonLinearSolver__def_8hpp_source.html", null ],
+    [ "NonlinearSolveReport.hpp", "NonlinearSolveReport_8hpp_source.html", null ],
     [ "PrecBlock2x2.hpp", "PrecBlock2x2_8hpp_source.html", null ],
     [ "PrecBlock2x2_decl.hpp", "PrecBlock2x2__decl_8hpp_source.html", null ],
     [ "PrecBlock2x2_def.hpp", "PrecBlock2x2__def_8hpp_source.html", null ],

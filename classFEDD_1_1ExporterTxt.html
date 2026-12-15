@@ -120,8 +120,10 @@ typedef Teuchos::RCP&lt; const Teuchos::Comm&lt; int &gt; &gt;&#160;</td><td cla
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a3f342e490124f8e2e4532144643fd0d7" id="r_a3f342e490124f8e2e4532144643fd0d7"><td class="memItemLeft"><a id="a3f342e490124f8e2e4532144643fd0d7" name="a3f342e490124f8e2e4532144643fd0d7"></a>
-void&#160;</td><td class="memItemRight"><b>setup</b> (std::string filename, CommConstPtr_Type comm, int targetRank=0)</td></tr>
+<tr class="memitem:a18738f039bf790a69c5b2431c70d65e4" id="r_a18738f039bf790a69c5b2431c70d65e4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a18738f039bf790a69c5b2431c70d65e4">setup</a> (std::string filename, CommConstPtr_Type comm, int targetRank=0, ParameterListPtr_Type parameters=Teuchos::null, bool timeColumn=false)</td></tr>
+<tr class="memdesc:a18738f039bf790a69c5b2431c70d65e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configure fresh, resumed, or archived text output.  <br /></td></tr>
+<tr class="memitem:a0e01ee8b777d58133efca94fef62463d" id="r_a0e01ee8b777d58133efca94fef62463d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0e01ee8b777d58133efca94fef62463d">exportDataAtTime</a> (double time, double data)</td></tr>
+<tr class="memdesc:a0e01ee8b777d58133efca94fef62463d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write a value-only row with its physical time recorded separately.  <br /></td></tr>
 <tr class="memitem:a72bb40e81caf78d2436563f56c49f4db" id="r_a72bb40e81caf78d2436563f56c49f4db"><td class="memItemLeft"><a id="a72bb40e81caf78d2436563f56c49f4db" name="a72bb40e81caf78d2436563f56c49f4db"></a>
 void&#160;</td><td class="memItemRight"><b>exportData</b> (double data)</td></tr>
 <tr class="memitem:a4d595b3261f71d2700e7715f416a0aac" id="r_a4d595b3261f71d2700e7715f416a0aac"><td class="memItemLeft"><a id="a4d595b3261f71d2700e7715f416a0aac" name="a4d595b3261f71d2700e7715f416a0aac"></a>
@@ -148,6 +150,111 @@ bool&#160;</td><td class="memItemRight"><b>verbose_</b></td></tr>
 <tr class="memitem:aa772cfd8006ce6cf5bea3852e9a47059" id="r_aa772cfd8006ce6cf5bea3852e9a47059"><td class="memItemLeft"><a id="aa772cfd8006ce6cf5bea3852e9a47059" name="aa772cfd8006ce6cf5bea3852e9a47059"></a>
 std::ofstream&#160;</td><td class="memItemRight"><b>txt_out_</b></td></tr>
 </table>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a0e01ee8b777d58133efca94fef62463d" name="a0e01ee8b777d58133efca94fef62463d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0e01ee8b777d58133efca94fef62463d">&#9670;&#160;</a></span>exportDataAtTime()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void FEDD::ExporterTxt::exportDataAtTime </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>time</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>data</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Write a value-only row with its physical time recorded separately. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1ExporterTxt_a0e01ee8b777d58133efca94fef62463d_cgraph.png" border="0" usemap="#aclassFEDD_1_1ExporterTxt_a0e01ee8b777d58133efca94fef62463d_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1ExporterTxt_a0e01ee8b777d58133efca94fef62463d_cgraph" id="aclassFEDD_1_1ExporterTxt_a0e01ee8b777d58133efca94fef62463d_cgraph">
+<area shape="rect" title="Write a value&#45;only row with its physical time recorded separately." alt="" coords="5,29,138,70"/>
+<area shape="poly" title=" " alt="" coords="45,29,44,20,48,11,58,5,72,3,86,5,95,12,92,16,84,10,71,8,59,10,52,14,49,20,51,28"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1ExporterTxt_a0e01ee8b777d58133efca94fef62463d_icgraph.png" border="0" usemap="#aclassFEDD_1_1ExporterTxt_a0e01ee8b777d58133efca94fef62463d_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1ExporterTxt_a0e01ee8b777d58133efca94fef62463d_icgraph" id="aclassFEDD_1_1ExporterTxt_a0e01ee8b777d58133efca94fef62463d_icgraph">
+<area shape="rect" title="Write a value&#45;only row with its physical time recorded separately." alt="" coords="5,29,138,70"/>
+<area shape="poly" title=" " alt="" coords="92,16,84,10,71,8,59,10,52,14,49,20,51,28,45,29,44,20,48,11,58,5,72,3,86,5,95,12"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a18738f039bf790a69c5b2431c70d65e4" name="a18738f039bf790a69c5b2431c70d65e4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a18738f039bf790a69c5b2431c70d65e4">&#9670;&#160;</a></span>setup()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void FEDD::ExporterTxt::setup </td>
+          <td>(</td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>filename</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">CommConstPtr_Type</td>          <td class="paramname"><span class="paramname"><em>comm</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>targetRank</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">ParameterListPtr_Type</td>          <td class="paramname"><span class="paramname"><em>parameters</em></span><span class="paramdefsep"> = </span><span class="paramdefval">Teuchos::null</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>timeColumn</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Configure fresh, resumed, or archived text output. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">parameters</td><td>Optional simulation settings containing Exporter options. </td></tr>
+    <tr><td class="paramname">timeColumn</td><td>Whether the first output column already contains time. Value-only logs keep their format and use a .txt.times timestamp sidecar. </td></tr>
+  </table>
+  </dd>
+</dl>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1ExporterTxt_a18738f039bf790a69c5b2431c70d65e4_cgraph.png" border="0" usemap="#aclassFEDD_1_1ExporterTxt_a18738f039bf790a69c5b2431c70d65e4_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1ExporterTxt_a18738f039bf790a69c5b2431c70d65e4_cgraph" id="aclassFEDD_1_1ExporterTxt_a18738f039bf790a69c5b2431c70d65e4_cgraph">
+<area shape="rect" title="Configure fresh, resumed, or archived text output." alt="" coords="5,29,138,70"/>
+<area shape="poly" title=" " alt="" coords="45,29,44,20,48,11,58,5,72,3,86,5,95,12,92,16,84,10,71,8,59,10,52,14,49,20,51,28"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1ExporterTxt_a18738f039bf790a69c5b2431c70d65e4_icgraph.png" border="0" usemap="#aclassFEDD_1_1ExporterTxt_a18738f039bf790a69c5b2431c70d65e4_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1ExporterTxt_a18738f039bf790a69c5b2431c70d65e4_icgraph" id="aclassFEDD_1_1ExporterTxt_a18738f039bf790a69c5b2431c70d65e4_icgraph">
+<area shape="rect" title="Configure fresh, resumed, or archived text output." alt="" coords="5,29,138,70"/>
+<area shape="poly" title=" " alt="" coords="92,16,84,10,71,8,59,10,52,14,49,20,51,28,45,29,44,20,48,11,58,5,72,3,86,5,95,12"/>
+</map>
+</div>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following files:<ul>
 <li>feddlib/core/General/<a class="el" href="ExporterTxt_8hpp_source.html">ExporterTxt.hpp</a></li>
 <li>feddlib/core/General/<b>ExporterTxt.cpp</b></li>

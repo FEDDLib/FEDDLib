@@ -1,6 +1,7 @@
 var classFEDD_1_1FE =
 [
     [ "FE", "classFEDD_1_1FE.html#a90d7ef30af69809d89ce6348c19b2867", null ],
+    [ "assemblyAbsorbingBoundaryPaper", "classFEDD_1_1FE.html#a1a42842e4d41378f23d24efdedfe2b80", null ],
     [ "assemblyAdditionalConvection", "classFEDD_1_1FE.html#ab1ff7a8cf8700b25ebb7e58dc327f48a", null ],
     [ "assemblyAdvectionInUVecField", "classFEDD_1_1FE.html#a8f695e32739a3fca232110d33c24013b", null ],
     [ "assemblyAdvectionVecField", "classFEDD_1_1FE.html#a884513e6f5c732191b52ec80c18c2a07", null ],
@@ -13,5 +14,6 @@ var classFEDD_1_1FE =
     [ "assemblyLinElasXDimE", "classFEDD_1_1FE.html#a933964a43c17eb6c1de6c8eb62cdbfe5", null ],
     [ "assemblyNonlinearSurfaceIntegralExternal", "classFEDD_1_1FE.html#a19ac37421bd881985d33cc9d10434b88", null ],
     [ "assemblyPressureMeanValue", "classFEDD_1_1FE.html#afcdf2ac8d92debcbe5c215cd85e35b00", null ],
+    [ "assemblyResistanceBoundary", "classFEDD_1_1FE.html#a1015f675fa3886a6b8c4ac541803ef59", null ],
     [ "assemblyStress", "classFEDD_1_1FE.html#a27ac1ba294c0c90818d11fdf5d56cf2e", null ]
 ];

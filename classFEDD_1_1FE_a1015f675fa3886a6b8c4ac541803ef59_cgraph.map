@@ -1,0 +1,16 @@
+<map id="FEDD::FE::assemblyResistanceBoundary" name="FEDD::FE::assemblyResistanceBoundary">
+<area shape="rect" id="Node000001" title="Assemble outlet traction with the constant configured resistance, p = R * Q." alt="" coords="5,113,209,154"/>
+<area shape="rect" id="Node000002" href="$classFEDD_1_1Helper.html#a1c1108e8459c220c4e96d81bf19142c0" title="Transformation of a surface to the reference element." alt="" coords="257,5,476,46"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="149,110,256,62,288,49,290,54,258,67,151,115"/>
+<area shape="rect" id="Node000003" href="$classFEDD_1_1Helper.html#ac15451b565dee93fa08b63c7a2957480" title="Get basisfunction phi per quadrature point." alt="" coords="295,121,438,146"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="209,131,279,131,279,136,209,136"/>
+<area shape="rect" id="Node000004" href="$classFEDD_1_1Helper.html#afed2032e131e00f658402817f66d9cfd" title="Get quadrature formula." alt="" coords="524,63,711,103"/>
+<area shape="poly" id="edge5_Node000001_Node000004" title=" " alt="" coords="209,112,256,106,387,93,509,85,509,90,388,98,257,111,209,118"/>
+<area shape="rect" id="Node000006" href="$classFEDD_1_1FE__ElementAssembly.html#a7f2982c015f382d7fb3917ef008636f5" title=" " alt="" coords="272,170,460,241"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="184,152,258,173,257,178,182,157"/>
+<area shape="rect" id="Node000007" href="$classFEDD_1_1Helper.html#a86db0eff29bd3d7e6d7853436a9e5e37" title="Returning gradient of phi evaluated at the quadrature points." alt="" coords="292,265,441,290"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="130,153,184,203,220,229,258,251,278,259,276,264,255,256,217,234,181,207,126,157"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="433,118,508,102,509,108,434,123"/>
+<area shape="rect" id="Node000005" href="$classFEDD_1_1Helper.html#aca7380d78c4202232789905290c682a3" title="Get phi i." alt="" coords="556,128,679,153"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="438,133,541,136,541,141,438,138"/>
+</map>

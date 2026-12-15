@@ -1,0 +1,7 @@
+<map id="FEDD::Helper::buildTransformationSurface" name="FEDD::Helper::buildTransformationSurface">
+<area shape="rect" id="Node000001" title="Transformation of a surface to the reference element." alt="" coords="257,39,476,79"/>
+<area shape="rect" id="Node000002" href="$classFEDD_1_1FE.html#a1a42842e4d41378f23d24efdedfe2b80" title="Evaluate the paper model at physical time, including its steady/unsteady transition...." alt="" coords="9,5,205,46"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="241,46,205,41,206,36,241,40"/>
+<area shape="rect" id="Node000003" href="$classFEDD_1_1FE.html#a1015f675fa3886a6b8c4ac541803ef59" title="Assemble outlet traction with the constant configured resistance, p = R * Q." alt="" coords="5,71,209,111"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="241,77,210,81,209,76,241,72"/>
+</map>

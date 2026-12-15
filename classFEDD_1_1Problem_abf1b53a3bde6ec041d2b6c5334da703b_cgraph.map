@@ -1,0 +1,8 @@
+<map id="FEDD::Problem::prepareCheckpointMetadata" name="FEDD::Problem::prepareCheckpointMetadata">
+<area shape="rect" id="Node000001" title="Cache the reference mesh/discretization and validate restart data. Collects field descriptions; core ..." alt="" coords="5,29,229,70"/>
+<area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="68,29,66,19,74,10,91,5,117,3,145,5,162,11,160,16,144,10,117,8,92,10,77,15,71,21,73,28"/>
+<area shape="rect" id="Node000002" href="$classFEDD_1_1Problem.html#a95105baee5a367b53492795aca220f85" title="Validate an explicitly selected checkpoint, once per time, before loading values." alt="" coords="277,29,479,70"/>
+<area shape="poly" id="edge2_Node000001_Node000002" title=" " alt="" coords="229,56,261,56,261,61,229,61"/>
+<area shape="poly" id="edge3_Node000002_Node000001" title=" " alt="" coords="276,44,244,43,244,38,276,38"/>
+<area shape="poly" id="edge4_Node000002_Node000002" title=" " alt="" coords="329,29,327,19,335,10,352,5,378,3,406,5,423,11,421,16,405,10,378,8,353,10,338,15,332,21,334,28"/>
+</map>

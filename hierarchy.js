@@ -38,6 +38,7 @@ var hierarchy =
     [ "FEDD::BlockMap&lt; LO, GO, NO &gt;", "classFEDD_1_1BlockMap.html", null ],
     [ "FEDD::BlockMatrix&lt; SC, LO, GO, NO &gt;", "classFEDD_1_1BlockMatrix.html", null ],
     [ "FEDD::BlockMultiVector&lt; SC, LO, GO, NO &gt;", "classFEDD_1_1BlockMultiVector.html", null ],
+    [ "FEDD::output::Collection", "structFEDD_1_1output_1_1Collection.html", null ],
     [ "ConvergenceOptions", "structConvergenceOptions.html", null ],
     [ "ConvergenceReturn", "structConvergenceReturn.html", null ],
     [ "ConvergenceStatus", "structConvergenceStatus.html", null ],
@@ -67,8 +68,12 @@ var hierarchy =
     [ "FEDD::FE_ElementAssembly&lt; default_sc, default_lo, default_go, default_no &gt;", "classFEDD_1_1FE__ElementAssembly.html", [
       [ "FEDD::FE< SC, LO, GO, NO >", "classFEDD_1_1FE.html", null ]
     ] ],
+    [ "FEDD::checkpoint::FieldDescription", "structFEDD_1_1checkpoint_1_1FieldDescription.html", null ],
     [ "FEDD::FindDataset_t", "structFEDD_1_1FindDataset__t.html", null ],
     [ "FEDD::FiniteElement", "classFEDD_1_1FiniteElement.html", null ],
+    [ "FEDD::output::Frame", "structFEDD_1_1output_1_1Frame.html", null ],
+    [ "FEDD::FSIOutletState", "structFEDD_1_1FSIOutletState.html", null ],
+    [ "FEDD::checkpoint::H5Handle", "classFEDD_1_1checkpoint_1_1H5Handle.html", null ],
     [ "FEDD::HDF5Export&lt; SC, LO, GO, NO &gt;", "classFEDD_1_1HDF5Export.html", null ],
     [ "FEDD::HDF5Import&lt; SC, LO, GO, NO &gt;", "classFEDD_1_1HDF5Import.html", null ],
     [ "FEDD::HDF5Toolbox&lt; SC, LO, GO, NO &gt;", "classFEDD_1_1HDF5Toolbox.html", null ],
@@ -109,6 +114,7 @@ var hierarchy =
     [ "NodeData", "structNodeData.html", null ],
     [ "NodeSpec", "structNodeSpec.html", null ],
     [ "FEDD::NonLinearSolver&lt; SC, LO, GO, NO &gt;", "classFEDD_1_1NonLinearSolver.html", null ],
+    [ "FEDD::NonlinearSolveReport", "structFEDD_1_1NonlinearSolveReport.html", null ],
     [ "FEDD::IO::ParameterList", "classFEDD_1_1IO_1_1ParameterList.html", null ],
     [ "Thyra::PhysicallyBlockedLinearOpBase", null, [
       [ "FEDD::PreconditionerOperator< default_sc, default_lo, default_go, default_no >", "classFEDD_1_1PreconditionerOperator.html", [
@@ -121,6 +127,7 @@ var hierarchy =
     [ "FEDD::Problem&lt; SC, LO, GO, NO &gt;", "classFEDD_1_1Problem.html", null ],
     [ "FEDD::Problem&lt; default_sc, default_lo, default_go, default_no &gt;", "classFEDD_1_1Problem.html", [
       [ "FEDD::NonLinearProblem< default_sc, default_lo, default_go, default_no >", "classFEDD_1_1NonLinearProblem.html", [
+        [ "FEDD::NavierStokes< default_sc, default_lo, default_go, default_no >", "classFEDD_1_1NavierStokes.html", null ],
         [ "FEDD::Elasticity< SC, LO, GO, NO >", "classFEDD_1_1Elasticity.html", null ],
         [ "FEDD::FSI< SC, LO, GO, NO >", "classFEDD_1_1FSI.html", null ],
         [ "FEDD::NavierStokes< SC, LO, GO, NO >", "classFEDD_1_1NavierStokes.html", null ],
@@ -155,6 +162,9 @@ var hierarchy =
       ] ]
     ] ],
     [ "PutOptions", "structPutOptions.html", null ],
+    [ "FEDD::checkpoint::RecoveryCheckpointManager&lt; SC, LO, GO, NO &gt;", "classFEDD_1_1checkpoint_1_1RecoveryCheckpointManager.html", null ],
+    [ "FEDD::checkpoint::RecoveryCheckpointPolicy", "classFEDD_1_1checkpoint_1_1RecoveryCheckpointPolicy.html", null ],
+    [ "FEDD::checkpoint::RecoveryCheckpointSnapshot&lt; SC, LO, GO, NO &gt;", "classFEDD_1_1checkpoint_1_1RecoveryCheckpointSnapshot.html", null ],
     [ "FEDD::SmallMatrix&lt; T &gt;", "classFEDD_1_1SmallMatrix.html", null ],
     [ "SMTStructure", "structSMTStructure.html", null ],
     [ "Thyra::StateFuncModelEvaluatorBase", null, [
@@ -167,6 +177,7 @@ var hierarchy =
     [ "TaskOptions", "structTaskOptions.html", null ],
     [ "TaskReturn", "structTaskReturn.html", null ],
     [ "FEDD::ThyraTypedefs&lt; SC &gt;", "structFEDD_1_1ThyraTypedefs.html", null ],
+    [ "FEDD::checkpoint::Timer", "classFEDD_1_1checkpoint_1_1Timer.html", null ],
     [ "FEDD::TimeSteppingTools", "classFEDD_1_1TimeSteppingTools.html", null ],
     [ "FEDD::TpetraTypedefs&lt; SC, LO, GO, NO &gt;", "structFEDD_1_1TpetraTypedefs.html", null ]
 ];

@@ -276,6 +276,9 @@ void&#160;</td><td class="memItemRight"><b>prepareVectorField</b> (MultiVecConst
 void&#160;</td><td class="memItemRight"><b>prepareScalar</b> (MultiVecConstPtr_Type &amp;u, MultiVectorPtr_Type &amp;u_export) const</td></tr>
 <tr class="memitem:a337ab6171e8b2480620d81cc493fa6e4 pub_methods_classFEDD_1_1ExporterParaView" id="r_a337ab6171e8b2480620d81cc493fa6e4"><td class="memItemLeft">
 void&#160;</td><td class="memItemRight"><b>makePostfix</b> ()</td></tr>
+<tr class="memitem:a02184a2982a8ed1741c32e43f09664f0 pub_methods_classFEDD_1_1ExporterParaView" id="r_a02184a2982a8ed1741c32e43f09664f0"><td class="memItemLeft">
+void&#160;</td><td class="memItemRight"><b>initializeOutput</b> ()</td></tr>
+<tr class="memdesc:a02184a2982a8ed1741c32e43f09664f0 pub_methods_classFEDD_1_1ExporterParaView"><td class="mdescLeft">&#160;</td><td class="mdescRight">Open output after variables are registered, retaining frames through the restart time or archiving the old series according to Exporter settings. Saved simulation counters preserve sparse export cadence with changed dt and prescribed intervals. Physical timestamps determine which frames remain. <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
@@ -336,6 +339,14 @@ int&#160;</td><td class="memItemRight"><b>saveTimestep_</b></td></tr>
 bool&#160;</td><td class="memItemRight"><b>verbose_</b></td></tr>
 <tr class="memitem:aec91cbc62457e8f65fc81b3fecd797b9 pro_attribs_classFEDD_1_1ExporterParaView" id="r_aec91cbc62457e8f65fc81b3fecd797b9"><td class="memItemLeft">
 ParameterListPtr_Type&#160;</td><td class="memItemRight"><b>parameterList_</b></td></tr>
+<tr class="memitem:a410d520a5691de283e54861d8a8fda8a pro_attribs_classFEDD_1_1ExporterParaView" id="r_a410d520a5691de283e54861d8a8fda8a"><td class="memItemLeft">
+bool&#160;</td><td class="memItemRight"><b>outputInitialized_</b></td></tr>
+<tr class="memitem:a4894052289f2df04f5717ef9a8127140 pro_attribs_classFEDD_1_1ExporterParaView" id="r_a4894052289f2df04f5717ef9a8127140"><td class="memItemLeft">
+bool&#160;</td><td class="memItemRight"><b>resumeOutput_</b></td></tr>
+<tr class="memitem:a6363dc209f396cf3bdedde39cd64e447 pro_attribs_classFEDD_1_1ExporterParaView" id="r_a6363dc209f396cf3bdedde39cd64e447"><td class="memItemLeft">
+double&#160;</td><td class="memItemRight"><b>lastOutputTime_</b></td></tr>
+<tr class="memitem:a2557bf514566b1e766df029b2fbfa1a0 pro_attribs_classFEDD_1_1ExporterParaView" id="r_a2557bf514566b1e766df029b2fbfa1a0"><td class="memItemLeft">
+double&#160;</td><td class="memItemRight"><b>lastDt_</b></td></tr>
 <tr class="memitem:ad50ba64e6c542e9da1f0eaa68a4e0bca pro_attribs_classFEDD_1_1ExporterParaView" id="r_ad50ba64e6c542e9da1f0eaa68a4e0bca"><td class="memItemLeft">
 vec2D_dbl_ptr&#160;</td><td class="memItemRight"><b>pointsUnique_</b></td></tr>
 <tr class="memitem:ad588b42b9523f8c54176e06da37f287a pro_attribs_classFEDD_1_1ExporterParaView" id="r_ad588b42b9523f8c54176e06da37f287a"><td class="memItemLeft">

@@ -1,0 +1,7 @@
+<map id="FEDD::TimeSteppingTools::publishClock" name="FEDD::TimeSteppingTools::publishClock">
+<area shape="rect" id="Node000001" title="Publish the current clock and actual history times to checkpoint writers." alt="" coords="227,29,400,70"/>
+<area shape="poly" id="edge3_Node000001_Node000001" title=" " alt="" coords="349,16,336,10,313,8,292,10,279,15,275,21,277,28,272,29,269,19,276,10,291,5,313,3,337,5,352,11"/>
+<area shape="rect" id="Node000002" href="$classFEDD_1_1TimeSteppingTools.html#a5c2bab0d571c93590fd495a9a9a10c34" title="Select the upcoming increment before constructing a system. Apply prescribed intervals,..." alt="" coords="5,29,179,70"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="211,52,179,52,179,47,211,47"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="128,16,115,10,92,8,71,10,58,15,53,21,55,28,50,29,48,19,55,10,70,5,92,3,116,5,130,11"/>
+</map>

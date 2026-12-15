@@ -218,6 +218,8 @@ void&#160;</td><td class="memItemRight"><b>prepareVectorField</b> (MultiVecConst
 void&#160;</td><td class="memItemRight"><b>prepareScalar</b> (MultiVecConstPtr_Type &amp;u, MultiVectorPtr_Type &amp;u_export) const</td></tr>
 <tr class="memitem:a337ab6171e8b2480620d81cc493fa6e4" id="r_a337ab6171e8b2480620d81cc493fa6e4"><td class="memItemLeft"><a id="a337ab6171e8b2480620d81cc493fa6e4" name="a337ab6171e8b2480620d81cc493fa6e4"></a>
 void&#160;</td><td class="memItemRight"><b>makePostfix</b> ()</td></tr>
+<tr class="memitem:a02184a2982a8ed1741c32e43f09664f0" id="r_a02184a2982a8ed1741c32e43f09664f0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a02184a2982a8ed1741c32e43f09664f0">initializeOutput</a> ()</td></tr>
+<tr class="memdesc:a02184a2982a8ed1741c32e43f09664f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Open output after variables are registered, retaining frames through the restart time or archiving the old series according to Exporter settings. Saved simulation counters preserve sparse export cadence with changed dt and prescribed intervals. Physical timestamps determine which frames remain.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -277,6 +279,14 @@ int&#160;</td><td class="memItemRight"><b>saveTimestep_</b></td></tr>
 bool&#160;</td><td class="memItemRight"><b>verbose_</b></td></tr>
 <tr class="memitem:aec91cbc62457e8f65fc81b3fecd797b9" id="r_aec91cbc62457e8f65fc81b3fecd797b9"><td class="memItemLeft"><a id="aec91cbc62457e8f65fc81b3fecd797b9" name="aec91cbc62457e8f65fc81b3fecd797b9"></a>
 ParameterListPtr_Type&#160;</td><td class="memItemRight"><b>parameterList_</b></td></tr>
+<tr class="memitem:a410d520a5691de283e54861d8a8fda8a" id="r_a410d520a5691de283e54861d8a8fda8a"><td class="memItemLeft"><a id="a410d520a5691de283e54861d8a8fda8a" name="a410d520a5691de283e54861d8a8fda8a"></a>
+bool&#160;</td><td class="memItemRight"><b>outputInitialized_</b> = false</td></tr>
+<tr class="memitem:a4894052289f2df04f5717ef9a8127140" id="r_a4894052289f2df04f5717ef9a8127140"><td class="memItemLeft"><a id="a4894052289f2df04f5717ef9a8127140" name="a4894052289f2df04f5717ef9a8127140"></a>
+bool&#160;</td><td class="memItemRight"><b>resumeOutput_</b> = false</td></tr>
+<tr class="memitem:a6363dc209f396cf3bdedde39cd64e447" id="r_a6363dc209f396cf3bdedde39cd64e447"><td class="memItemLeft"><a id="a6363dc209f396cf3bdedde39cd64e447" name="a6363dc209f396cf3bdedde39cd64e447"></a>
+double&#160;</td><td class="memItemRight"><b>lastOutputTime_</b> = -std::numeric_limits&lt;double&gt;::infinity()</td></tr>
+<tr class="memitem:a2557bf514566b1e766df029b2fbfa1a0" id="r_a2557bf514566b1e766df029b2fbfa1a0"><td class="memItemLeft"><a id="a2557bf514566b1e766df029b2fbfa1a0" name="a2557bf514566b1e766df029b2fbfa1a0"></a>
+double&#160;</td><td class="memItemRight"><b>lastDt_</b> = 0.</td></tr>
 <tr class="memitem:ad50ba64e6c542e9da1f0eaa68a4e0bca" id="r_ad50ba64e6c542e9da1f0eaa68a4e0bca"><td class="memItemLeft"><a id="ad50ba64e6c542e9da1f0eaa68a4e0bca" name="ad50ba64e6c542e9da1f0eaa68a4e0bca"></a>
 vec2D_dbl_ptr&#160;</td><td class="memItemRight"><b>pointsUnique_</b></td></tr>
 <tr class="memitem:ad588b42b9523f8c54176e06da37f287a" id="r_ad588b42b9523f8c54176e06da37f287a"><td class="memItemLeft"><a id="ad588b42b9523f8c54176e06da37f287a" name="ad588b42b9523f8c54176e06da37f287a"></a>
@@ -286,6 +296,46 @@ MeshPtr_Type&#160;</td><td class="memItemRight"><b>mesh_</b></td></tr>
 <tr class="memitem:a7c76d57caca6192c09b783394f200a54" id="r_a7c76d57caca6192c09b783394f200a54"><td class="memItemLeft"><a id="a7c76d57caca6192c09b783394f200a54" name="a7c76d57caca6192c09b783394f200a54"></a>
 MapConstPtr_Type&#160;</td><td class="memItemRight"><b>mapUniqueVariables_</b></td></tr>
 </table>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a02184a2982a8ed1741c32e43f09664f0" name="a02184a2982a8ed1741c32e43f09664f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a02184a2982a8ed1741c32e43f09664f0">&#9670;&#160;</a></span>initializeOutput()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class SC, class LO, class GO, class NO&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classFEDD_1_1ExporterParaView.html">FEDD::ExporterParaView</a>&lt; SC, LO, GO, NO &gt;::initializeOutput </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Open output after variables are registered, retaining frames through the restart time or archiving the old series according to Exporter settings. Saved simulation counters preserve sparse export cadence with changed dt and prescribed intervals. Physical timestamps determine which frames remain. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1ExporterParaView_a02184a2982a8ed1741c32e43f09664f0_cgraph.png" border="0" usemap="#aclassFEDD_1_1ExporterParaView_a02184a2982a8ed1741c32e43f09664f0_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1ExporterParaView_a02184a2982a8ed1741c32e43f09664f0_cgraph" id="aclassFEDD_1_1ExporterParaView_a02184a2982a8ed1741c32e43f09664f0_cgraph">
+<area shape="rect" title="Open output after variables are registered, retaining frames through the restart time or archiving th..." alt="" coords="5,29,170,70"/>
+<area shape="poly" title=" " alt="" coords="56,29,54,19,59,11,71,5,88,3,106,5,116,11,114,16,104,10,87,8,72,10,63,14,59,20,61,28"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFEDD_1_1ExporterParaView_a02184a2982a8ed1741c32e43f09664f0_icgraph.png" border="0" usemap="#aclassFEDD_1_1ExporterParaView_a02184a2982a8ed1741c32e43f09664f0_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassFEDD_1_1ExporterParaView_a02184a2982a8ed1741c32e43f09664f0_icgraph" id="aclassFEDD_1_1ExporterParaView_a02184a2982a8ed1741c32e43f09664f0_icgraph">
+<area shape="rect" title="Open output after variables are registered, retaining frames through the restart time or archiving th..." alt="" coords="5,29,170,70"/>
+<area shape="poly" title=" " alt="" coords="114,16,104,10,87,8,72,10,63,14,59,20,61,28,56,29,54,19,59,11,71,5,88,3,106,5,116,11"/>
+</map>
+</div>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following files:<ul>
 <li>feddlib/core/General/<a class="el" href="ExporterParaView__decl_8hpp_source.html">ExporterParaView_decl.hpp</a></li>
 <li>feddlib/core/General/<a class="el" href="ExporterParaView__def_8hpp_source.html">ExporterParaView_def.hpp</a></li>
