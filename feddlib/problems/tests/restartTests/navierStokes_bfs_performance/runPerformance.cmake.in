@@ -1,0 +1,43 @@
+SET(work "@CMAKE_CURRENT_BINARY_DIR@/@performance_test_name@")
+FILE(REMOVE_RECURSE "${work}")
+FILE(MAKE_DIRECTORY "${work}")
+EXECUTE_PROCESS(COMMAND "@MPI_EXEC@"
+    @MPI_EXEC_PRE_NUMPROCS_FLAGS@ @MPI_EXEC_NUMPROCS_FLAG@ 9
+    @MPI_EXEC_POST_NUMPROCS_FLAGS@ "${EXECUTABLE}"
+    "--benchmarkfile=@CMAKE_CURRENT_BINARY_DIR@/parametersBenchmark.xml"
+    --aspect=all --dimension=@dimension@ --H-h=3 --steps=4 --restart-steps=2 --repetitions=1
+    "--problemfile=@CMAKE_CURRENT_BINARY_DIR@/parametersProblem.xml"
+    "--precfile=@CMAKE_CURRENT_BINARY_DIR@/parametersPrec.xml"
+    "--solverfile=@CMAKE_CURRENT_BINARY_DIR@/parametersSolver.xml"
+    --output-directory=results
+    WORKING_DIRECTORY "${work}" RESULT_VARIABLE result)
+IF(NOT result STREQUAL "0")
+    MESSAGE(FATAL_ERROR "Structured BFS performance run failed: ${result}")
+ENDIF()
+
+# Require measured operations, not a particular runtime or solution-error bound.
+FILE(READ "${work}/results/stacked_timings.txt" stacked_timings)
+FOREACH(region "BFS restart performance" repeat_1 baseline checkpoint_run restart resume_output initial_solution
+        mesh_build problem_initialization spatial_assembly time_setup advance teardown
+        "FEDD - NonLinearSolver - Solve" "FEDD - NonLinearSolver - Jacobian Assembly"
+        "FEDD - TimeProblem - Nonlinear Residual" "FEDD - TimeProblem - Combine Systems"
+        "FEDD - TimeProblem - BDF History Update" "FEDD - TimeProblem - BDF RHS"
+        "FEDDlib: Checkpoint Feature - files_close"
+        "FEDDlib: Checkpoint Feature - checkpoint_write" "FEDDlib: Checkpoint Feature - compatibility_validate"
+        "FEDDlib: Checkpoint Feature - primary_fields_read" "FEDDlib: Checkpoint Feature - fields_write"
+        "FEDDlib: Checkpoint Feature - hdf5_redistribution" "FEDDlib: Checkpoint Feature - hdf5_file_create"
+        "FEDDlib: Checkpoint Feature - hdf5_buffer_setup"
+        "FEDDlib: Checkpoint Feature - hdf5_dataset_create" "FEDDlib: Checkpoint Feature - hdf5_dataset_write"
+        "FEDDlib: Checkpoint Feature - hdf5_vector_metadata_write"
+        "FEDDlib: Checkpoint Feature - fields_flush" "FEDDlib: Checkpoint Feature - hdf5_flush:"
+        "FEDDlib: Checkpoint Feature - metadata_write"
+        "FEDDlib: Checkpoint Feature - bdf_history_read" "FEDDlib: Checkpoint Feature - initial_solution_load"
+        "FEDDlib: Checkpoint Feature - paraview_resume" "FEDDlib: Checkpoint Feature - check_for_export" "FEDDlib: Checkpoint Feature - export")
+    STRING(FIND "${stacked_timings}" "${region}" region_position)
+    IF(region_position EQUAL -1)
+        MESSAGE(FATAL_ERROR "Missing stacked timing region: ${region}")
+    ENDIF()
+ENDFOREACH()
+IF(EXISTS "${work}/results/timings.csv")
+    MESSAGE(FATAL_ERROR "The benchmark should only write stacked timing output")
+ENDIF()

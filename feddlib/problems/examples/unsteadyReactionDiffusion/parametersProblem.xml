@@ -31,13 +31,10 @@
         <Parameter name="Linearization" 						type="string" value="Newton"/> <!-- FixedPoint, NOX-->
         <Parameter name="Mpi Ranks Coarse"		                type="int"      value="0"/>
         <Parameter name="ParaViewExport"			            type="bool"     value="true"/>
-        <Parameter name="ParaViewCoarse"                        type="bool"     value="false"/>
         <Parameter name="Preconditioner Method"                 type="string"   value="Monolithic"/><!-- Monolithic -->
-        <Parameter name="Scale mass matrix"                     type="bool"     value="false"/>
-        <Parameter name="Set Zeros"		                        type="bool"     value="true"/>
     </ParameterList>
     <ParameterList name="Timestepping Parameter">
-        <Parameter name="Class"                                 type="string"		value="Singlestep"/> <!-- Newmark -->
+        <Parameter name="Class"                                 type="string"		value="Multistep"/> <!-- Newmark -->
         <Parameter name="BDF"		                    		type="int"		   	value="1"/>
         <Parameter name="Timestepping type"                    	type="string"   	value="non-adaptive"/><!--non-adaptive,adaptive-->
         <Parameter name="Final time"	                    	type="double"   	value="1.0"/>

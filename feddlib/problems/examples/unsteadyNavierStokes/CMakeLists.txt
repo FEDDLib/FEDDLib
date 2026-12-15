@@ -5,7 +5,7 @@ tribits_add_executable(
 
 tribits_add_test(
 	unsteadyNavierStokes
-	NAME unsteadyNavierStokes
+	NAME examples_unsteadyNavierStokes
 	ARGS
 	#--precfile=parametersPrecMumps.xml
 	NUM_MPI_PROCS 2
@@ -26,3 +26,6 @@ tribits_copy_files_to_binary_dir(mesh_unsteadyNavierStokes
     DEST_FILES dfg_fsi_fluid_h004.mesh
 	EXEDEPS unsteadyNavierStokes
 )
+
+# Runtime tiers from the laptop baseline in doc/TestRuntimes.md.
+feddlib_set_test_runtimes(DEFAULT Low)

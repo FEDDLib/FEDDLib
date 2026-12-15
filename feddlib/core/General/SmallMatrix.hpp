@@ -248,7 +248,7 @@ void SmallMatrix<T>::resize(UN size){
 }
 
 template<class T>
-typename SmallMatrix<T>::SmallMatrix &SmallMatrix<T>::operator=(const SmallMatrix<T> &sm){
+SmallMatrix<T> &SmallMatrix<T>::operator=(const SmallMatrix<T> &sm){
     
     size_ = sm.size();
     values_.resize(size_);
@@ -261,7 +261,7 @@ typename SmallMatrix<T>::SmallMatrix &SmallMatrix<T>::operator=(const SmallMatri
 }
 
 template<class T>
-typename SmallMatrix<T>::SmallMatrix SmallMatrix<T>::operator*(const SmallMatrix<T> &other){
+SmallMatrix<T> SmallMatrix<T>::operator*(const SmallMatrix<T> &other){
     
     size_ = other.size();
     SmallMatrix<T> result(size_);
@@ -272,7 +272,7 @@ typename SmallMatrix<T>::SmallMatrix SmallMatrix<T>::operator*(const SmallMatrix
 }
 
 template<class T>
-typename SmallMatrix<T>::SmallMatrix SmallMatrix<T>::operator+(const SmallMatrix<T> &other){
+SmallMatrix<T> SmallMatrix<T>::operator+(const SmallMatrix<T> &other){
     
     size_ = other.size();
     SmallMatrix<T> result(size_);
@@ -283,7 +283,7 @@ typename SmallMatrix<T>::SmallMatrix SmallMatrix<T>::operator+(const SmallMatrix
 }
 
 template<class T>
-typename SmallMatrix<T>::SmallMatrix &SmallMatrix<T>::operator*=(const SmallMatrix<T> &other){
+SmallMatrix<T> &SmallMatrix<T>::operator*=(const SmallMatrix<T> &other){
     
     this->multiply(other, *this);
     
@@ -291,7 +291,7 @@ typename SmallMatrix<T>::SmallMatrix &SmallMatrix<T>::operator*=(const SmallMatr
 }
 
 template<class T>
-typename SmallMatrix<T>::SmallMatrix &SmallMatrix<T>::operator+=(const SmallMatrix<T> &other){
+SmallMatrix<T> &SmallMatrix<T>::operator+=(const SmallMatrix<T> &other){
     
     this->add(other, *this);
     

@@ -7,6 +7,8 @@
 // Trilinos
 #include <Teuchos_Array.hpp>
 #include "HDF5Toolbox_decl.hpp"
+#include "feddlib/core/Checkpointing/CheckpointFiles.hpp"
+#include <sys/stat.h>
 
 #include <hdf5.h>
 
@@ -45,12 +47,20 @@ public:
     /// @brief Constructor for HDF5 Exporter
     /// @param writeMap Map for writing file. Parallel distribution for of the exported multivector. 
     /// @param outputFilename Name for output file
-    HDF5Export(MapConstPtr_Type writeMap, std::string outputFilename);
+    /// @param parameters Optional checkpoint timing settings for HDF5 creation, writes, flush and closure.
+    HDF5Export(MapConstPtr_Type writeMap, std::string outputFilename,
+               Teuchos::RCP<Teuchos::ParameterList> parameters = Teuchos::null);
 
     /// @brief Exporting MultiVector writeVector as HDF5 File with the variable name varName
     /// @param varName Variable name of MultiVector
     /// @param writeVector Vector to be exported, corresponding to writeMap_ 
-    void writeVariablesHDF5(std::string varName,const MultiVectorConstPtr_Type writeVector);
+    /// @param flushAfterWrite Flush immediately by default. Pass false to batch
+    /// history states, then call flush() before publishing checkpoint metadata.
+    void writeVariablesHDF5(std::string varName,const MultiVectorConstPtr_Type writeVector,
+                            bool flushAfterWrite = true);
+
+    /// @brief Collectively flush pending data and report failures on every rank.
+    void flush();
 
      /// @brief Closing Exporter
     void closeExporter();
@@ -64,6 +74,7 @@ protected:
     // READ 
     // ------------------------
     std::string outputFilename_;
+    bool pendingWrites_; // Deferred writes must be flushed before explicit closure.
     std::vector<std::string>   		varNamesRead_;
 
 };

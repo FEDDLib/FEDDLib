@@ -5,7 +5,7 @@ tribits_add_executable(
 
 tribits_add_test(
 	steadyGeneralizedNewtonianAssFE_PowerLaw  
-	NAME steadyGeneralizedNewtonianAssFE_PowerLaw  
+	NAME examples_steadyGeneralizedNewtonianAssFE_PowerLaw
 	ARGS
 #--precfile=parametersPrecMumps.xml
 	NUM_MPI_PROCS 4
@@ -30,3 +30,6 @@ tribits_copy_files_to_binary_dir(mesh_steadyGeneralizedNewtonianAssFE_PowerLaw
 
 
 
+
+# Runtime tiers from the laptop baseline in doc/TestRuntimes.md.
+feddlib_set_test_runtimes(DEFAULT High)

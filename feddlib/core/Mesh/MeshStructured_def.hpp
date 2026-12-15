@@ -4217,20 +4217,15 @@ void MeshStructured<SC,LO,GO,NO>::buildSurfaces(int flagsOption, std::string FET
 template <class SC, class LO, class GO, class NO>
 void MeshStructured<SC,LO,GO,NO>::flipSurface(vec_int_Type &surfaceElements_vec){
 
-    LO id1,id2,id3,id4,id5,id6;
-    id1= surfaceElements_vec[0];
-    id2= surfaceElements_vec[1];
-    id3= surfaceElements_vec[2];
-    id4= surfaceElements_vec[3];
-    id5= surfaceElements_vec[4];
-    id6= surfaceElements_vec[5];
+    TEUCHOS_TEST_FOR_EXCEPTION(surfaceElements_vec.size() != 3 && surfaceElements_vec.size() != 6,
+                               std::logic_error, "flipSurface requires a P1 or P2 triangle.");
 
-    surfaceElements_vec[0] = id1;
-    surfaceElements_vec[1] = id3;
-    surfaceElements_vec[2] = id2;
-    surfaceElements_vec[3] = id6;
-    surfaceElements_vec[4] = id5;
-    surfaceElements_vec[5] = id4;
+    // Reverse the normal by exchanging two vertices for both P1 and P2 faces.
+    std::swap(surfaceElements_vec[1], surfaceElements_vec[2]);
+    if (surfaceElements_vec.size() == 6) {
+        // P2 edge nodes follow (0,1), (1,2), (0,2); exchange the affected edges.
+        std::swap(surfaceElements_vec[3], surfaceElements_vec[5]);
+    }
 }
 
 template <class SC, class LO, class GO, class NO>

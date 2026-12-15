@@ -604,7 +604,8 @@ void NavierStokes<SC,LO,GO,NO>::reAssembleFSI(std::string type, MultiVectorPtr_T
 
 template<class SC,class LO,class GO,class NO>
 void NavierStokes<SC,LO,GO,NO>::reAssemble(std::string type) const {
-
+    TEUCHOS_TEST_FOR_EXCEPTION(type == "Extrapolation", std::invalid_argument,
+        "NavierStokes does not support Extrapolation as a linearization method.");
    
     if (this->verbose_)
         std::cout << "-- Reassembly Navier-Stokes ("<< type <<") ... " << std::flush;
@@ -692,6 +693,8 @@ void NavierStokes<SC,LO,GO,NO>::establishNNZPattern() const {
 
 template<class SC,class LO,class GO,class NO>
 void NavierStokes<SC,LO,GO,NO>::reAssembleExtrapolation(BlockMultiVectorPtrArray_Type previousSolutions){
+    TEUCHOS_TEST_FOR_EXCEPTION(true, std::logic_error,
+        "NavierStokes::reAssembleExtrapolation is disabled because it is not connected to the time-stepping solver.");
 
     if (this->verbose_)
         std::cout << "-- Reassembly Navier-Stokes (Extrapolation) ... " << std::flush;

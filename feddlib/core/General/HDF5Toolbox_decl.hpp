@@ -8,6 +8,7 @@
 #include "feddlib/core/General/DefaultTypeDefs.hpp"
 #include "feddlib/core/LinearAlgebra/MultiVector.hpp"
 #include "feddlib/core/LinearAlgebra/Map.hpp"
+#include "feddlib/core/Checkpointing/CheckpointTiming.hpp"
 
 /*!
  Declaration of HDF5Toolbox
@@ -40,12 +41,20 @@ class HDF5Toolbox{
         typedef Teuchos::RCP<Map_Type> MapPtr_Type;
         typedef Teuchos::RCP<const Map_Type> MapConstPtr_Type;
 
-        HDF5Toolbox(CommConstPtr_Type Comm);
+        /// @param parameters Optional checkpoint timing settings for writes, creation, flush and closure.
+        HDF5Toolbox(CommConstPtr_Type Comm,
+                    Teuchos::RCP<Teuchos::ParameterList> parameters = Teuchos::null);
 
         /// @brief Write/export a vector X to the HDF5 file under the group name GroupName
         /// @param GroupName 
         /// @param X 
-        void write(const std::string &GroupName, const MultiVectorConstPtr_Type X, bool writeTranspose = false);
+        /// @details With General/Checkpoint timings enabled, separate counters measure
+        /// redistribution, dataset creation, vector transfer, vector-property records
+        /// and the final flush. File creation and explicit flush calls have their own counters.
+        /// @param flushAfterWrite Flush before returning; when false the caller must
+        /// collectively flush the file before publishing checkpoint metadata.
+        void write(const std::string &GroupName, const MultiVectorConstPtr_Type X,
+                   bool writeTranspose = false, bool flushAfterWrite = true);
 
         bool isContained(std::string Name, std::string GroupName = "");
 
@@ -84,6 +93,8 @@ class HDF5Toolbox{
         //! Close the file.
         void close()
         {
+            // Includes H5Fclose when invoked explicitly or by the destructor.
+            checkpoint::Timer timer(parameters_, "files_close");
 
             // ssize_t nopen = H5Fget_obj_count(file_id_, H5F_OBJ_ALL);
             
@@ -114,13 +125,21 @@ class HDF5Toolbox{
 
             H5Fclose(file_id_);
             isOpen_ = false;
+            linearWriteBuffer_ = Teuchos::null;
+            writeSourceMap_ = Teuchos::null;
 
         }
 
         //! Flush the content to the file
         void flush()
         {
-            H5Fflush(file_id_, H5F_SCOPE_GLOBAL);
+            TEUCHOS_TEST_FOR_EXCEPTION(!isOpen(), std::logic_error, "Cannot flush a closed HDF5 file");
+            checkpoint::Timer timer(parameters_, "hdf5_flush");
+            const int localError = H5Fflush(file_id_, H5F_SCOPE_GLOBAL) < 0;
+            int globalError = 0;
+            Teuchos::reduceAll(*comm_, Teuchos::REDUCE_MAX, 1, &localError, &globalError);
+            TEUCHOS_TEST_FOR_EXCEPTION(globalError, std::runtime_error,
+                                       "HDF5 flush failed for " << FileName_);
         }
 
         //! Return \c true if a file has already been opened using Open()/Create()
@@ -132,6 +151,9 @@ class HDF5Toolbox{
     private:
         bool isOpen_; // Flag if file is open
         CommConstPtr_Type comm_;
+        Teuchos::RCP<Teuchos::ParameterList> parameters_;
+        MultiVectorPtr_Type linearWriteBuffer_; // Reuse the contiguous buffer and its importer.
+        MapConstPtr_Type writeSourceMap_; // Rebuild when ownership, ordering or index base changes.
         hid_t       file_id_;
         hid_t	plist_id_;
         herr_t	status;

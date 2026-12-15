@@ -3,11 +3,15 @@
 
 #include "feddlib/core/LinearAlgebra/BlockMatrix.hpp"
 #include "feddlib/core/FE/Domain.hpp"
+#include "feddlib/core/Checkpointing/CheckpointMeshFingerprint.hpp"
 #include "feddlib/core/FE/FE.hpp"
 #include "feddlib/problems/Solver/Preconditioner.hpp"
 #include "feddlib/problems/Solver/LinearSolver.hpp"
 #include "feddlib/core/General/BCBuilder.hpp"
 #include "feddlib/core/LinearAlgebra/BlockMultiVector.hpp"
+#include "feddlib/core/Checkpointing/CheckpointFiles.hpp"
+#include "feddlib/core/Checkpointing/CheckpointMetadata.hpp"
+#include "feddlib/core/Checkpointing/CheckpointTiming.hpp"
 
 /*!
  Definition of Problem
@@ -136,8 +140,13 @@ namespace FEDD
     void Problem<SC, LO, GO, NO>::initializeProblem(int nmbVectors)
     {
 
+        prepareCheckpointMetadata();
         this->system_.reset(new BlockMatrix_Type(1));
         this->initializeVectors(nmbVectors);
+        if (parameterList_->sublist("Timestepping Parameter").get("Restart", false))
+            restoreSolutionFromCheckpoint(parameterList_->sublist("Timestepping Parameter").get("Time step", 0.0));
+        else if (parameterList_->sublist("Timestepping Parameter").get("Initial solution", false))
+            initializeSolutionFromCheckpoint(parameterList_->sublist("Timestepping Parameter").get<double>("Initial solution time"));
     }
 
     template <class SC, class LO, class GO, class NO>
@@ -415,7 +424,118 @@ namespace FEDD
                 MultiVectorPtr_Type sourceTermPart = Teuchos::rcp(new MultiVector_Type(map));
                 sourceTerm_->addBlock(sourceTermPart, i);
             }
+
         }
+    }
+
+    template <class SC, class LO, class GO, class NO>
+    void Problem<SC, LO, GO, NO>::prepareCheckpointMetadata(const std::string& role)
+    {
+        auto& time = parameterList_->sublist("Timestepping Parameter");
+        TEUCHOS_TEST_FOR_EXCEPTION(time.get("Initial solution", false) && time.get("Restart", false),
+                                   std::logic_error, "Initial solution and Restart are mutually exclusive.");
+        if (checkpointSchemaPrepared_)
+            return;
+        checkpoint::validateRestartOutputDirectory(parameterList_, *comm_);
+        if (!time.get("Restart", false) && !time.get("Checkpointing", false) && !time.get("Failure recovery", false) &&
+            !time.get("Initial solution", false) &&
+            !parameterList_->sublist("General").get("Safe all solution", false))
+            return;
+        // Check the actual mesh, since drivers need not set Parameter/Mesh Type.
+        // The schema guard above limits this warning to once per problem.
+        if (verbose_ && (time.get("Checkpointing", false) || time.get("Failure recovery", false) ||
+                         parameterList_->sublist("General").get("Safe all solution", false))) {
+            for (const DomainConstPtr_Type& domain : domainPtr_vec_) {
+                if (!Teuchos::rcp_dynamic_cast<const MeshStructured<SC, LO, GO, NO>>(domain->getMesh(), false).is_null()) {
+                    std::cerr << "WARNING: Checkpointing is enabled for a structured mesh partition. "
+                              << "Restart requires the same global mesh and DOFs. Use the same number of MPI ranks (currently "
+                              << comm_->getSize() << ") and the same H/h and geometry settings to reproduce this mesh; "
+                              << "changing the rank count or H/h can make the checkpoint incompatible."
+                              << std::endl;
+                    break;
+                }
+            }
+        }
+        checkpoint::Timer timer(parameterList_, "metadata_prepare");
+        std::vector<checkpoint::FieldDescription> fields;
+        fields.reserve(domainPtr_vec_.size());
+        for (UN i = 0; i < domainPtr_vec_.size(); ++i) {
+            const auto domain = domainPtr_vec_[i];
+            const auto map = dofsPerNode_vec_[i] > 1 ? domain->getMapVecFieldUnique() : domain->getMapUnique();
+            fields.push_back({variableName_vec_[i], domain_FEType_vec_[i],
+                              static_cast<int>(domain->getDimension()), dofsPerNode_vec_[i],
+                              std::to_string(map->getGlobalNumElements()), std::to_string(map->getIndexBase()),
+                              checkpoint::meshAndDofFingerprint(*domain, *map, *comm_)});
+        }
+        checkpointSchema_ = checkpoint::makeSchema(*parameterList_, fields, role);
+        checkpointSchemaPrepared_ = true;
+        if (time.get("Restart", false))
+            validateRestartCheckpoint(time.get("Time step", 0.));
+    }
+
+    template <class SC, class LO, class GO, class NO>
+    void Problem<SC, LO, GO, NO>::validateRestartCheckpoint(double restartTime)
+    {
+        prepareCheckpointMetadata();
+        TEUCHOS_TEST_FOR_EXCEPTION(!checkpointSchemaPrepared_, std::logic_error,
+                                   "Enable Restart before explicitly restoring a checkpoint.");
+        if (!checkpointValidated_ || checkpointValidatedTime_ != restartTime) {
+            checkpoint::Timer timer(parameterList_, "compatibility_validate");
+            checkpoint::validate(checkpointSchema_, parameterList_, restartTime, *comm_);
+            checkpointValidated_ = true;
+            checkpointValidatedTime_ = restartTime;
+        }
+    }
+
+    template <class SC, class LO, class GO, class NO>
+    void Problem<SC, LO, GO, NO>::writeCheckpointMetadata(double time)
+    {
+        prepareCheckpointMetadata();
+        if (checkpointSchemaPrepared_)
+        {
+            checkpoint::Timer timer(parameterList_, "metadata_write");
+            checkpoint::write(checkpointSchema_, parameterList_, time, *comm_);
+        }
+    }
+
+    template <class SC, class LO, class GO, class NO>
+    void Problem<SC, LO, GO, NO>::restoreSolutionFromCheckpoint(double restartTime)
+    {
+        validateRestartCheckpoint(restartTime);
+        loadSolutionFields(parameterList_->sublist("Timestepping Parameter").get("Restart directory", std::string("")), restartTime);
+    }
+
+    template <class SC, class LO, class GO, class NO>
+    void Problem<SC, LO, GO, NO>::initializeSolutionFromCheckpoint(double sourceTime)
+    {
+        checkpoint::Timer timer(parameterList_, "initial_solution_load");
+        prepareCheckpointMetadata();
+        TEUCHOS_TEST_FOR_EXCEPTION(!checkpointSchemaPrepared_, std::logic_error,
+                                   "Enable Initial solution before explicitly loading initial fields.");
+        checkpoint::validateInitialSolution(checkpointSchema_, parameterList_, sourceTime, *comm_);
+        loadSolutionFields(parameterList_->sublist("Timestepping Parameter").get<std::string>("Initial solution directory"), sourceTime);
+    }
+
+    template <class SC, class LO, class GO, class NO>
+    void Problem<SC, LO, GO, NO>::loadSolutionFields(const std::string& directory, double sourceTime)
+    {
+        checkpoint::Timer timer(parameterList_, "primary_fields_read");
+        TEUCHOS_TEST_FOR_EXCEPTION(solution_.is_null(), std::logic_error,
+                                   "Allocate problem vectors before restoring the solution.");
+        // Stage every primary field before replacing any simulation block.
+        std::vector<MultiVectorPtr_Type> restored(solution_->size());
+        const std::string varName = std::to_string(sourceTime);
+        for (UN i = 0; i < solution_->size(); ++i)
+        {
+            // FSI imports geometry into its ALE buffers through a separate path.
+            if (variableName_vec_[i] == "d_f")
+                continue;
+            MapConstPtr_Type map = solution_->getBlock(i)->getMap();
+            HDF5Import<SC,LO,GO,NO> importer(map, joinPath(directory, "Solution" + variableName_vec_[i]));
+            restored[i] = importer.readVariablesHDF5(varName);
+        }
+        for (UN i = 0; i < restored.size(); ++i)
+            if (!restored[i].is_null()) solution_->addBlock(restored[i], i);
     }
 
     template <class SC, class LO, class GO, class NO>
@@ -630,6 +750,10 @@ namespace FEDD
         bool verbose(comm_->getRank() == 0);
         if (verbose)
         {
+            // get(name, default) inserts missing entries. Diagnostic output is
+            // rank-local and must never change the configuration used to assemble.
+            ParameterListPtr_Type printedParameters =
+                Teuchos::rcp(new Teuchos::ParameterList(*parameterList_));
             std::cout << "#####################################" << std::endl;        
             if(name != "empty")
                 std::cout << " ### " << name << " Problem Information ###" << std::endl;
@@ -643,14 +767,14 @@ namespace FEDD
             }
             if(full)
                 std::cout << " ####################################" << std::endl;
-            ParameterListPtr_Type parameterlist = sublist(parameterList_, "Parameter");
+            ParameterListPtr_Type parameterlist = sublist(printedParameters, "Parameter");
             std::cout << " ### Parameter Information ###" << std::endl;
             if(parameterlist->get("Mesh Type", "???") != "???"){
             std::cout << " ### Mesh Type: " << parameterlist->get("Mesh Type", "???") << std::endl;
                 if(parameterlist->get("Mesh Type", "???") == "structured" || parameterlist->get("Mesh Type", "???") == "structured_bfs" )
                     std::cout << " ### H/h= " << parameterlist->get("H/h", 0) << std::endl;
                 else 
-                    std::cout << " ### Mesh File Name 1: " << parameterList_->sublist("Mesh Partitioner").get("Mesh 1 Name", "???") << std::endl;
+                    std::cout << " ### Mesh File Name 1: " << printedParameters->sublist("Mesh Partitioner").get("Mesh 1 Name", "???") << std::endl;
             }
 
             // Geometry Problem
@@ -699,11 +823,11 @@ namespace FEDD
             std::cout << "####################################" << std::endl;
             // ch 15.04.19: Hier ggf. unterscheiden zwischen Monolithic und Teko bzw. anderen Block-Precs.
             if(full){
-                ParameterListPtr_Type pListThyraPrec = sublist(parameterList_, "ThyraPreconditioner");
+                ParameterListPtr_Type pListThyraPrec = sublist(printedParameters, "ThyraPreconditioner");
                 std::cout << " ### Preconditioner Information ###" << std::endl;
-                std::cout << "  ## Type: " << parameterList_->sublist("General").get("Preconditioner Method", "Monolithic") << std::endl;
+                std::cout << "  ## Type: " << printedParameters->sublist("General").get("Preconditioner Method", "Monolithic") << std::endl;
 
-                if (!pListThyraPrec->get("Preconditioner Type", "FROSch").compare("FROSch") && parameterList_->sublist("General").get("Preconditioner Method", "Monolithic") == "Monolithic")
+                if (!pListThyraPrec->get("Preconditioner Type", "FROSch").compare("FROSch") && printedParameters->sublist("General").get("Preconditioner Method", "Monolithic") == "Monolithic")
                 {
                     std::cout << "  ## Variant: " << pListThyraPrec->sublist("Preconditioner Types").sublist("FROSch").get("FROSch Preconditioner Type", "TwoLevelBlockPreconditioner") << std::endl;
                     std::cout << "  ## Overlap: "
@@ -715,36 +839,36 @@ namespace FEDD
                             << pListThyraPrec->sublist("Preconditioner Types").sublist("FROSch").get("CoarseOperator Type", "GDSWCoarseOperator") << std::endl;
 
                     if(pListThyraPrec->sublist("Preconditioner Types").sublist("FROSch").get("CoarseOperator Type", "GDSWCoarseOperator") == "IPOUHarmonicCoarseOperator"){
-                        for (int i = 0; i < this->parameterList_->get("Number of blocks", 2); i++)
+                        for (int i = 0; i < printedParameters->get("Number of blocks", 2); i++)
                         {
                             std::cout << "   # IPOU Block "<< std::to_string(i + 1) <<":  " << pListThyraPrec->sublist("Preconditioner Types").sublist("FROSch").sublist("IPOUHarmonicCoarseOperator").sublist("Blocks").sublist(std::to_string(i + 1)).sublist("InterfacePartitionOfUnity").get("Type","NOTFOUND") << std::endl;
                         }
                     }
                         
                 }
-                else if (!parameterList_->sublist("General").get("Preconditioner Method", "Monolithic").compare("Teko")){
-                    std::cout << "  ### Block Preconditioner Type: " << parameterList_->sublist("Teko Parameters").sublist("Preconditioner Types").sublist("Teko").get("Inverse Type","SIMPLE") << std::endl;
-                    std::cout << "  ### Velocity Preconditioner:   " << parameterList_->sublist("Teko Parameters").sublist("Preconditioner Types").sublist("Teko").sublist("Inverse Factory Library").sublist("FROSch-Velocity").get("CoarseOperator Type","GDSW#") << std::endl;
-                    std::cout << "  ### Pressure Preconditioner:   " << parameterList_->sublist("Teko Parameters").sublist("Preconditioner Types").sublist("Teko").sublist("Inverse Factory Library").sublist("FROSch-Pressure").get("CoarseOperator Type","GDSW#") << std::endl;
+                else if (!printedParameters->sublist("General").get("Preconditioner Method", "Monolithic").compare("Teko")){
+                    std::cout << "  ### Block Preconditioner Type: " << printedParameters->sublist("Teko Parameters").sublist("Preconditioner Types").sublist("Teko").get("Inverse Type","SIMPLE") << std::endl;
+                    std::cout << "  ### Velocity Preconditioner:   " << printedParameters->sublist("Teko Parameters").sublist("Preconditioner Types").sublist("Teko").sublist("Inverse Factory Library").sublist("FROSch-Velocity").get("CoarseOperator Type","GDSW#") << std::endl;
+                    std::cout << "  ### Pressure Preconditioner:   " << printedParameters->sublist("Teko Parameters").sublist("Preconditioner Types").sublist("Teko").sublist("Inverse Factory Library").sublist("FROSch-Pressure").get("CoarseOperator Type","GDSW#") << std::endl;
 
                 }
-                else if (!parameterList_->sublist("General").get("Preconditioner Method", "Monolithic").compare("Diagonal") ||
-                    !parameterList_->sublist("General").get("Preconditioner Method", "Monolithic").compare("Triangular") ||
-                    !parameterList_->sublist("General").get("Preconditioner Method", "Monolithic").compare("PCD") ||
-                    !parameterList_->sublist("General").get("Preconditioner Method", "Monolithic").compare("LSC"))
+                else if (!printedParameters->sublist("General").get("Preconditioner Method", "Monolithic").compare("Diagonal") ||
+                    !printedParameters->sublist("General").get("Preconditioner Method", "Monolithic").compare("Triangular") ||
+                    !printedParameters->sublist("General").get("Preconditioner Method", "Monolithic").compare("PCD") ||
+                    !printedParameters->sublist("General").get("Preconditioner Method", "Monolithic").compare("LSC"))
                 {
-                    // ParameterListPtr_Type pListThyraPrecBlock = sublist(parameterList_, "Block Preconditioner");
+                    // ParameterListPtr_Type pListThyraPrecBlock = sublist(printedParameters, "Block Preconditioner");
 
-                    std::cout << "  ### Block Preconditioner Type: " << parameterList_->sublist("General").get("Preconditioner Method", "Monolithic") << std::endl;
-                    std::cout << "   ## Velocity Preconditioner:   " << parameterList_->sublist("Velocity preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("CoarseOperator Type", "Nada") << std::endl;
-                    std::cout << "    # Variant: " << parameterList_->sublist("Velocity preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("FROSch Preconditioner Type", "TwoLevelBlockPreconditioner") << std::endl;
+                    std::cout << "  ### Block Preconditioner Type: " << printedParameters->sublist("General").get("Preconditioner Method", "Monolithic") << std::endl;
+                    std::cout << "   ## Velocity Preconditioner:   " << printedParameters->sublist("Velocity preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("CoarseOperator Type", "Nada") << std::endl;
+                    std::cout << "    # Variant: " << printedParameters->sublist("Velocity preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("FROSch Preconditioner Type", "TwoLevelBlockPreconditioner") << std::endl;
                     std::cout << "    # Overlap: "
-                            << parameterList_->sublist("Velocity preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("Overlap", 0) << std::endl;
+                            << printedParameters->sublist("Velocity preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("Overlap", 0) << std::endl;
                 
-                    std::cout << "   ## Schur Complement Preconditioner: " << parameterList_->sublist("Schur complement preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("CoarseOperator Type", "Nada") << std::endl;
-                    std::cout << "    # Variant: " << parameterList_->sublist("Schur complement preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("FROSch Preconditioner Type", "TwoLevelBlockPreconditioner") << std::endl;
+                    std::cout << "   ## Schur Complement Preconditioner: " << printedParameters->sublist("Schur complement preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("CoarseOperator Type", "Nada") << std::endl;
+                    std::cout << "    # Variant: " << printedParameters->sublist("Schur complement preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("FROSch Preconditioner Type", "TwoLevelBlockPreconditioner") << std::endl;
                     std::cout << "    # Overlap: "
-                            << parameterList_->sublist("Schur complement preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("Overlap", 0) << std::endl;
+                            << printedParameters->sublist("Schur complement preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("Overlap", 0) << std::endl;
                 }
                 else
                 {

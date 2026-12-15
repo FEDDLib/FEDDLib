@@ -1,0 +1,85 @@
+<!--
+    Base configuration for loading a converged steady BFS solution at time zero.
+    The selected mesh and solver/preconditioner files are shared with the BFS tests.
+    The driver creates a steady source on four ranks with viscosity 0.01,
+    BDF1 metadata and dt=0.0025, then initializes on four or six ranks.
+    Only primary velocity/pressure fields are loaded; source time and history
+    are not resumed. A direct vector assignment provides an independent reference.
+-->
+<ParameterList name="Navier-Stokes initial solution">
+    <!-- Problem properties and nonlinear convergence controls. -->
+    <ParameterList name="Parameter">
+        <!-- The steady source uses viscosity 0.01. The new viscosity makes the
+             transient evolve while preserving the initial boundary conditions. -->
+        <!-- Kinematic viscosity (length squared per second); dynamic viscosity is density times
+             this value. -->
+        <Parameter name="Viscosity" type="double" value="0.1"/>
+        <!-- Mass density, in the unit system of the mesh and material parameters. -->
+        <Parameter name="Density" type="double" value="1.0"/>
+        <!-- Peak velocity used by the driver to scale the parabolic inlet profile. -->
+        <Parameter name="MaxVelocity" type="double" value="0.1"/>
+        <!-- Relative nonlinear convergence tolerance; kept tight for the reference comparisons. -->
+        <Parameter name="relNonLinTol" type="double" value="1.e-8"/>
+        <!-- Maximum permitted nonlinear updates in each solve. -->
+        <Parameter name="MaxNonLinIts" type="int" value="20"/>
+        <!-- Stop if nonlinear convergence is not reached within MaxNonLinIts; enabled recovery
+             still stores diagnostics. -->
+        <Parameter name="Cancel MaxNonLinIts" type="bool" value="true"/>
+        <!-- Use the nonlinear residual to measure convergence. -->
+        <Parameter name="Criterion" type="string" value="Residual"/>
+        <!-- True uses the symmetric velocity gradient in the viscous operator; false uses the
+             gradient form. -->
+        <Parameter name="Symmetric gradient" type="bool" value="false"/>
+    </ParameterList>
+    <!-- Mesh inputs and distribution across the MPI ranks of this run. -->
+    <ParameterList name="Mesh Partitioner">
+        <!-- Request contiguous mesh partitions from the partitioner. -->
+        <Parameter name="Contiguous" type="bool" value="true"/>
+    </ParameterList>
+    <!-- Solver coupling and optional visualization/diagnostic output. -->
+    <ParameterList name="General">
+        <!-- Number of ranks reserved for the coarse solve; zero reserves no separate coarse
+             ranks. -->
+        <Parameter name="Mpi Ranks Coarse" type="int" value="0"/>
+        <!-- Newton linearization for the nonlinear system. -->
+        <Parameter name="Linearization" type="string" value="Newton"/>
+        <!-- Monolithic preconditioning for the single-physics system. -->
+        <Parameter name="Preconditioner Method" type="string" value="Monolithic"/>
+        <!-- Enable visualization output; disabled here to reduce test I/O. -->
+        <Parameter name="ParaViewExport" type="bool" value="false"/>
+        <!-- Enable timestep/iteration diagnostic text output; disabled here. -->
+        <Parameter name="Export Data" type="bool" value="false"/>
+        <!-- Legacy key spelling: write solution states at every step for the initial-solution
+             comparisons. -->
+        <Parameter name="Safe all solution" type="bool" value="true"/>
+    </ParameterList>
+    <!-- Time integration, checkpoint production/restoration and test comparisons. -->
+    <ParameterList name="Timestepping Parameter">
+        <!-- Multistep time integration using the selected BDF order. -->
+        <Parameter name="Class" type="string" value="Multistep"/>
+        <!-- Backward differentiation order; order two requires previous solution history. -->
+        <Parameter name="BDF" type="int" value="2"/>
+        <!-- Timestep duration in seconds; distinct from the physical restoration time named
+             Time step. -->
+        <Parameter name="dt" type="double" value="0.004"/>
+        <!-- Physical stopping time of this phase in seconds. -->
+        <Parameter name="Final time" type="double" value="0.008"/>
+        <!-- True restores physical time and required integration history; false starts a fresh
+             trajectory. -->
+        <Parameter name="Restart" type="bool" value="false"/>
+        <!-- Load primary fields as an initial condition at time zero, without restoring source
+             time or history. -->
+        <Parameter name="Initial solution" type="bool" value="true"/>
+        <!-- Directory holding the steady source fields and compatibility metadata. -->
+        <Parameter name="Initial solution directory" type="string" value="initialSource"/>
+        <!-- Source time is deliberately off the new dt grid. -->
+        <!-- Dataset time identifying the saved source fields; the new trajectory still starts
+             at zero. -->
+        <Parameter name="Initial solution time" type="double" value="0.015"/>
+        <!-- Relative field-comparison bound for the initial-solution test. -->
+        <Parameter name="Initial solution tolerance" type="double" value="1.e-12"/>
+        <!-- Enable writes at the requested checkpoint times; restoration itself does not
+             require this flag. -->
+        <Parameter name="Checkpointing" type="bool" value="false"/>
+    </ParameterList>
+</ParameterList>

@@ -4,6 +4,7 @@
 #include "feddlib/core/FE/Domain.hpp"
 #include "feddlib/core/FE/FE.hpp"
 #include "feddlib/core/General/BCBuilder.hpp"
+#include "feddlib/core/Checkpointing/CheckpointTiming.hpp"
 
 #include "NonLinearProblem.hpp"
 #include "feddlib/problems/Solver/Preconditioner.hpp"
@@ -109,6 +110,9 @@ void TimeProblem<SC,LO,GO,NO>::reAssembleAndFill( BlockMatrixPtr_Type bMat, std:
 
 template<class SC,class LO,class GO,class NO>
 void TimeProblem<SC,LO,GO,NO>::combineSystems() const{
+    static const Teuchos::RCP<Teuchos::Time> counter =
+        Teuchos::TimeMonitor::getNewCounter("FEDD - TimeProblem - Combine Systems");
+    Teuchos::TimeMonitor timer(*counter);
     BlockMatrixPtr_Type tmpSystem = problem_->getSystem();
     int size = tmpSystem->size();
     systemCombined_.reset( new BlockMatrix_Type ( size ) );
@@ -165,6 +169,9 @@ void TimeProblem<SC,LO,GO,NO>::updateRhs(){
 
 template<class SC,class LO,class GO,class NO>
 void TimeProblem<SC,LO,GO,NO>::updateMultistepRhs(vec_dbl_Type& coeff, int nmbToUse){
+    static const Teuchos::RCP<Teuchos::Time> counter =
+        Teuchos::TimeMonitor::getNewCounter("FEDD - TimeProblem - BDF RHS");
+    Teuchos::TimeMonitor timer(*counter);
 
     problem_->getRhs()->putScalar(0.);
 
@@ -187,30 +194,67 @@ void TimeProblem<SC,LO,GO,NO>::updateMultistepRhs(vec_dbl_Type& coeff, int nmbTo
 
 }
 
-
+// At each timestep, the products of the mass matrix and the solution of the previous time steps 
+// are needed for the right-hand side of the time-discretized system. 
+// These are computed in each time step. No history of the processed products is kept.
 template<class SC,class LO,class GO,class NO>
 void TimeProblem<SC,LO,GO,NO>::updateMultistepRhsFSI(vec_dbl_Type& coeff, int nmbToUse){
+    static const Teuchos::RCP<Teuchos::Time> counter =
+        Teuchos::TimeMonitor::getNewCounter("FEDD - TimeProblem - BDF RHS (FSI)");
+    Teuchos::TimeMonitor timer(*counter);
 
     problem_->getRhs()->putScalar(0.);
 
     int size = massParameters_.size();
 
-    for (int i=0; i<nmbToUse; i++) {
-        SmallMatrix<SC> tmpMassParameter(size);
-        for (int r=0; r<size; r++) {
-            for (int s=0; s<size; s++) {
-                if (massParameters_[r][s]!=0.) {
-                    tmpMassParameter[r][s] = coeff[i];
-                }
+    // The products M_i u_i of the mass matrix and the solution of the previous time steps i (unscaled) are needed
+    BlockMultiVectorPtrArray_Type massSolutionPreviousTimesteps(nmbToUse);
 
-            }
-        }
-        BlockMultiVectorPtr_Type tmpVector
-            = Teuchos::rcp( new BlockMultiVector_Type( problem_->getRhs() ) );
-        BlockMultiVectorPtr_Type tmpBlockVector = solutionPreviousTimesteps_[i];
-        systemMassPreviousTimeSteps_[i]->apply( *tmpBlockVector, *tmpVector, tmpMassParameter );
-        problem_->getRhs()->update( 1., tmpVector, 1. );
+    // Restart
+    bool restart = this->parameterList_->sublist("Timestepping Parameter").get("Restart", false);
+    double timeStepRestart = this->parameterList_->sublist("Timestepping Parameter").get("Time step", 0.0);
+
+    // At restart, load the historical products M_i * u_i from the checkpoint
+    // at time t_r. The checkpoint entry j represents the product at
+    // t_r - i*dt, with i = 0 being the newest entry
+    if(restart && restartMassSolutions_.size() == 0 && time_ - 1e-10 <= timeStepRestart)
+    {
+        restoreMassProductHistory(nmbToUse, timeStepRestart); // Restore the mass matrices
     }
+    else if(restartMassSolutions_.size() > 0)
+        timeStepsSinceRestart_++;
+
+    for (int i=0; i<nmbToUse; i++) {
+
+        // After k time steps beyond the restart, the history has shifted by k
+        // positions. Therefore, the current history entry i corresponds to
+        // checkpoint entry i - k. If i - k is negative, that entry belongs to a
+        // newly computed time level and must be evaluated with the corresponding
+        // historical mass matrix and solution instead
+        int k = i - timeStepsSinceRestart_;
+        // If the checkpoint products are available, use them; otherwise compute the product with the current mass matrix
+        if(k >= 0 && k < restartMassSolutions_.size())
+            massSolutionPreviousTimesteps[i] = restartMassSolutions_[k];
+        else{
+            SmallMatrix<SC> tmpMassParameter(size);
+            for (int r=0; r<size; r++) {
+                for (int s=0; s<size; s++) {
+                    if (massParameters_[r][s]!=0.) {
+                        tmpMassParameter[r][s] = 1.;
+                    }
+                }
+            }
+            massSolutionPreviousTimesteps[i] = Teuchos::rcp( new BlockMultiVector_Type( problem_->getRhs() ) );
+            systemMassPreviousTimeSteps_[i]->apply( *solutionPreviousTimesteps_[i], *massSolutionPreviousTimesteps[i], tmpMassParameter );
+        }
+        problem_->getRhs()->update( coeff[i], *massSolutionPreviousTimesteps[i], 1. );
+    }
+
+    // Restart/Recovery Feature
+    // Export M_i u_i for possible FSI restart, if they are not already exported
+    // Instead of saving M_i^n or u_i^n for the different time steps, only the products M_i^n u_i^n are saved.
+    // This creates a checkpoint
+    checkForExportAndExport(massSolutionPreviousTimesteps,"Rhs");
 
 }
 
@@ -439,6 +483,10 @@ double TimeProblem<SC,LO,GO,NO>::calculateResidualNorm(){
 
 template<class SC,class LO,class GO,class NO>
 void TimeProblem<SC,LO,GO,NO>::calculateNonLinResidualVec( std::string type, double time ) const{
+    // Includes spatial reassembly, the transient mass term and residual BCs.
+    static const Teuchos::RCP<Teuchos::Time> counter =
+        Teuchos::TimeMonitor::getNewCounter("FEDD - TimeProblem - Nonlinear Residual");
+    Teuchos::TimeMonitor timer(*counter);
 
     NonLinProbPtr_Type nonLinProb = Teuchos::rcp_dynamic_cast<NonLinProb_Type>(problem_);
     TEUCHOS_TEST_FOR_EXCEPTION(nonLinProb.is_null(), std::runtime_error, "Nonlinear problem is null.");
@@ -548,6 +596,7 @@ int TimeProblem<SC,LO,GO,NO>::solve( BlockMultiVectorPtr_Type rhs ){
         std::string type = parameterList_->sublist("General").get("Preconditioner Method","Monolithic");
         LinearSolver<SC,LO,GO,NO> linSolver;
         its = linSolver.solve( this, rhs, type ); // if rhs is null. Then the rhs_ of this is used in the linear solver
+        lastLinearSolveConverged_ = linSolver.lastSolveConverged();
     }
     if (verbose_)
         std::cout << " done. -- " << std::endl;
@@ -557,16 +606,19 @@ int TimeProblem<SC,LO,GO,NO>::solve( BlockMultiVectorPtr_Type rhs ){
 
 template<class SC,class LO,class GO,class NO>
 void TimeProblem<SC,LO,GO,NO>::updateSolutionPreviousStep(){
-
-    if (solutionPreviousTimesteps_.size()==0)
+    if (solutionPreviousTimesteps_.empty()) {
         solutionPreviousTimesteps_.resize(1);
-
-    solutionPreviousTimesteps_[0] = Teuchos::rcp( new BlockMultiVector_Type( problem_->getSolution() ) );
-    
+        importRestartValues();
+    }
+    solutionPreviousTimesteps_[0] = Teuchos::rcp(new BlockMultiVector_Type(problem_->getSolution()));
+    checkForExportAndExport(solutionPreviousTimesteps_, "Solution");
 }
 
 template<class SC,class LO,class GO,class NO>
-void TimeProblem<SC,LO,GO,NO>::updateSolutionMultiPreviousStep(int nmbSteps){
+void TimeProblem<SC,LO,GO,NO>::updateSolutionMultiPreviousStep(int nmbSteps, bool exportValues){
+    static const Teuchos::RCP<Teuchos::Time> counter =
+        Teuchos::TimeMonitor::getNewCounter("FEDD - TimeProblem - BDF History Update");
+    Teuchos::TimeMonitor timer(*counter);
 
     int size = solutionPreviousTimesteps_.size();
     if (size<nmbSteps &&  size > 0) {
@@ -574,16 +626,161 @@ void TimeProblem<SC,LO,GO,NO>::updateSolutionMultiPreviousStep(int nmbSteps){
         solutionPreviousTimesteps_.push_back( toAddMVreset );
     }
     else if(size == 0)
+    { // No previous solution was initialized
         solutionPreviousTimesteps_.resize(1);
+        bool restart = parameterList_->sublist("Timestepping Parameter").get("Restart",false);
+        if(restart)
+        {
+            restoreMultistepHistory(nmbSteps, parameterList_->sublist("Timestepping Parameter").get("Time step", 0.0));
+            importRestartValues(); // unless the time loop did before its first time step
+        }
+
+    }
     else{
         for (int i=size-1; i>0; i--)
             solutionPreviousTimesteps_[i] = Teuchos::rcp( new BlockMultiVector_Type( solutionPreviousTimesteps_[i-1] ) );
     }
-    
-    solutionPreviousTimesteps_[0] = Teuchos::rcp( new BlockMultiVector_Type( problem_->getSolution() ) );
-    
+    solutionPreviousTimesteps_[0] = Teuchos::rcp( new BlockMultiVector_Type( problem_->getSolution() ) ); //  Newest solution always in 'first'place
+    // #######
+    // Check for export for restart
+    // ######
+    if (exportValues)
+        checkForExportAndExport( solutionPreviousTimesteps_,"Solution" );
 }
 
+
+template<class SC,class LO,class GO,class NO>
+void TimeProblem<SC,LO,GO,NO>::writeMultistepCheckpoint(double completedTime, double dt)
+{
+    auto& timeParameters = parameterList_->sublist("Timestepping Parameter");
+    bool saveAll = parameterList_->sublist("General").get("Safe all solution", false);
+    bool checkpointDue = false;
+
+    // Check export requirements
+    {
+        checkpoint::Timer checkTimer(parameterList_, "check_for_export");
+        const bool checkpointing = timeParameters.get("Checkpointing", false); // is checkpointing enabled?
+        if (!saveAll && !checkpointing)
+            return;
+
+        // For multistep checkpointing, the time step must be positive. Otherwise, the history times cannot be computed.
+        TEUCHOS_TEST_FOR_EXCEPTION(!(dt > 0.), std::logic_error,
+                                   "A multistep checkpoint requires a positive timestep > 0.");
+        
+        // If checkpointing is enabled, check if the current time step has reached any of the requested checkpoint times.                                   
+        if (checkpointing) {
+            const int count = timeParameters.get("Number Checkpoints", 0);
+            for (int i = 1; i <= count; ++i) {
+                const double requestedTime = timeParameters.sublist("Checkpoints").get(std::to_string(i), 0.);
+                // The first accepted step reaching a requested time owns its checkpoint.
+                if (completedTime >= requestedTime - 1.e-10 && completedTime - dt < requestedTime - 1.e-10)
+                    checkpointDue = true;
+            }
+        }
+        // If neither saving all solutions nor a checkpoint is due, exit early.
+        if (!saveAll && !checkpointDue)
+            return;
+    }
+
+    checkpoint::Timer timer(parameterList_, "checkpoint_write");
+
+    // Number of steps to save for multistep checkpointing. For BDF1, this is 1; for BDF2, this is 2; etc.
+    int nmbSteps = timeParameters.get("BDF", 1);
+    if (nmbSteps < 2 && parameterList_->sublist("General").get("Linearization", "FixedPoint") == "Extrapolation")
+        nmbSteps = 2;
+    
+    // The number of steps we can save is limited by the number of previous solutions we have. 
+    // If we don't have enough history, throw an exception.
+    TEUCHOS_TEST_FOR_EXCEPTION(!saveAll && solutionPreviousTimesteps_.size() < nmbSteps - 1,
+                               std::logic_error, "Insufficient solution history for a multistep checkpoint.");
+
+    /**
+     * @brief Write all solution blocks for one checkpoint or BDF history state.
+     *
+     * Each block is written to its Solution HDF5 file under a dataset key made
+     * from stateTime. Overlapping checkpoint histories can require the same
+     * state more than once. If its key is already recorded in
+     * multistepCheckpointTimesWritten_, return from this lambda call and let
+     * the surrounding checkpoint operation continue.
+     *
+     * The fields_write timer measures the field export, including exporter
+     * creation on the first write. Record the key only after all blocks have
+     * been written successfully.
+     *
+     * @param[in] stateTime Physical time of the state, used as the dataset key.
+     * @param[in] state Smart pointer to the solution blocks to write; the
+     *                  solution vectors are accessed without copying them.
+     */
+
+    const auto writeState = [&](double stateTime, BlockMultiVectorConstPtr_Type state) 
+    {
+        const std::string key = std::to_string(stateTime);
+        if (multistepCheckpointTimesWritten_.count(key))
+            return;
+        checkpoint::Timer timer(parameterList_, "fields_write");
+        for (UN i = 0; i < state->size(); ++i)
+            getExporter("Solution", i)->writeVariablesHDF5(key, state->getBlock(i), false);
+        multistepCheckpointTimesWritten_.insert(key);
+    };
+
+    // Export fields and auxiliary state before timing metadata separately.
+    {
+        checkpoint::Timer exportTimer(parameterList_, "export");
+        writeState(completedTime, problem_->getSolution()); // Export the current solution at the completed time.
+
+        // The buffers still hold u_(n-1), u_(n-2), ... after solving for u_n.
+        // Saving all solutions from earlier steps
+        // If saveAll is true, we already saved all previous solutions
+        if (!saveAll) {
+            for (int j = 1; j < nmbSteps; ++j) {
+                const double historyTime = checkpoint::historyTime(parameterList_, completedTime, j, dt);
+                // At the first BDF2 checkpoint, u_0 is required to continue with BDF2.
+                if (historyTime >= 0.)
+                    writeState(historyTime, solutionPreviousTimesteps_[j - 1]);
+            }
+        }
+        // Export values of interest for the current time step if a checkpoint is due
+        if (checkpointDue)
+            problem_->exportValuesOfInterest(completedTime);
+        // All current/history states must reach the files before metadata is published.
+        flushCheckpointFiles("Solution");
+    }
+    // Write the checkpoint metadata after all fields have been written successfully
+    problem_->writeCheckpointMetadata(completedTime);
+}
+
+// This function copies the current solution and its required history 
+// into an in-memory recovery snapshot. The recovery manager can later 
+// write that snapshot to disk if a solve becomes difficult or fails. 
+// Keeping independent copies protects the saved state while the solver 
+// changes the live solution vectors.
+template<class SC,class LO,class GO,class NO>
+void TimeProblem<SC,LO,GO,NO>::captureMultistepRecoveryState(double time, double dt, bool completedStep)
+{
+    auto snapshot = problem_->getRecoverySnapshot();
+    if (snapshot.is_null()) 
+        return;
+    
+    int historyBDF = parameterList_->sublist("Timestepping Parameter").get("BDF", 1);
+
+    // If the linearization method is extrapolation, we need to capture at least two previous steps for recovery.
+    if (parameterList_->sublist("General").get("Linearization", "Newton") == "Extrapolation")
+        historyBDF = std::max(historyBDF, 2);
+
+    // 
+    for (UN i = 0; i < problem_->getSolution()->size(); ++i) {
+        const auto file = "Solution" + problem_->getVariableName(i);
+        snapshot->addVector(file, time, problem_->getSolution()->getBlock(i));
+        for (int j = 1; j < historyBDF && checkpoint::historyTime(parameterList_, time, j, dt) >= -1.e-12; ++j) {
+            const int index = completedStep ? j - 1 : j;
+            TEUCHOS_TEST_FOR_EXCEPTION(index >= solutionPreviousTimesteps_.size(), std::logic_error,
+                                       "Missing BDF history for recovery capture");
+            snapshot->addVector(file, checkpoint::historyTime(parameterList_, time, j, dt), solutionPreviousTimesteps_[index]->getBlock(i));
+        }
+    }
+    problem_->captureRecoveryMetadata();
+    problem_->captureAdditionalRecoveryState(time);
+}
 
 template<class SC,class LO,class GO,class NO>
 void TimeProblem<SC,LO,GO,NO>::updateSystemMassMultiPreviousStep(int nmbSteps){
@@ -616,6 +813,7 @@ void TimeProblem<SC,LO,GO,NO>::updateSolutionNewmarkPreviousStep(double dt, doub
     // Zur Berechnung von u'_{n+1} und u''_{n+1} wird die letzte Loesung u_{n+1} und die Vorherige u_n gebraucht.
     // Da wir aber bereits im neuen Zeitschritt sind (vgl. Zeitpunkt des Aufrufs der Funktion), ist u_n = u_{n+1} und u_{n-1} = u_n.
     // Wir benoetigen solutionPreviousTimesteps_ mit zwei Eintraegen.
+
     int size = solutionPreviousTimesteps_.size();
 
     if(size < 2 &&  size > 0) // Sofern der Vektor solutionPreviousTimesteps_ noch nicht komplett belegt ist (bei Newmark benoetigen wir als vergangene Loesung noch u_n)
@@ -627,6 +825,20 @@ void TimeProblem<SC,LO,GO,NO>::updateSolutionNewmarkPreviousStep(double dt, doub
     else if(size == 0) // Falls noch keine alte Loesung vorhanden ist
     {
         solutionPreviousTimesteps_.resize(1);
+        bool restart = parameterList_->sublist("Timestepping Parameter").get("Restart",false);
+        if(restart)
+        {
+            // The Newmark state is exported, after its update at the start of a time
+            // step, under the time of this time problem (time_), and the checkpoint at
+            // the restart time t_r is the first one with time_ >= t_r. Where time_ is
+            // the start time t_n of the time step (e.g. the structure of FSI), that is
+            // the state at t_r: u_r, u_{r-1} and u'_r, u''_r are read and not updated
+            // again. Where time_ is already the end time t_{n+1},
+            // it is the state at t_{r-1}: u_{r-1} and u'_{r-1}, u''_{r-1} are read and
+            // this time step's update proceeds as in the uninterrupted run.
+            double timeStep = parameterList_->sublist("Timestepping Parameter").get("Time step", 0.0);
+            restoreNewmarkDisplacementHistory(timeStep, time_ - 1.e-10 > timeStep);
+        }
     }
     else // Verschiebe alle vergangenen Loesungen
     {
@@ -646,6 +858,7 @@ void TimeProblem<SC,LO,GO,NO>::updateSolutionNewmarkPreviousStep(double dt, doub
     // ########################
     // Fuer die Newmark-Variablen u' = v (velocity) und u'' = w (acceleration)
     // ########################
+    bool newmarkUpdate = velocityPreviousTimesteps_.size() > 0;
     if(velocityPreviousTimesteps_.size() == 0)
     {
         // Hier steht noch kein MultiVector drin
@@ -659,8 +872,18 @@ void TimeProblem<SC,LO,GO,NO>::updateSolutionNewmarkPreviousStep(double dt, doub
         accelerationPreviousTimesteps_.at(0) = Teuchos::rcp(new BlockMultiVector_Type(problem_->getSolution()));
         velocityPreviousTimesteps_.at(0)->putScalar(0.0);
         accelerationPreviousTimesteps_.at(0)->putScalar(0.0);
+
+        // Restore velocity and acceleration from the checkpoint at the restart time.
+        bool restart = parameterList_->sublist("Timestepping Parameter").get("Restart",false);
+        if(restart)
+        {
+            double timeStep = parameterList_->sublist("Timestepping Parameter").get("Time step", 0.0);
+            restoreNewmarkDerivativeHistory(timeStep);
+            newmarkUpdate = restartNewmarkUpdate_; // u'_{r-1}, u''_{r-1}: compute u'_r, u''_r below as in the uninterrupted run
+        }
+
     }
-    else
+    if(newmarkUpdate)
     {
         // ########################
         // u'_{n+1} = \frac{gamma}{dt*beta}*(u_{n+1} - u_n) + (1 - \frac{gamma}{beta})*u'_n + dt*\frac{beta - 0.5*gamma}{beta}*u''_n, vgl. MA
@@ -713,7 +936,16 @@ void TimeProblem<SC,LO,GO,NO>::updateSolutionNewmarkPreviousStep(double dt, doub
         // Addiere noch \tmpVector2 - \frac{1}{dt*beta})*u'_n HINZU
         // Funktionsaufruf: Update(ScalarA, A, ScalarB, B, ScalarThis) => this = ScalarThis*this + ScalarA*A + ScalarB*B
         accelerationPreviousTimesteps_.at(0)->update(1.0, *(tmpVector2.at(0)), -1.0/(dt*beta), *(velocityOld.at(0)), 1.0);
+
     }
+    // #######
+    // Check for export for restart
+    // ######
+    checkForExportAndExport( velocityPreviousTimesteps_,"ds_Velocity" );
+    checkForExportAndExport( accelerationPreviousTimesteps_,"ds_Acceleration" );
+    checkForExportAndExport( solutionPreviousTimesteps_,"SolutionNewmark" );
+
+
 }
 template<class SC,class LO,class GO,class NO>
 void TimeProblem<SC,LO,GO,NO>::assembleSourceTerm( double time ){
@@ -1211,5 +1443,340 @@ std::string TimeProblem<SC,LO,GO,NO>::description() const{ //reimplement descrip
     TEUCHOS_TEST_FOR_EXCEPTION(nonLinProb.is_null(), std::runtime_error, "Nonlinear problem is null.");
     return nonLinProb->description();
 }
+
+// ----------------------------------------------------------------------------------------
+// Restart functions
+// ----------------------------------------------------------------------------------------
+template<class SC,class LO,class GO,class NO>
+void TimeProblem<SC,LO,GO,NO>::restoreMultistepHistory(int nmbSteps, double restartTime)
+{
+    problem_->validateRestartCheckpoint(restartTime);
+    checkpoint::Timer timer(parameterList_, "bdf_history_read");
+    const double dt = getPreviousTimeIncrement(restartTime);
+    const int size = problem_->getSolution()->size();
+    solutionPreviousTimesteps_.resize(nmbSteps);
+    for (int j = 0; j < nmbSteps; ++j)
+    {
+        // Match the multistep convention: entry zero is the newest solution.
+        const double historyTime = checkpoint::historyTime(parameterList_, restartTime, j, dt);
+        TEUCHOS_TEST_FOR_EXCEPTION(!(historyTime >= 0.), std::logic_error,
+                                   "The requested multistep history extends before time zero.");
+        solutionPreviousTimesteps_[j] = Teuchos::rcp(new BlockMultiVector_Type(problem_->getSolution()->getMap()));
+        const std::string varName = std::to_string(historyTime);
+        for (int i = 0; i < size; ++i)
+        {
+            if (problem_->getVariableName(i) == "d_f")
+                continue;
+            MapConstPtr_Type map = problem_->getSolution()->getBlock(i)->getMap();
+            HDF5Import<SC,LO,GO,NO> importer(map, restartFile(parameterList_, "Solution" + problem_->getVariableName(i)));
+            solutionPreviousTimesteps_[j]->addBlock(importer.readVariablesHDF5(varName), i);
+        }
+    }
+}
+
+template<class SC,class LO,class GO,class NO>
+void TimeProblem<SC,LO,GO,NO>::restoreMassProductHistory(int nmbSteps, double restartTime)
+{
+    problem_->validateRestartCheckpoint(restartTime);
+    const double dt = getPreviousTimeIncrement(restartTime);
+    const int size = massParameters_.size();
+    restartMassSolutions_.resize(nmbSteps);
+    // Retain M_j * u_j from each historical mesh; using today's M would change the RHS.
+    for (int j = 0; j < nmbSteps; ++j)
+    {
+        restartMassSolutions_[j] = Teuchos::rcp(new BlockMultiVector_Type(problem_->getRhs()));
+        const std::string varName = std::to_string(checkpoint::historyTime(parameterList_, restartTime, j, dt));
+        for (int i = 0; i < size; ++i)
+        {
+            MapConstPtr_Type map = problem_->getSolution()->getBlock(i)->getMap();
+            HDF5Import<SC,LO,GO,NO> importer(map, restartFile(parameterList_, "Rhs" + problem_->getVariableName(i)));
+            restartMassSolutions_[j]->addBlock(importer.readVariablesHDF5(varName), i);
+        }
+    }
+    timeStepsSinceRestart_ = 0;
+}
+
+template<class SC,class LO,class GO,class NO>
+void TimeProblem<SC,LO,GO,NO>::restoreNewmarkDisplacementHistory(double restartTime, bool updateFromPrevious)
+{
+    problem_->validateRestartCheckpoint(restartTime);
+    restartNewmarkUpdate_ = updateFromPrevious;
+    const double dt = getPreviousTimeIncrement(restartTime);
+    const int size = problem_->getSolution()->size();
+    solutionPreviousTimesteps_.resize(2);
+    // With an end-of-step clock, label restartTime contains the previous state.
+    // Load only entry one in that case; the caller supplies the current entry zero.
+    for (int j = updateFromPrevious ? 1 : 0; j < 2; ++j)
+    {
+        const std::string varName = std::to_string(updateFromPrevious || j == 0 ? restartTime : checkpoint::historyTime(parameterList_, restartTime, 1, dt));
+        solutionPreviousTimesteps_[j] = Teuchos::rcp(new BlockMultiVector_Type(problem_->getSolution()->getMap()));
+        for (int i = 0; i < size; ++i)
+        {
+            MapConstPtr_Type map = problem_->getSolution()->getBlock(i)->getMap();
+            HDF5Import<SC,LO,GO,NO> importer(map, restartFile(parameterList_, "SolutionNewmark" + problem_->getVariableName(i)));
+            solutionPreviousTimesteps_[j]->addBlock(importer.readVariablesHDF5(varName), i);
+        }
+    }
+}
+
+template<class SC,class LO,class GO,class NO>
+void TimeProblem<SC,LO,GO,NO>::restoreNewmarkDerivativeHistory(double restartTime)
+{
+    problem_->validateRestartCheckpoint(restartTime);
+    TEUCHOS_TEST_FOR_EXCEPTION(!(restartTime + 1.e-10 > 0.), std::logic_error,
+                               "You are trying to restart from a time with no previous exported time.");
+    const std::string varName = std::to_string(restartTime);
+    MapConstPtr_Type map = problem_->getSolution()->getBlock(0)->getMap();
+    // Load derivatives only. The caller uses restartNewmarkUpdate_ to advance them once if needed.
+    HDF5Import<SC,LO,GO,NO> importerVelocity(map, restartFile(parameterList_, "ds_Velocity"));
+    velocityPreviousTimesteps_.at(0)->addBlock(importerVelocity.readVariablesHDF5(varName), 0);
+    HDF5Import<SC,LO,GO,NO> importerAcceleration(map, restartFile(parameterList_, "ds_Acceleration"));
+    accelerationPreviousTimesteps_.at(0)->addBlock(importerAcceleration.readVariablesHDF5(varName), 0);
+}
+
+// The problem's own restart data (e.g. mesh geometry) of the checkpoint at
+// the restart time, read once: by a time loop before its first time step, where the
+// state at the start of that step depends on it, or else with the previous solutions.
+template<class SC,class LO,class GO,class NO>
+void TimeProblem<SC,LO,GO,NO>::importRestartValues(){
+    if(restartValuesImported_ || !parameterList_->sublist("Timestepping Parameter").get("Restart",false))
+        return;
+    restartValuesImported_ = true;
+    problem_->importValuesOfInterest(parameterList_->sublist("Timestepping Parameter").get("Time step", 0.0));
+}
+
+template<class SC,class LO,class GO,class NO>
+void TimeProblem<SC,LO,GO,NO>::checkForExportAndExport( BlockMultiVectorPtrArray_Type solutionVec, std::string fileName){
+
+    checkpoint::Timer timer(parameterList_, "check_for_export_and_export");
+    auto recovery = problem_->getRecoverySnapshot();
+    if (!recovery.is_null()) {
+        const double dt = getPreviousTimeIncrement();
+        for (UN i = 0; i < this->getSolution()->size(); ++i) {
+            const bool derivative = fileName == "ds_Velocity" || fileName == "ds_Acceleration";
+            const std::string file = derivative ? fileName : fileName + problem_->getVariableName(i);
+            for (UN j = 0; j < solutionVec.size(); ++j)
+                if (checkpoint::historyTime(parameterList_, time_, j, dt) >= -1.e-12)
+                    recovery->addVector(file, checkpoint::historyTime(parameterList_, time_, j, dt), solutionVec[j]->getBlock(i));
+        }
+        problem_->captureRecoveryMetadata();
+        if (fileName == "Solution") problem_->captureAdditionalRecoveryState(time_);
+    }
+
+    //-----------
+    // Parameter
+    // ----------
+    bool safeAllSolution, checkPointing;
+    {
+        checkpoint::Timer checkTimer(parameterList_, "check_for_export");
+        safeAllSolution = problem_->getParameterList()->sublist("General").get("Safe all solution", false);
+        checkPointing = problem_->getParameterList()->sublist("Timestepping Parameter").get("Checkpointing", false);
+        if (!safeAllSolution && checkPointing && checkPointTupel_.size() == 0)
+            initCheckPoints();
+    }
+    // --------
+    int size = this->getSolution()->size();
+
+    if(safeAllSolution || checkPointing){
+
+        if(safeAllSolution){
+            {
+                checkpoint::Timer exportTimer(parameterList_, "export");
+                {
+                    checkpoint::Timer fieldsTimer(parameterList_, "fields_write");
+                    for (UN i = 0; i < size; i++)
+                    {
+                        std::string varName =  std::to_string(time_);
+                        this->getExporter(fileName, i)->writeVariablesHDF5(varName,solutionVec[0]->getBlock(i), false);
+                        // For time dependet problems, the different VarNames are the time.
+                    }
+                }
+                flushCheckpointFiles(fileName);
+                if (fileName == "Solution")
+                    problem_->exportValuesOfInterest(time_);
+            }
+            problem_->writeCheckpointMetadata(time_);
+        }
+        else if(checkPointing){
+            // We Only export one specific time step. (For BDF 2 we also include the two previous time steps)
+
+            for(int j = 0; j< checkPointTupel_.size() ; j++){
+                double dt;
+                bool checkpointDue;
+                {
+                    checkpoint::Timer checkTimer(parameterList_, "check_for_export");
+                    dt = getPreviousTimeIncrement();
+                    checkpointDue = time_ >= std::get<0>(checkPointTupel_[j])-1.e-10 &&
+                        time_ - dt < std::get<0>(checkPointTupel_[j])-1.e-10;
+                }
+                // We previously defined the checkpoints. If a checkpoint is reached, the second value of the checkpoint row turns to true.
+                if(checkpointDue)
+                {
+                    std::get<1>(checkPointTupel_[j])=true; // We export the checkpoint now
+                    {
+                        checkpoint::Timer exportTimer(parameterList_, "export");
+                        {
+                            checkpoint::Timer fieldsTimer(parameterList_, "fields_write");
+                            for (UN i = 0; i < size; i++)
+                            {
+                                LO idVarname = i;
+                                if (verbose_)
+                                    std::cout << " Export for filename " << fileName << " and " <<  problem_->getVariableName(idVarname) << " with i=" << i << std::endl;
+                                std::string varName =  std::to_string(time_);
+                                this->getExporter(fileName, i)->writeVariablesHDF5(varName,solutionVec[0]->getBlock(i), false);  // We use 0, because it was not updated yet with the newest solution
+
+                                if(solutionVec.size() >1 && checkpoint::historyTime(parameterList_, time_, 1, dt) >= 0.){
+                                    varName = std::to_string(checkpoint::historyTime(parameterList_, time_, 1, dt)); // n-1
+                                    this->getExporter(fileName, i)->writeVariablesHDF5(varName,solutionVec[1]->getBlock(i), false);
+                                }
+                                if(solutionVec.size() >2 && checkpoint::historyTime(parameterList_, time_, 2, dt) >= 0.){
+                                    varName = std::to_string(checkpoint::historyTime(parameterList_, time_, 2, dt)); // n-2
+                                    this->getExporter(fileName, i)->writeVariablesHDF5(varName,solutionVec[2]->getBlock(i), false);
+                                }
+                                // For time dependet problems, the different VarNames are the time.
+                            }
+                        }
+                        flushCheckpointFiles(fileName);
+                        // Save additional problem-specific checkpoint state.
+                        if(fileName == "Solution")
+                            problem_->exportValuesOfInterest(time_);
+                    }
+                    problem_->writeCheckpointMetadata(time_);
+                }
+
+            }
+
+
+
+        }
+
+
+    }
+
+}
+template<class SC,class LO,class GO,class NO>
+double TimeProblem<SC,LO,GO,NO>::getPreviousTimeIncrement(double timeStep){
+    double dt = parameterList_->sublist("Timestepping Parameter").get("dt", 0.0);
+
+    int numSegments = parameterList_->sublist("Timestepping Parameter").sublist("Timestepping Intervalls").get("Number of Segments",0);
+
+    double time=time_; // Generally this is set to the current time.
+
+    if(timeStep > 0.)
+        time=timeStep; // In cases of restart, we can add the current timeStep or the to be imported timestep
+
+    for(int i=1; i <= numSegments; i++){
+
+        double startTime = parameterList_->sublist("Timestepping Parameter").sublist("Timestepping Intervalls").sublist(std::to_string(i)).get("Start Time",0.);
+        if(time-1.0e-12 > startTime){
+            dt = parameterList_->sublist("Timestepping Parameter").sublist("Timestepping Intervalls").sublist(std::to_string(i)).get("dt",0.1);
+        }
+    }
+
+    return checkpoint::previousIncrement(parameterList_, time, dt);
+
+}
+
+template<class SC,class LO,class GO,class NO>
+void TimeProblem<SC,LO,GO,NO>::initCheckPoints(){
+    int numberCheckpoints = parameterList_->sublist("Timestepping Parameter").get("Number Checkpoints", -1);
+    for( int i=0; i< numberCheckpoints; i++ ){
+        double startTime = parameterList_->sublist("Timestepping Parameter").sublist("Checkpoints").get(std::to_string(i+1),0.);
+        bool checkpointReached = false;
+        if(startTime < time_) // We already reached that checkpoint because we are restarting
+            checkpointReached=true;
+
+        std::tuple<double,bool> tupel (startTime,checkpointReached);
+
+        checkPointTupel_.push_back(tupel);
+    }
+
+}
+template<class SC,class LO,class GO,class NO>
+void TimeProblem<SC,LO,GO,NO>::flushCheckpointFiles(const std::string& fileName)
+{
+    checkpoint::Timer timer(parameterList_, "fields_flush");
+    for (UN i = 0; i < this->getSolution()->size(); ++i)
+        getExporter(fileName, i)->flush();
+}
+
+template<class SC,class LO,class GO,class NO>
+Teuchos::RCP <HDF5Export<SC,LO,GO,NO>> TimeProblem<SC,LO,GO,NO>::getExporter(std::string fileName, int i){
+    if(fileName == "ds_Velocity"){
+        if(HDF5exporterDsVelocity_.is_null())
+            initExporter(fileName);
+
+        return HDF5exporterDsVelocity_;
+    }
+    else if(fileName =="ds_Acceleration"){
+        if(HDF5exporterDsAcceleration_.is_null())
+            initExporter(fileName);
+
+        return HDF5exporterDsAcceleration_;
+    }
+    else if(fileName =="Rhs"){
+        if(HDF5exporterRhs_.size()<1)
+            initExporter(fileName);
+
+        return HDF5exporterRhs_.at(i);
+    }
+    else if(fileName =="Solution"){
+        if(HDF5exporterSolution_.size() <1)
+            initExporter(fileName);
+
+        return HDF5exporterSolution_.at(i);
+    }
+    else if(fileName =="SolutionNewmark"){
+        if(HDF5exporterSolutionNewmark_.is_null())
+            initExporter(fileName);
+
+        return HDF5exporterSolutionNewmark_;
+    }
+
+    else
+        TEUCHOS_TEST_FOR_EXCEPTION( true, std::runtime_error,"TimeProblem:: Get Exporter - no exporter for file name");
+
+
+}
+template<class SC,class LO,class GO,class NO>
+void TimeProblem<SC,LO,GO,NO>::initExporter(std::string fileName  ){
+
+    // All checkpoint files are written to the checkpoint directory (see CheckpointFiles.hpp)
+    if(fileName == "ds_Velocity")
+        HDF5exporterDsVelocity_.reset(new HDF5Export<SC,LO,GO,NO>(problem_->getSolution()->getBlock(0)->getMap(),checkpointFile(parameterList_, fileName), parameterList_)); // This happens for structure subproblems
+
+    else if(fileName =="ds_Acceleration")
+        HDF5exporterDsAcceleration_.reset(new HDF5Export<SC,LO,GO,NO>(problem_->getSolution()->getBlock(0)->getMap(),checkpointFile(parameterList_, fileName), parameterList_)); // This happens for structure subproblems
+
+    // Moving-mesh mass products used by FSI.
+    else if(fileName =="Rhs"){
+        int size = this->getSolution()->size();
+        for (UN i = 0; i < size; i++)
+        {
+            Teuchos::RCP<HDF5Export<SC,LO,GO,NO>> exporter =Teuchos::RCP(new HDF5Export<SC,LO,GO,NO>(this->getSolution()->getBlock(i)->getMap(),checkpointFile(parameterList_, fileName+problem_->getVariableName(i)), parameterList_));
+            HDF5exporterRhs_.push_back(exporter);
+        }
+    }
+
+    else if(fileName =="Solution"){
+        int size = this->getSolution()->size();
+        for (UN i = 0; i < size; i++)
+        {
+            LO idVarname = i;
+            Teuchos::RCP<HDF5Export<SC,LO,GO,NO>> exporter =Teuchos::RCP(new HDF5Export<SC,LO,GO,NO>(this->getSolution()->getBlock(i)->getMap(),checkpointFile(parameterList_, fileName+problem_->getVariableName(idVarname)), parameterList_));
+            HDF5exporterSolution_.push_back(exporter);
+        }
+    }
+    else if(fileName =="SolutionNewmark"){
+        HDF5exporterSolutionNewmark_.reset(new HDF5Export<SC,LO,GO,NO>(this->getSolution()->getBlock(0)->getMap(),checkpointFile(parameterList_, fileName+problem_->getVariableName(0)), parameterList_));
+    }
+    else
+        TEUCHOS_TEST_FOR_EXCEPTION( true, std::runtime_error,"TimeProblem:: Init Exporter - no exporter for file name");
+}
+
+// --------------------------------------------------------
+
+
+
 }
 #endif

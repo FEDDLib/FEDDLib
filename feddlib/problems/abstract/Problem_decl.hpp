@@ -13,6 +13,8 @@
 #include "feddlib/problems/problems_config.h"
 #include "feddlib/core/FEDDCore.hpp"
 #include "feddlib/core/LinearAlgebra/Matrix.hpp"
+#include "feddlib/core/General/HDF5Import.hpp"
+#include "feddlib/core/Checkpointing/RecoveryCheckpoint.hpp"
 
 /*!
  Declaration of Problem
@@ -162,7 +164,57 @@ public:
 
     void initializeProblem(int nmbVectors=1);
     
+    /// Allocate solution, RHS and source vectors without reading checkpoint files.
     void initializeVectors(int nmbVectors=1);
+
+    /**
+     * @brief Restore primary solution fields from a checkpoint.
+     *
+     * Reads each field from `Solution<variable>.h5` in the configured restart
+     * directory, using std::to_string(restartTime) as the checkpoint key and
+     * the allocated solution block's map for the distributed import.
+     * The ALE geometry field d_f is skipped; FSI restores it separately.
+     * Time integration history, the simulation clock and operators are not
+     * restored here.
+     *
+     * @param[in] restartTime Physical time used to identify the checkpoint.
+     * @pre initializeVectors() has allocated all solution blocks and maps.
+     * @pre Call before assembly or linking solution blocks to subproblems,
+     *      since importing replaces the solution block pointers.
+     * @note Call collectively on the problem communicator. The caller decides
+     *       whether restart is enabled; this function always reads the files.
+     * @throws std::logic_error If the solution vector has not been allocated.
+     * @see initializeProblem()
+     */
+    void restoreSolutionFromCheckpoint(double restartTime);
+
+    /** @brief Load Navier–Stokes velocity and pressure as a new initial condition.
+     * Validates mesh/discretization metadata and stages all fields before changing
+     * solution blocks. Reads "Initial solution directory" at sourceTime; does not
+     * restore history, alter the simulation clock, assemble, or solve a timestep.
+     * @param sourceTime Time key in the source checkpoint, independent of the new dt.
+     * @pre initializeVectors() has allocated solution blocks; call before assembly.
+     * @note Collective operation. Requires standalone multistep Navier–Stokes.
+     */
+    void initializeSolutionFromCheckpoint(double sourceTime);
+
+    /** @brief Cache the reference mesh/discretization and validate restart data.
+     * Collects field descriptions; core checkpoint helpers construct the schema
+     * and compute mesh identity independently of the Problem class.
+     * Call collectively before the first restore or initial solution load,
+     * including FSI constructor reads. Initial solution mode requires the field
+     * schema but validates primary fields separately from restart history.
+     * A component role selects FSI fluid mass history or structure Newmark history.
+     * Cached mesh identity is retained when ALE subsequently moves the coordinates.
+     */
+    void prepareCheckpointMetadata(const std::string& role = "");
+
+    /// Validate an explicitly selected checkpoint, once per time, before loading values.
+    void validateRestartCheckpoint(double restartTime);
+
+    /// Write the versioned manifest alongside an already requested checkpoint.
+    void writeCheckpointMetadata(double time);
+
 
     BlockMultiVectorPtr_Type getRhs();
 
@@ -214,6 +266,26 @@ public:
 
     virtual void computeValuesOfInterestAndExport() = 0;
     
+    /// Write additional problem-specific state at a checkpoint. Nothing by default.
+    virtual void exportValuesOfInterest(double time) {}
+
+    /// Restore additional problem-specific state at the restart time. Nothing by default.
+    virtual void importValuesOfInterest(double time) {}
+
+    using RecoverySnapshot = checkpoint::RecoveryCheckpointSnapshot<SC,LO,GO,NO>;
+    using RecoverySnapshotPtr = Teuchos::RCP<RecoverySnapshot>;
+    /// Attach the current independent recovery capture; FSI also attaches its components.
+    virtual void setRecoverySnapshot(RecoverySnapshotPtr snapshot) { recoverySnapshot_ = snapshot; }
+    RecoverySnapshotPtr getRecoverySnapshot() const { return recoverySnapshot_; }
+    /// Capture model-specific state without exporting or modifying it.
+    virtual void captureAdditionalRecoveryState(double time) {}
+    /// Add this problem's compatibility manifest to the attached recovery capture.
+    void captureRecoveryMetadata() {
+        prepareCheckpointMetadata();
+        if (!recoverySnapshot_.is_null()) recoverySnapshot_->addManifest(checkpointSchema_,
+            checkpoint::clockState(parameterList_, recoverySnapshot_->time()));
+    }
+
     void addParemeterRhs(double para){ parasSourceFunc_.push_back( para ); }
     
     void changeAssFELinearization(std::string linearization); // Function in order to be able to change e.g. from FixedPoint to Newton linearization on element level
@@ -238,7 +310,16 @@ public:
     
 protected:
 
+    /// Stage and load primary fields after the caller has validated their compatibility.
+    void loadSolutionFields(const std::string& directory, double sourceTime);
+
+    Teuchos::ParameterList checkpointSchema_;
+    bool checkpointSchemaPrepared_ = false;
+    bool checkpointValidated_ = false;
+    double checkpointValidatedTime_ = 0.;
+
     mutable ParameterListPtr_Type	parameterList_;
+    RecoverySnapshotPtr recoverySnapshot_;
     mutable DomainConstPtr_vec_Type domainPtr_vec_;
     string_vec_Type                 domain_FEType_vec_;
     string_vec_Type                 variableName_vec_;

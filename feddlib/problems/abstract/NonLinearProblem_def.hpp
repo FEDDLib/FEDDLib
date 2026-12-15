@@ -44,9 +44,7 @@ namespace FEDD
     template <class SC, class LO, class GO, class NO>
     void NonLinearProblem<SC, LO, GO, NO>::initializeProblem(int nmbVectors)
     {
-        this->system_.reset(new BlockMatrix_Type(1));
-
-        this->initializeVectors(nmbVectors);
+        Problem_Type::initializeProblem(nmbVectors);
 
         this->initializeVectorsNonLinear(nmbVectors);
 
