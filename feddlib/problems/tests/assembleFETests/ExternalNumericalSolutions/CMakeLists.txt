@@ -50,9 +50,6 @@ tribits_add_test(
 # Runtime tiers from the laptop baseline in doc/TestRuntimes.md.
 feddlib_set_test_runtimes(
     DEFAULT Low
-    	${PACKAGE_NAME}_tests_assembleFETests_steadyNavierStokes_Newtonian_2D_P2P1_benchmark
-    	${PACKAGE_NAME}_tests_assembleFETests_steadyNavierStokes_Newtonian_2D_P2P1_channel
-    	${PACKAGE_NAME}_tests_assembleFETests_steadyNavierStokes_Newtonian_2D_P2P1_vessel1
     MEDIUM
     	${PACKAGE_NAME}_tests_assembleFETests_steadyNavierStokes_Newtonian_2D_P2P1_backward_facing_step
     HIGH
