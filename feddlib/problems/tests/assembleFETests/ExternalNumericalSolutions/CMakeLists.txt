@@ -52,5 +52,4 @@ feddlib_set_test_runtimes(
     DEFAULT Low
     MEDIUM
     	${PACKAGE_NAME}_tests_assembleFETests_steadyNavierStokes_Newtonian_2D_P2P1_backward_facing_step
-    HIGH
 )
