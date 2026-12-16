@@ -19,28 +19,41 @@ tribits_add_executable(
 
 tribits_add_test(
 	e2eTest_steadyNavierStokesNewtonian2D
-	NAME steadyNavierStokes_Newtonian_2D_P2P1_benchmark
+	NAME tests_assembleFETests_steadyNavierStokes_Newtonian_2D_P2P1_benchmark
 	ARGS "--problemfile=parameterFiles/Steady_benchmark_h01/parametersProblem.xml --solverfile=parameterFiles/Steady_benchmark_h01/parametersSolver.xml"
 	NUM_MPI_PROCS 1
 )
 
 tribits_add_test(
 	e2eTest_steadyNavierStokesNewtonian2D
-	NAME steadyNavierStokes_Newtonian_2D_P2P1_channel
+	NAME tests_assembleFETests_steadyNavierStokes_Newtonian_2D_P2P1_channel
 	ARGS "--problemfile=parameterFiles/Steady_channel_h01/parametersProblem.xml --solverfile=parameterFiles/Steady_channel_h01/parametersSolver.xml"
 	NUM_MPI_PROCS 1
 )
 
 tribits_add_test(
 	e2eTest_steadyNavierStokesNewtonian2D
-	NAME steadyNavierStokes_Newtonian_2D_P2P1_vessel1
+	NAME tests_assembleFETests_steadyNavierStokes_Newtonian_2D_P2P1_vessel1
 	ARGS "--problemfile=parameterFiles/Steady_vessel1_h01/parametersProblem.xml --solverfile=parameterFiles/Steady_vessel1_h01/parametersSolver.xml"
 	NUM_MPI_PROCS 1
 )
 
 tribits_add_test(
 	e2eTest_steadyNavierStokesNewtonian2D
-	NAME steadyNavierStokes_Newtonian_2D_P2P1_backward_facing_step
+	NAME tests_assembleFETests_steadyNavierStokes_Newtonian_2D_P2P1_backward_facing_step
 	ARGS "--problemfile=parameterFiles/Steady_backward-facing_step_h01/parametersProblem.xml --solverfile=parameterFiles/Steady_backward-facing_step_h01/parametersSolver.xml"
 	NUM_MPI_PROCS 1
+)
+
+
+
+# Runtime tiers from the laptop baseline in doc/TestRuntimes.md.
+feddlib_set_test_runtimes(
+    DEFAULT Low
+    	${PACKAGE_NAME}_tests_assembleFETests_steadyNavierStokes_Newtonian_2D_P2P1_benchmark
+    	${PACKAGE_NAME}_tests_assembleFETests_steadyNavierStokes_Newtonian_2D_P2P1_channel
+    	${PACKAGE_NAME}_tests_assembleFETests_steadyNavierStokes_Newtonian_2D_P2P1_vessel1
+    MEDIUM
+    	${PACKAGE_NAME}_tests_assembleFETests_steadyNavierStokes_Newtonian_2D_P2P1_backward_facing_step
+    HIGH
 )
