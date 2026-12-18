@@ -4,12 +4,12 @@
         <Parameter name="Discretization Velocity" type="string" value="P2"/><!--P1, P2; velocity -->
         <Parameter name="Discretization Pressure" type="string" value="P1"/>
         <Parameter name="Mesh Type" type="string" value="unstructured"/> <!--structured, unstructured -->
-        <Parameter name="BC Type" type="string" value="bfs"/><!-- model: channel, vessel, para_benchmark, bfs, 
+        <Parameter name="BC Type" type="string" value="channel"/><!-- model: channel, vessel, para_benchmark, bfs, 
                         (gerader Kanal = channel, gekruemmter Kanal = vessel)-->
         <Parameter name="Mesh Delimiter" type="string" value=" "/>
         <Parameter name="H/h" type="int" value="3"/>
         <Parameter name="Symmetric gradient" type="bool" value="false"/>
-        <Parameter name="Viscosity" type="double" value="2.0e-2"/>
+        <Parameter name="Viscosity" type="double" value="1.0e-3"/>
         <Parameter name="Density" type="double" value="1.0"/>
         <Parameter name="MaxVelocity" type="double" value="1.0"/>
         <Parameter name="MeanVelocity" type="double"   value="0.6666"/>
@@ -17,7 +17,7 @@
         <Parameter name="absNonLinTol" type="double" value="1.0e-12"/>
 	<Parameter name="updateTol" type="double" value="1.0e-12"/> <!-- update newton tolerance -->
         <Parameter name="Criterion" type="string" value="Update"/> <!-- Criterion: Update, Residual. That is, norm of the    Update or Relative Residual-->
-        <Parameter name="MaxNonLinIts" type="int" value="40"/>
+        <Parameter name="MaxNonLinIts" type="int" value="30"/>
         <Parameter name="Set Zeros" type="bool" value="false"/>
         <Parameter name="Myeps" type="double" value="1.0e-14"/>
         <Parameter name="Combo" type="string" value="OR"/>
@@ -29,15 +29,14 @@
         <!-- Disabling import skips comparison and makes the test exit with failure. -->
         <Parameter name="Import HDF5" type="bool" value="true"/>
         <!-- Paths are relative to the test working directory. HDF5 import appends .h5. -->
-        <Parameter name="Velocity File" type="string" value="ReferenceSolutions/Steady_backward-facing_step_h01/velocity"/>
-        <Parameter name="Pressure File" type="string" value="ReferenceSolutions/Steady_backward-facing_step_h01/pressure"/>
+        <Parameter name="Velocity File" type="string" value="ReferenceSolutions/Steady/straightChannel/velocity"/>
+        <Parameter name="Pressure File" type="string" value="ReferenceSolutions/Steady/straightChannel/pressure"/>
     </ParameterList>
-
     <ParameterList name="Mesh Partitioner">
         
         <Parameter name="Contiguous" type="bool" value="true"/>
         
-        <Parameter name="Mesh 1 Name" type="string" value="meshes/backward-facing_step_coarse.mesh"/>
+        <Parameter name="Mesh 1 Name" type="string" value="meshes/channel_h01.mesh"/>
     </ParameterList>
     <ParameterList name="Exporter">
         

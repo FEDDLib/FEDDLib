@@ -4,7 +4,7 @@
         <Parameter name="Discretization Velocity" type="string" value="P2"/><!--P1, P2; velocity -->
         <Parameter name="Discretization Pressure" type="string" value="P1"/>
         <Parameter name="Mesh Type" type="string" value="unstructured"/> <!--structured, unstructured -->
-        <Parameter name="BC Type" type="string" value="channel"/><!-- model: channel, vessel, para_benchmark, bfs, 
+        <Parameter name="BC Type" type="string" value="vessel"/><!-- model: channel, vessel, para_benchmark, bfs, 
                         (gerader Kanal = channel, gekruemmter Kanal = vessel)-->
         <Parameter name="Mesh Delimiter" type="string" value=" "/>
         <Parameter name="H/h" type="int" value="3"/>
@@ -29,14 +29,14 @@
         <!-- Disabling import skips comparison and makes the test exit with failure. -->
         <Parameter name="Import HDF5" type="bool" value="true"/>
         <!-- Paths are relative to the test working directory. HDF5 import appends .h5. -->
-        <Parameter name="Velocity File" type="string" value="ReferenceSolutions/Steady_channel_h01/velocity"/>
-        <Parameter name="Pressure File" type="string" value="ReferenceSolutions/Steady_channel_h01/pressure"/>
+        <Parameter name="Velocity File" type="string" value="ReferenceSolutions/Steady/curvedChannel/velocity"/>
+        <Parameter name="Pressure File" type="string" value="ReferenceSolutions/Steady/curvedChannel/pressure"/>
     </ParameterList>
     <ParameterList name="Mesh Partitioner">
         
         <Parameter name="Contiguous" type="bool" value="true"/>
         
-        <Parameter name="Mesh 1 Name" type="string" value="meshes/channel_h01.mesh"/>
+        <Parameter name="Mesh 1 Name" type="string" value="meshes/vessel1_h01.mesh"/>
     </ParameterList>
     <ParameterList name="Exporter">
         

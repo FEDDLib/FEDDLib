@@ -20,28 +20,28 @@ tribits_add_executable(
 tribits_add_test(
 	e2eTest_steadyNavierStokesNewtonian2D
 	NAME tests_assembleFETests_steadyNavierStokes_Newtonian_2D_P2P1_benchmark
-	ARGS "--problemfile=parameterFiles/Steady_benchmark_h01/parametersProblem.xml --solverfile=parameterFiles/Steady_benchmark_h01/parametersSolver.xml"
+	ARGS "--problemfile=parameterFiles/Steady/straightChannelWithObstacle/parametersProblem.xml --solverfile=parameterFiles/Steady/straightChannelWithObstacle/parametersSolver.xml"
 	NUM_MPI_PROCS 1
 )
 
 tribits_add_test(
 	e2eTest_steadyNavierStokesNewtonian2D
 	NAME tests_assembleFETests_steadyNavierStokes_Newtonian_2D_P2P1_channel
-	ARGS "--problemfile=parameterFiles/Steady_channel_h01/parametersProblem.xml --solverfile=parameterFiles/Steady_channel_h01/parametersSolver.xml"
+	ARGS "--problemfile=parameterFiles/Steady/straightChannel/parametersProblem.xml --solverfile=parameterFiles/Steady/straightChannel/parametersSolver.xml"
 	NUM_MPI_PROCS 1
 )
 
 tribits_add_test(
 	e2eTest_steadyNavierStokesNewtonian2D
 	NAME tests_assembleFETests_steadyNavierStokes_Newtonian_2D_P2P1_vessel1
-	ARGS "--problemfile=parameterFiles/Steady_vessel1_h01/parametersProblem.xml --solverfile=parameterFiles/Steady_vessel1_h01/parametersSolver.xml"
+	ARGS "--problemfile=parameterFiles/Steady/curvedChannel/parametersProblem.xml --solverfile=parameterFiles/Steady/curvedChannel/parametersSolver.xml"
 	NUM_MPI_PROCS 1
 )
 
 tribits_add_test(
 	e2eTest_steadyNavierStokesNewtonian2D
 	NAME tests_assembleFETests_steadyNavierStokes_Newtonian_2D_P2P1_backward_facing_step
-	ARGS "--problemfile=parameterFiles/Steady_backward-facing_step_h01/parametersProblem.xml --solverfile=parameterFiles/Steady_backward-facing_step_h01/parametersSolver.xml"
+	ARGS "--problemfile=parameterFiles/Steady/backwardFacingStep/parametersProblem.xml --solverfile=parameterFiles/Steady/backwardFacingStep/parametersSolver.xml"
 	NUM_MPI_PROCS 1
 )
 

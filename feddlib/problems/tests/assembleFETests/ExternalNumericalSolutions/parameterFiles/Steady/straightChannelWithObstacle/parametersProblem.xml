@@ -37,8 +37,8 @@
         <!-- Disabling import skips comparison and makes the test exit with failure. -->
         <Parameter name="Import HDF5" type="bool" value="true"/>
         <!-- Paths are relative to the test working directory. HDF5 import appends .h5. -->
-        <Parameter name="Velocity File" type="string" value="ReferenceSolutions/Steady_benchmark_h01/velocity"/>
-        <Parameter name="Pressure File" type="string" value="ReferenceSolutions/Steady_benchmark_h01/pressure"/>
+        <Parameter name="Velocity File" type="string" value="ReferenceSolutions/Steady/straightChannelWithObstacle/velocity"/>
+        <Parameter name="Pressure File" type="string" value="ReferenceSolutions/Steady/straightChannelWithObstacle/pressure"/>
     </ParameterList>
     <ParameterList name="Mesh Partitioner">
         <Parameter name="Contiguous" type="bool" value="true"/>
