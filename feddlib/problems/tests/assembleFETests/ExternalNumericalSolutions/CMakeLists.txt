@@ -1,3 +1,6 @@
+
+############# Steady-state Newtonian Navier-Stokes #################
+
 add_custom_target(copy_test_data ALL
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/parameterFiles"
@@ -45,6 +48,53 @@ tribits_add_test(
 	NUM_MPI_PROCS 1
 )
 
+
+
+############# Unsteady Newtonian Navier-Stokes ########################################
+
+add_custom_target(copy_test_data_ExternalNumericalSolutions ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/parameterFiles"
+        "${CMAKE_CURRENT_BINARY_DIR}/parameterFiles"
+    COMMENT "Copying test parameter files"
+)
+
+# Copy test input directories to the binary directory
+file(COPY
+    "${CMAKE_CURRENT_SOURCE_DIR}/meshes"
+    "${CMAKE_CURRENT_SOURCE_DIR}/ReferenceSolutions"
+    DESTINATION "${CMAKE_CURRENT_BINARY_DIR}"
+)
+
+# 2D, unsteady, Newtonian Navier-Stokes
+tribits_add_executable(
+		e2eTest_unsteadyNavierStokesNewtonian2D
+		SOURCES unsteadyNavierStokesNewtonian2D.cpp
+)
+
+set(BDF1_steps 1step 20steps)
+set(BDF2_steps 2steps 20steps)
+foreach(method IN ITEMS BDF1 BDF2)
+    foreach(steps IN LISTS ${method}_steps)
+        foreach(mesh IN ITEMS straightChannel curvedChannel straightChannelWithObstacle backwardFacingStep)
+            set(parameters "parameterFiles/Unsteady_${method}/${mesh}/${steps}")
+
+            tribits_add_test(
+                e2eTest_unsteadyNavierStokesNewtonian2D
+                NAME unsteadyNavierStokesNewtonian2D_${method}_${steps}_${mesh}
+                ARGS "--problemfile=${parameters}/parametersProblem.xml --solverfile=${parameters}/parametersSolver.xml"
+                NUM_MPI_PROCS 1
+                ADDED_TESTS_NAMES_OUT unsteady_test_names
+            )
+            if(unsteady_test_names)
+                # The time solver writes diagnostics to shared filenames in this directory.
+                set_tests_properties(${unsteady_test_names} PROPERTIES RESOURCE_LOCK unsteadyNavierStokesOutput)
+            endif()
+        endforeach()
+    endforeach()
+endforeach()
+
+########### Steady-state generalized Newtonian fluids (GNF) #########################
 
 
 # Runtime tiers from the laptop baseline in doc/TestRuntimes.md.
