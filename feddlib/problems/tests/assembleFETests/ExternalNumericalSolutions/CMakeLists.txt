@@ -123,7 +123,7 @@ foreach(mesh IN ITEMS straightChannel curvedChannel straightChannelWithObstacle 
 	tribits_add_test(
                 e2eTest_steadyGeneralizedNewtonian2D
 		NAME tests_assembleFETests_steadyGeneralizedNewtonian2D_${mesh}_${viscosityModel}
-		ARGS "--problemfile=${parameters}/parametersProblem.xml --solverfile=${parameters}/parametersSolver.xml --precfile=${parameters}/parametersPrec.xml"
+		ARGS "--problemfile=${parameters}/parametersProblem.xml --solverfile=${parameters}/parametersSolver.xml"
                 NUM_MPI_PROCS 1
                 ADDED_TESTS_NAMES_OUT steadyGeneralizedNewtonian_test_names
 		)

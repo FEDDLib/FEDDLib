@@ -367,13 +367,12 @@ int main(int argc, char *argv[])
     string xmlProblemFile = "parametersProblem.xml";
     myCLP.setOption("problemfile", &xmlProblemFile, ".xml file with Inputparameters.");
 
-    string xmlPrecFile = "parametersPrec.xml";
-    myCLP.setOption("precfile", &xmlPrecFile, ".xml file with Inputparameters.");
-    string xmlSolverFile = "parametersSolver.xml";
+    //myCLP.setOption("precfile", &xmlPrecFile, ".xml file with Inputparameters.");
+    //string xmlSolverFile = "parametersSolver.xml";
     myCLP.setOption("solverfile", &xmlSolverFile, ".xml file with Inputparameters.");
 
-    string xmlTekoPrecFile = "parametersTeko.xml";
-    myCLP.setOption("tekoprecfile", &xmlTekoPrecFile, ".xml file with Inputparameters.");
+    //string xmlTekoPrecFile = "parametersTeko.xml";
+    //myCLP.setOption("tekoprecfile", &xmlTekoPrecFile, ".xml file with Inputparameters.");
 
     double length = 4.;
     myCLP.setOption("length", &length, "length of domain.");
@@ -389,11 +388,11 @@ int main(int argc, char *argv[])
     {
         ParameterListPtr_Type parameterListProblem = Teuchos::getParametersFromXmlFile(xmlProblemFile);
 
-        ParameterListPtr_Type parameterListPrec = Teuchos::getParametersFromXmlFile(xmlPrecFile);
+        //ParameterListPtr_Type parameterListPrec = Teuchos::getParametersFromXmlFile(xmlPrecFile);
 
         ParameterListPtr_Type parameterListSolver = Teuchos::getParametersFromXmlFile(xmlSolverFile);
 
-        ParameterListPtr_Type parameterListPrecTeko = Teuchos::getParametersFromXmlFile(xmlTekoPrecFile);
+        //ParameterListPtr_Type parameterListPrecTeko = Teuchos::getParametersFromXmlFile(xmlTekoPrecFile);
 
         int dim = parameterListProblem->sublist("Parameter").get("Dimension", 3);
 
@@ -411,10 +410,10 @@ int main(int argc, char *argv[])
         int n;
 
         ParameterListPtr_Type parameterListAll(new Teuchos::ParameterList(*parameterListProblem));
-        if (!precMethod.compare("Monolithic"))
+        /*if (!precMethod.compare("Monolithic"))
             parameterListAll->setParameters(*parameterListPrec);
         else
-            parameterListAll->setParameters(*parameterListPrecTeko);
+            parameterListAll->setParameters(*parameterListPrecTeko);*/
         parameterListAll->setParameters(*parameterListSolver);
 
         int minNumberSubdomains;
