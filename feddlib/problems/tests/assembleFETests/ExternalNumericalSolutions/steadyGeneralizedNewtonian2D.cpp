@@ -54,6 +54,59 @@ using state_type = std::array<double,2 >;
 // These are the boundary conditions already defined
 
 
+void zeroDirichlet(double* x, double* res, double t, const double* parameters){
+
+    res[0] = 0.;
+
+    return;
+}
+
+void zeroDirichlet2D(double* x, double* res, double t, const double* parameters){
+
+    res[0] = 0.;
+    res[1] = 0.;
+
+    return;
+}
+void one(double* x, double* res, double t, const double* parameters){
+
+    res[0] = 1.;
+    res[1] = 1.;
+
+    return;
+}
+void two(double* x, double* res, double t, const double* parameters){
+
+    res[0] = 2.;
+    res[1] = 2.;
+
+    return;
+}
+void three(double* x, double* res, double t, const double* parameters){
+
+    res[0] = 3.;
+    res[1] = 3.;
+
+    return;
+}
+void four(double* x, double* res, double t, const double* parameters){
+
+    res[0] = 4.;
+    res[1] = 4.;
+
+    return;
+}
+
+void inflowParabolic2D(double* x, double* res, double t, const double* parameters){
+
+    double H = parameters[1];
+    res[0] = 4*parameters[0]*x[1]*(H-x[1])/(H*H);
+    res[1] = 0.;
+
+    return;
+}
+
+
 /*For a 2D-Poiseulle-Flow of a Power-Law fluid with eta=K*gamma^(n-1) an analytical solution for the velocity field
   can be derived depending on K, n, H and the pressure gradient dp/dx
   So a simple test case for the generalized-Newtonian fluid solver is a 2D-Poiseuille Flow, prescribing the analytical velocity profile u(y) and
