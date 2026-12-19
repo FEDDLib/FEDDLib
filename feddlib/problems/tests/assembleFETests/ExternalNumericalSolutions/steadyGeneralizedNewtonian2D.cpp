@@ -368,7 +368,7 @@ int main(int argc, char *argv[])
     myCLP.setOption("problemfile", &xmlProblemFile, ".xml file with Inputparameters.");
 
     //myCLP.setOption("precfile", &xmlPrecFile, ".xml file with Inputparameters.");
-    //string xmlSolverFile = "parametersSolver.xml";
+    string xmlSolverFile = "parametersSolver.xml";
     myCLP.setOption("solverfile", &xmlSolverFile, ".xml file with Inputparameters.");
 
     //string xmlTekoPrecFile = "parametersTeko.xml";
