@@ -1,0 +1,56 @@
+<ParameterList name="unsteady Navier-Stokes">
+    <ParameterList name="Parameter">
+        <Parameter name="Dimension" type="int" value="2"/>
+        <Parameter name="Discretization Velocity" type="string" value="P2"/><!--P1, P2; velocity -->
+        <Parameter name="Discretization Pressure" type="string" value="P1"/>
+        <Parameter name="Mesh Type" type="string" value="unstructured"/> <!-- unstructured mesh passed along as 'Mesh 1 Name' -->
+        <Parameter name="BC Type" type="string" value="vessel"/><!-- When specifying BC type the main also considers inflow reagion for computing parabolic inflow.-->
+        <!-- model: channel, vessel, para_benchmark, bfs   (gerader Kanal = channel, gekruemmter Kanal = vessel)-->
+
+        <Parameter name="Max Ramp Time" type="double" value="1.0"/><!--Ramp time -->
+         <!-- <Parameter name="H/h" type="int" value="10"/>   for structured mesh -->
+
+        <Parameter name="Viscosity" type="double" value="1.0e-3"/> <!-- kinematic viscocity -->
+        <Parameter name="Density" type="double" value="1.0e-0"/> <!-- density -->
+        <Parameter name="MaxVelocity" type="double" value="1.0"/> <!-- maximal velocity -->
+        <Parameter name="MeanVelocity"  type="double" value="0.6666"/> <!-- mean velocity - depending on problem mean or max velocity is used. please check. -->
+
+        <Parameter name="relNonLinTol" type="double" value="1.0e-12"/> <!-- relative newton tolerance -->
+        <Parameter name="absNonLinTol" type="double" value="1.0e-12"/> <!-- absolute newton tolerance -->
+        <Parameter name="updateTol" type="double" value="1.0e-12"/> <!-- update newton tolerance -->
+        <Parameter name="Criterion" type="string" value="Update"/> <!-- Criterion: Update, Residual. That is, norm of the Update or Relative Residual-->
+
+        <Parameter name="MaxNonLinIts" type="int" value="30"/>	<!-- Max number iterations -->
+        <Parameter name="Cancel MaxNonLinIts" type="bool" value="false"/> <!-- Cancel computations if maximum number is exceeded -->
+    </ParameterList>
+    <ParameterList name="Reference Solution">
+        <!-- Export writes solution_velocity.h5 and solution_pressure.h5 in the working directory. -->
+        <Parameter name="Export HDF5" type="bool" value="false"/>
+        <!-- Disabling import skips comparison and makes the test exit with failure. -->
+        <Parameter name="Import HDF5" type="bool" value="true"/>
+        <!-- Paths are relative to the test working directory. HDF5 import appends .h5. -->
+        <Parameter name="Velocity File" type="string" value="ReferenceSolutions/Unsteady_BDF1/curvedChannel/1step/velocity"/>
+        <Parameter name="Pressure File" type="string" value="ReferenceSolutions/Unsteady_BDF1/curvedChannel/1step/pressure"/>
+    </ParameterList>
+    <ParameterList name="Mesh Partitioner">
+
+        <Parameter name="Contiguous" type="bool" value="true"/>
+        <Parameter name="Mesh 1 Name" type="string" value="meshes/vessel1_h01.mesh"/> <!-- input mesh -->
+    </ParameterList>
+
+    <ParameterList name="General">
+        <Parameter name="Linearization" type="string" value="Newton"/> <!-- FixedPoint, Newton, Extrapolation, NOX-->
+        <Parameter name="ParaViewExport" type="bool" value="false"/>  <!-- Export with paraview -->
+        <Parameter name="ParaView export subdomain" type="bool" value="false"/> <!-- Export subdomains with paraview -->
+        <Parameter name="Preconditioner Method" type="string" value="Monolithic"/><!-- Monolithic, Teko-->
+        <Parameter name="Export Data" type="bool" value="true"/>
+         <Parameter name="Export Suffix" type="string" value="_UnsteadyNavierStokes"/>
+    </ParameterList>
+    <ParameterList name="Timestepping Parameter">
+        <Parameter name="Class"                                 type="string"		value="Multistep"/> <!--Multistep. That is then BDF-->
+        <Parameter name="BDF"		                    		type="int"		   	value="1"/>	<!--1,2. For BDF-1 (backward Euler) or BDF-2-->
+        <Parameter name="Final time"	                    	type="double"   	value="0.01"/>
+        <Parameter name="dt"			                    	type="double"   	value="1.e-2"/>
+
+    </ParameterList>
+</ParameterList>
