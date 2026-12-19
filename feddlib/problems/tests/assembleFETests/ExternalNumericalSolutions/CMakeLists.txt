@@ -142,11 +142,14 @@ feddlib_set_test_runtimes(
     	${PACKAGE_NAME}_tests_assembleFETests_unsteadyNavierStokesNewtonian2D_BDF1_20steps_straightChannel
     	${PACKAGE_NAME}_tests_assembleFETests_unsteadyNavierStokesNewtonian2D_BDF2_2steps_backwardFacingStep
     	${PACKAGE_NAME}_tests_assembleFETests_unsteadyNavierStokesNewtonian2D_BDF2_20steps_straightChannel
+    	${PACKAGE_NAME}_tests_assembleFETests_steadyGeneralizedNewtonian2D_backwardFacingStep_Carreau
+    	${PACKAGE_NAME}_tests_assembleFETests_steadyGeneralizedNewtonian2D_backwardFacingStep_CarreauYasuda
     HIGH
     	${PACKAGE_NAME}_tests_assembleFETests_unsteadyNavierStokesNewtonian2D_BDF1_20steps_curvedChannel
     	${PACKAGE_NAME}_tests_assembleFETests_unsteadyNavierStokesNewtonian2D_BDF1_20steps_straightChannelWithObstacle
     	${PACKAGE_NAME}_tests_assembleFETests_unsteadyNavierStokesNewtonian2D_BDF1_20steps_backwardFacingStep
     	${PACKAGE_NAME}_tests_assembleFETests_unsteadyNavierStokesNewtonian2D_BDF2_20steps_curvedChannel
     	${PACKAGE_NAME}_tests_assembleFETests_unsteadyNavierStokesNewtonian2D_BDF2_20steps_straightChannelWithObstacle
-    	${PACKAGE_NAME}_tests_assembleFETests_unsteadyNavierStokesNewtonian2D_BDF2_20steps_backwardFacingStep    	
+    	${PACKAGE_NAME}_tests_assembleFETests_unsteadyNavierStokesNewtonian2D_BDF2_20steps_backwardFacingStep
+    	${PACKAGE_NAME}_tests_assembleFETests_steadyGeneralizedNewtonian2D_backwardFacingStep_PowerLaw  	
 )	
