@@ -96,7 +96,7 @@ endforeach()
 
 ########### Steady-state generalized Newtonian fluids (GNF) #########################
 
-add_custom_target(copy_test_data_ExternalNumericalSolutions ALL
+add_custom_target(copy_test_data_ExternalNumericalSolutions_steadyGeneralizedNewtonian ALL
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/parameterFiles"
         "${CMAKE_CURRENT_BINARY_DIR}/parameterFiles"
