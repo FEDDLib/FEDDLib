@@ -97,15 +97,6 @@ void four(double* x, double* res, double t, const double* parameters){
     return;
 }
 
-void inflowParabolic2D(double* x, double* res, double t, const double* parameters){
-
-    double H = parameters[1];
-    res[0] = 4*parameters[0]*x[1]*(H-x[1])/(H*H);
-    res[1] = 0.;
-
-    return;
-}
-
 
 /*For a 2D-Poiseulle-Flow of a Power-Law fluid with eta=K*gamma^(n-1) an analytical solution for the velocity field
   can be derived depending on K, n, H and the pressure gradient dp/dx
