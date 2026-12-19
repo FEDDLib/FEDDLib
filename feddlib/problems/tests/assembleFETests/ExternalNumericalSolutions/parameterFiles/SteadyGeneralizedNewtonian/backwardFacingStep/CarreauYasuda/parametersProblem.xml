@@ -33,9 +33,9 @@
 
     <ParameterList name="Reference Solution">
         <!-- Export writes solution_velocity.h5 and solution_pressure.h5 in the working directory. -->
-        <Parameter name="Export HDF5" type="bool" value="true"/>
+        <Parameter name="Export HDF5" type="bool" value="false"/>
         <!-- Disabling import skips comparison and makes the test exit with failure. -->
-        <Parameter name="Import HDF5" type="bool" value="false"/>
+        <Parameter name="Import HDF5" type="bool" value="true"/>
         <!-- Paths are relative to the test working directory. HDF5 import appends .h5. -->
         <Parameter name="Velocity File" type="string" value="ReferenceSolutions/SteadyGeneralizedNewtonian/backwardFacingStep/CarreauYasuda/velocity"/>
         <Parameter name="Pressure File" type="string" value="ReferenceSolutions/SteadyGeneralizedNewtonian/backwardFacingStep/CarreauYasuda/pressure"/>
