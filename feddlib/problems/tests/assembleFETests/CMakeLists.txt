@@ -3,5 +3,6 @@ add_subdirectories(
     unsteadyNavierStokesAssFE
     steadyGeneralizedNewtonianAssFE
     unsteadyLinElasAssFE
+    ExternalNumericalSolutions
 )
 
