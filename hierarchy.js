@@ -78,6 +78,7 @@ var hierarchy =
     [ "FEDD::HDF5Import&lt; SC, LO, GO, NO &gt;", "classFEDD_1_1HDF5Import.html", null ],
     [ "FEDD::HDF5Toolbox&lt; SC, LO, GO, NO &gt;", "classFEDD_1_1HDF5Toolbox.html", null ],
     [ "FEDD::Helper", "classFEDD_1_1Helper.html", null ],
+    [ "Hypergeometric2F1System", "structHypergeometric2F1System.html", null ],
     [ "FEDD::InputToOutputMappingClass&lt; SC, LO, GO, NO &gt;", "classFEDD_1_1InputToOutputMappingClass.html", null ],
     [ "FEDD::InputToOutputMappingClass&lt; default_sc, default_lo, default_go, default_no &gt;", "classFEDD_1_1InputToOutputMappingClass.html", [
       [ "FEDD::DifferentiableFuncClass< default_sc, default_lo, default_go, default_no >", "classFEDD_1_1DifferentiableFuncClass.html", [

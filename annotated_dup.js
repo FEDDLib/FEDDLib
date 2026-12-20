@@ -113,6 +113,7 @@ var annotated_dup =
     [ "DIGWin", "structDIGWin.html", null ],
     [ "ElementData", "structElementData.html", "structElementData" ],
     [ "ElementSpec", "structElementSpec.html", "structElementSpec" ],
+    [ "Hypergeometric2F1System", "structHypergeometric2F1System.html", null ],
     [ "IterationHistoryStruct", "structIterationHistoryStruct.html", null ],
     [ "Meshpartitioner", "classMeshpartitioner.html", null ],
     [ "NodeData", "structNodeData.html", "structNodeData" ],

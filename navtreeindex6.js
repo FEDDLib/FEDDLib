@@ -104,7 +104,7 @@ var NAVTREEINDEX6 =
 "classFEDD_1_1checkpoint_1_1RecoveryCheckpointSnapshot.html#ad5dde16545e99c551d3aeb3a70d4a59e":[3,0,0,0,4,0],
 "classFEDD_1_1checkpoint_1_1RecoveryCheckpointSnapshot.html#add808598754490fcb6380e19635720a4":[3,0,0,0,4,2],
 "classFEDD_1_1checkpoint_1_1Timer.html":[3,0,0,0,5],
-"classMeshpartitioner.html":[3,0,11],
+"classMeshpartitioner.html":[3,0,12],
 "classes.html":[3,1],
 "cnurb_8h_source.html":[4,0,0,1,0,0,18],
 "codat_8h_source.html":[4,0,0,1,0,0,19],
